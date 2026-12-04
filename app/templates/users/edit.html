@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Edit profile{% endblock %}
+{% block content %}
+<h1>Edit profile <span class="muted">@{{ user.username }}</span></h1>
+<form class="card stack" method="post">
+  <label for="full_name">Full name</label><input id="full_name" name="full_name" value="{{ user.full_name }}" required maxlength="100">
+  <label for="city">City</label><input id="city" name="city" value="{{ user.city }}" required maxlength="50">
+  <label for="bio">Bio</label><textarea id="bio" name="bio" rows="4">{{ user.bio or "" }}</textarea>
+  <p><button>Save</button> <a href="{{ url_for('users.detail', user_id=user.user_id) }}">Cancel</a></p>
+</form>
+{% endblock %}

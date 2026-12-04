@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Players{% endblock %}
+{% block content %}
+<h1>Players <span class="muted">({{ total }})</span></h1>
+<form class="inline" method="get">
+  <input name="q" value="{{ search }}" placeholder="Search name or username">
+  <select name="city">
+    <option value="">All cities</option>
+    {% for c in cities %}<option {% if c == city %}selected{% endif %}>{{ c }}</option>{% endfor %}
+  </select>
+  <button>Search</button>
+</form>
+<table>
+  <tr><th>Username</th><th>Full name</th><th>City</th><th>Sports</th><th>Role</th><th>Status</th></tr>
+  {% for u in users %}
+  <tr><td><a href="{{ url_for('users.detail', user_id=u.user_id) }}">{{ u.username }}</a></td>
+      <td>{{ u.full_name }}</td><td>{{ u.city }}</td><td>{{ u.sport_count }}</td><td>{{ u.role }}</td>
+      <td>{{ "active" if u.is_active else "suspended" }}</td></tr>
+  {% else %}
+  <tr><td colspan="6" class="muted">No players found.</td></tr>
+  {% endfor %}
+</table>
+<div class="pager">
+  {% if page > 1 %}<a href="{{ url_for('users.list_users', q=search, city=city, page=page-1) }}">← Previous</a>{% endif %}
+  <span class="muted">Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}<a href="{{ url_for('users.list_users', q=search, city=city, page=page+1) }}">Next →</a>{% endif %}
+</div>
+{% endblock %}

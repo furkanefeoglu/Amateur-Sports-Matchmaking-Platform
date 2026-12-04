@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ user.username }}{% endblock %}
+{% block content %}
+<h1>{{ user.full_name }} <span class="muted">@{{ user.username }}</span></h1>
+<div class="card">
+  <p><b>City:</b> {{ user.city }} &nbsp; <b>Role:</b> {{ user.role }} &nbsp;
+     <b>Status:</b> {{ "active" if user.is_active else "suspended" }}</p>
+  {% if user.birth_date %}<p><b>Birth date:</b> {{ user.birth_date.strftime('%d.%m.%Y') }}</p>{% endif %}
+  {% if user.bio %}<p>{{ user.bio }}</p>{% endif %}
+  <p><b>Rating:</b> {% if rating.n %}{{ rating.avg }} / 5 from {{ rating.n }} reviews{% else %}no reviews yet{% endif %}</p>
+  <p class="muted">Member since {{ user.created_at.strftime('%d.%m.%Y') }}</p>
+  <a class="button" href="{{ url_for('users.edit', user_id=user.user_id) }}">Edit profile</a>
+</div>
+<h2>Sport profiles</h2>
+<table>
+  <tr><th>Sport</th><th>Skill level (1–5)</th><th>Preferred position</th><th>Updated</th></tr>
+  {% for p in profiles %}
+  <tr><td>{{ p.sport }}</td><td>{{ p.skill_level }}</td><td>{{ p.preferred_position or "–" }}</td>
+      <td>{{ p.updated_at.strftime('%d.%m.%Y') }}</td></tr>
+  {% else %}
+  <tr><td colspan="4" class="muted">No sport profiles yet.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

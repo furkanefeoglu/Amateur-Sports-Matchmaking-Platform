@@ -1,0 +1,27 @@
+"""Home page: shows that the app is connected to PostgreSQL and how many rows each table has."""
+from flask import Blueprint, render_template
+
+from ..db import query
+
+bp = Blueprint("main", __name__)
+
+TABLES = ["users", "user_sport_profiles", "password_reset_tokens", "sports", "venues", "messages", "teams",
+          "team_members", "matches", "match_participants", "match_results", "team_requests", "player_reviews"]
+
+
+@bp.route("/")
+def index():
+    version = query("SELECT version() AS v", one=True)["v"]
+    # one raw SQL statement that counts the rows of all 13 tables
+    counts = query(" UNION ALL ".join(
+        f"SELECT '{t}' AS table_name, COUNT(*) AS row_count FROM {t}" for t in TABLES))
+    upcoming = query(
+        """SELECT m.match_id, m.title, m.start_time, m.capacity, m.status, v.name AS venue, v.city, s.name AS sport,
+                  (SELECT COUNT(*) FROM match_participants p WHERE p.match_id = m.match_id) AS players
+           FROM matches m
+           JOIN venues v ON v.venue_id = m.venue_id
+           JOIN sports s ON s.sport_id = v.sport_id
+           WHERE m.start_time > NOW() AND m.status IN ('open', 'full')
+           ORDER BY m.start_time
+           LIMIT 8""")
+    return render_template("index.html", version=version, counts=counts, upcoming=upcoming)
