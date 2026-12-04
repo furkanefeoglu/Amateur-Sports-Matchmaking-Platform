@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<h1>Create an account</h1>
+<form class="card stack" method="post">
+  <label for="username">Username</label><input id="username" name="username" value="{{ form.username }}" required maxlength="30">
+  <label for="email">Email</label><input id="email" name="email" type="email" value="{{ form.email }}" required maxlength="100">
+  <label for="password">Password (at least 8 characters)</label><input id="password" name="password" type="password" required minlength="8">
+  <label for="full_name">Full name</label><input id="full_name" name="full_name" value="{{ form.full_name }}" required maxlength="100">
+  <label for="city">City</label><input id="city" name="city" value="{{ form.city }}" required maxlength="50">
+  <label for="birth_date">Birth date (optional)</label><input id="birth_date" name="birth_date" type="date" value="{{ form.birth_date }}">
+  <p><button>Register</button></p>
+</form>
+{% endblock %}

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Amateur Sports Matchmaking{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header><div class="bar">
+  <a class="brand" href="{{ url_for('main.index') }}">Amateur Sports Matchmaking</a>
+  <nav>
+    <a href="{{ url_for('users.list_users') }}">Players</a>
+    <a href="{{ url_for('reports.active_players') }}">Active players (Q-01)</a>
+    <a href="{{ url_for('users.register') }}">Register</a>
+  </nav>
+</div></header>
+<main>
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="flash {{ category }}">{{ message }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

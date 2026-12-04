@@ -1,5 +1,42 @@
-# Amateur-Sports-Matchmaking-Platform
+# Amateur Sports Matchmaking Platform
 
-A web-based database application for ameteur athletes to find players, teams, and matches for sports such as football, basketball, volleyball, and tennis. Users can organize matches, join teams, specify their skill levels, manage participation, and keep match histories.
+A web application where amateur athletes find players, teams and matches for football, basketball, volleyball,
+tennis, table tennis and padel. Users list their sports and skill levels, organize and join matches at venues,
+form teams, rate each other after matches and message each other.
 
-Developed as the term project for **BBF302E - Database Systems (Fall 2026)** at Istanbul Technical University
+Term project for **BBF 302E – Database Systems (Fall 2026)**, İstanbul Technical University – Group #2.
+
+| Member | Student ID | Tables |
+|---|---|---|
+| Furkan Efeoğlu (leader) | 150230003 | users, user_sport_profiles, password_reset_tokens |
+| Nurhan Aliyev | 150240929 | sports, venues, messages |
+| Abdullah Eren Erentürk | 150210327 | teams, team_members |
+| Ege Küçük | 150230315 | matches, match_participants, match_results |
+| Baturalp Taha Yılmaz | 150220302 | team_requests, player_reviews |
+
+**Stack:** Python, Flask, PostgreSQL 16, psycopg 3 with raw SQL (no ORM).
+
+## Setup
+
+Requirements: Python 3.10+ and PostgreSQL 16 running locally.
+
+1. Clone the repository and open a terminal in its folder.
+2. Install the packages: `pip install -r requirements.txt`
+3. Copy `.env.example` to `.env` and write your PostgreSQL password in `DATABASE_URL`.
+4. Create the database, the 13 tables and the sample data: `python scripts/setup_db.py`
+5. Start the app: `python run.py` and open http://127.0.0.1:5000
+
+Running step 4 again rebuilds the database from scratch. All sample accounts use the password `password123`.
+
+## Repository structure
+
+```
+app/                Flask application (routes, templates, database helper app/db.py)
+run.py              starts the development server
+scripts/setup_db.py creates the database, runs sql/tables in order and inserts sample data
+sql/tables/         CREATE TABLE scripts, numbered in creation order (foreign-key dependencies)
+sql/seed/seed.py    sample data generator (about 11,000 rows, consistent with all constraints)
+sql/crud/           CRUD statements of each member, runnable in psql
+sql/queries/        complex queries Q-01 … Q-05
+docs/               milestone documentation, ER diagram and work plan
+```

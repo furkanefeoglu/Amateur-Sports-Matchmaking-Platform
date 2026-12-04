@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Active players{% endblock %}
+{% block content %}
+<h1>Active players <span class="muted">Q-01</span></h1>
+<p class="muted">Players who attended at least 3 matches of the sport in the last 30 days, with their skill level and
+average rating (hidden reviews excluded). SQL: <code>sql/queries/q1_active_players.sql</code></p>
+<form class="inline" method="get">
+  <select name="sport_id">
+    {% for s in sports %}<option value="{{ s.sport_id }}" {% if s.sport_id == sport_id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+  </select>
+  <button>Show</button>
+</form>
+<table>
+  <tr><th>#</th><th>Username</th><th>Skill level</th><th>Matches (30 days)</th><th>Average rating</th></tr>
+  {% for r in rows %}
+  <tr><td>{{ loop.index }}</td><td>{{ r.username }}</td><td>{{ r.skill_level }}</td><td>{{ r.matches_played }}</td>
+      <td>{{ r.avg_rating if r.avg_rating is not none else "–" }}</td></tr>
+  {% else %}
+  <tr><td colspan="5" class="muted">No player attended 3 or more matches of this sport in the last 30 days.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}
