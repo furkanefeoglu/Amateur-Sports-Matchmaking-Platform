@@ -125,3 +125,44 @@ Open a pull request on GitHub. Commit from your own account, in several small co
 2. Two or three screenshots of your pages with sample data, and one that shows a change in the database
    (for example the list before and after creating a row).
 3. One or two sentences on what is not finished yet (remaining work for Milestone 4).
+
+## 7. Edge cases the TA asks about – check yours before opening the PR
+
+At the TA meeting we were asked many "what happens if…" questions. Handle these in your routes (and test them):
+
+**Matches (Ege)**
+- Raising the capacity of a full match makes it `open`; lowering it below the number of joined players is refused.
+- Two players joining the last spot at the same time: lock the match row (`SELECT … FOR UPDATE`) before counting.
+- A player leaving a full match makes it `open` again; the organizer cannot leave, only cancel.
+- Joining a cancelled, completed, past or full match is refused; joining twice is refused (PK).
+- Skill level outside the match range or no profile for the sport → refused.
+- Venue / time change after another player joined → refused; end time before start time → refused.
+- Booking a venue at a time that overlaps another match → the EXCLUDE constraint error is shown as a message.
+- Results only after the end time, only by the organizer, only until 48 hours after the end; scores ≥ 0.
+
+**Teams (Abdullah)**
+- Captain leaving without transferring captaincy → refused; last member leaving → team deleted.
+- Transfer captaincy only to a current member; removing yourself as captain → refused.
+- Same team name in the same sport with different case → refused.
+- Proposing a team match against your own team or a team of another sport → refused.
+
+**Requests and reviews (Baturalp)**
+- A second pending request for the same team and player → refused (partial unique index).
+- Inviting / accepting a user who is already a member → refused; accepting a withdrawn request → refused.
+- Only the receiver can accept / reject, only the sender can withdraw.
+- Reviewing yourself, reviewing someone who was not in the match, reviewing after 7 days, or twice → refused.
+- Hidden reviews are not shown and not counted in averages.
+
+**Venues and messages (Nurhan)**
+- Deleting a sport or venue that is in use → refused with a clear message (FK RESTRICT).
+- Negative or non-numeric price, blank name → refused.
+- Posting on a board of a match / team you are not part of → refused; empty or > 2000-character message → refused.
+- Direct message only to an organizer or captain, or as a reply; hidden messages are not shown.
+
+**Everyone**
+- Pages that change data need `@login_required` and an ownership check; guests and other users get 403 / redirect.
+- Invalid IDs in the URL → 404, not a server error. Non-numeric form values → a message, not a crash.
+- Every list is paginated (20 rows); search terms with `%` or `_` do not break the query.
+
+Example test file: `tests/test_users_auth.py` (101 checks for Furkan's part; run `python tests/test_users_auth.py`).
+It builds a separate `_test` database, so your own data is not changed. You can copy its helpers for your own tests.

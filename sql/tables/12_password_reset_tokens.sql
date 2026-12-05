@@ -12,5 +12,6 @@ CREATE TABLE password_reset_tokens (
     expires_at  TIMESTAMP    NOT NULL,            -- created_at + 30 minutes
     used_at     TIMESTAMP,                        -- set when the token is used; a used token cannot be reused
     CHECK (expires_at > created_at),
-    CHECK (used_at IS NULL OR used_at >= created_at)
+    CHECK (expires_at <= created_at + INTERVAL '30 minutes'),           -- a link is valid for at most 30 minutes
+    CHECK (used_at IS NULL OR (used_at >= created_at AND used_at <= expires_at))  -- used only before it expires
 );
