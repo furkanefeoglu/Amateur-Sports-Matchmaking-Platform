@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<h1>Log in</h1>
+<form class="card stack" method="post">
+  <label for="username">Username or e-mail</label>
+  <input id="username" name="username" value="{{ username }}" required autofocus>
+  <label for="password">Password</label>
+  <input id="password" name="password" type="password" required>
+  <p><button>Log in</button></p>
+  <p class="muted"><a href="{{ url_for('auth.forgot_password') }}">Forgot your password?</a> ·
+     No account yet? <a href="{{ url_for('users.register') }}">Register</a></p>
+</form>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Delete account{% endblock %}
+{% block content %}
+<h1>Delete your account</h1>
+<div class="card">
+  {% if captain_of %}
+    <p class="flash error">You are the captain of {{ captain_of|map(attribute='name')|join(', ') }}.
+      Transfer the captaincy or delete the team first.</p>
+  {% else %}
+    <p>This cannot be undone. Your sport profiles, team memberships, match participations, reviews, requests and
+       messages will be deleted.
+       {% if organized %}<b>{{ organized }} upcoming match(es) you organize will be cancelled.</b>{% endif %}
+       Past matches you organized stay in the history without an organizer.</p>
+    <form class="stack" method="post">
+      <label for="password">Enter your password to confirm</label>
+      <input id="password" name="password" type="password" required>
+      <p><button class="danger">Delete my account</button>
+         <a href="{{ url_for('users.my_profile') }}">Cancel</a></p>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

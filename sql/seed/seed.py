@@ -100,10 +100,16 @@ def seed(conn):
         first, last = RNG.choice(FIRST_NAMES), RNG.choice(LAST_NAMES)
         base = ascii_slug(first) + "." + ascii_slug(last)
         username = base[:26]
+        if i == 0:  # fixed demo accounts: "admin" (administrator) and "demo" (regular player)
+            first, last, username = "Site", "Admin", "admin"
+        elif i == 10:
+            username = "demo"
         while username in used_names:
             username = f"{base[:24]}{RNG.randint(10, 99)}"
         used_names.add(username)
         city = pick_weighted(city_names, city_weights)
+        if i in (0, 10):
+            city = "İstanbul"
         created = NOW - timedelta(days=RNG.randint(90, 420), minutes=RNG.randint(0, 1440))
         role = "admin" if i < 2 else "user"
         is_active = not (5 <= i < 9)  # 4 suspended users

@@ -13,6 +13,14 @@
 | CRUD in raw SQL for each member's tables | `sql/crud/` (one file per member) |
 | Complex queries Q-01 … Q-05 | Written and tested on the sample data (`sql/queries`); Q-01 runs in Flask |
 
+## Done by Furkan (5 December)
+
+Log in / log out with sessions, 5-attempt lockout (15 minutes), suspended users blocked, password reset with
+hashed one-time tokens (30 minutes), sport profiles (add / update / remove), delete account (cancels upcoming
+organized matches; blocked for captains), admin user list with suspend / reactivate. Shared helpers for everyone:
+`g.user`, `@login_required`, `@admin_required`, automatic blueprint registration and menu
+(see `docs/developer_guide.md`).
+
 ## Tasks until 11 December
 
 Each member builds the Flask routes and templates for their own tables and connects their complex query to a page.
@@ -29,10 +37,10 @@ Each member builds the Flask routes and templates for their own tables and conne
 
 | Date | Goal |
 |---|---|
-| 5–6 Dec | Login (Furkan) merged first, because other pages need the logged-in user |
+| 5 Dec | Login and shared helpers (Furkan) merged |
 | 5–8 Dec | Each member's routes on their own branch, with a pull request to `main` |
 | 9 Dec | All pull requests merged; full test from a clean clone (`setup_db.py`, then every page) |
-| 10 Dec | Each member sends screenshots and a short description of their routes and commits |
+| 9 Dec | Each member sends their route table, screenshots and remaining work (developer guide, section 6) |
 | 11 Dec | Furkan assembles and submits the progress report |
 
 ## Rules

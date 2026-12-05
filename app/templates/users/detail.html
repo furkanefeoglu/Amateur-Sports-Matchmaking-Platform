@@ -3,22 +3,54 @@
 {% block content %}
 <h1>{{ user.full_name }} <span class="muted">@{{ user.username }}</span></h1>
 <div class="card">
-  <p><b>City:</b> {{ user.city }} &nbsp; <b>Role:</b> {{ user.role }} &nbsp;
-     <b>Status:</b> {{ "active" if user.is_active else "suspended" }}</p>
+  <p><b>City:</b> {{ user.city }} &nbsp; <b>Role:</b> {{ user.role }}
+     {% if not user.is_active %}&nbsp; <span class="badge warn">suspended</span>{% endif %}</p>
   {% if user.birth_date %}<p><b>Birth date:</b> {{ user.birth_date.strftime('%d.%m.%Y') }}</p>{% endif %}
   {% if user.bio %}<p>{{ user.bio }}</p>{% endif %}
   <p><b>Rating:</b> {% if rating.n %}{{ rating.avg }} / 5 from {{ rating.n }} reviews{% else %}no reviews yet{% endif %}</p>
   <p class="muted">Member since {{ user.created_at.strftime('%d.%m.%Y') }}</p>
-  <a class="button" href="{{ url_for('users.edit', user_id=user.user_id) }}">Edit profile</a>
+  {% if is_me or (g.user and g.user.role == 'admin') %}
+    <a class="button" href="{{ url_for('users.edit', user_id=user.user_id) }}">Edit profile</a>
+  {% endif %}
+  {% if is_me %}
+    <a class="button secondary" href="{{ url_for('users.delete_account') }}">Delete account</a>
+  {% endif %}
 </div>
+
 <h2>Sport profiles</h2>
 <table>
-  <tr><th>Sport</th><th>Skill level (1–5)</th><th>Preferred position</th><th>Updated</th></tr>
+  <tr><th>Sport</th><th>Skill level (1–5)</th><th>Preferred position</th><th>Updated</th>{% if is_me %}<th></th>{% endif %}</tr>
   {% for p in profiles %}
-  <tr><td>{{ p.sport }}</td><td>{{ p.skill_level }}</td><td>{{ p.preferred_position or "–" }}</td>
-      <td>{{ p.updated_at.strftime('%d.%m.%Y') }}</td></tr>
+  <tr>
+    {% if is_me %}
+      <td>{{ p.sport }}</td>
+      <td colspan="2">
+        <form class="inline compact" method="post" action="{{ url_for('users.update_sport', sport_id=p.sport_id) }}">
+          <select name="skill_level">{% for n in range(1, 6) %}<option {% if n == p.skill_level %}selected{% endif %}>{{ n }}</option>{% endfor %}</select>
+          <input name="preferred_position" value="{{ p.preferred_position or '' }}" maxlength="30" placeholder="Position">
+          <button>Save</button>
+        </form>
+      </td>
+      <td>{{ p.updated_at.strftime('%d.%m.%Y') }}</td>
+      <td><form method="post" action="{{ url_for('users.delete_sport', sport_id=p.sport_id) }}">
+          <button class="danger">Remove</button></form></td>
+    {% else %}
+      <td>{{ p.sport }}</td><td>{{ p.skill_level }}</td><td>{{ p.preferred_position or "–" }}</td>
+      <td>{{ p.updated_at.strftime('%d.%m.%Y') }}</td>
+    {% endif %}
+  </tr>
   {% else %}
-  <tr><td colspan="4" class="muted">No sport profiles yet.</td></tr>
+  <tr><td colspan="5" class="muted">No sport profiles yet.</td></tr>
   {% endfor %}
 </table>
+
+{% if is_me and other_sports %}
+<h2>Add a sport</h2>
+<form class="inline card" method="post" action="{{ url_for('users.add_sport') }}">
+  <select name="sport_id" required>{% for s in other_sports %}<option value="{{ s.sport_id }}">{{ s.name }}</option>{% endfor %}</select>
+  <select name="skill_level" required>{% for n in range(1, 6) %}<option value="{{ n }}" {% if n == 3 %}selected{% endif %}>Level {{ n }}</option>{% endfor %}</select>
+  <input name="preferred_position" maxlength="30" placeholder="Preferred position (optional)">
+  <button>Add</button>
+</form>
+{% endif %}
 {% endblock %}

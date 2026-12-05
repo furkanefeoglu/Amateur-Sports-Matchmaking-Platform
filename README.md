@@ -26,7 +26,10 @@ Requirements: Python 3.10+ and PostgreSQL 16 running locally.
 4. Create the database, the 13 tables and the sample data: `python scripts/setup_db.py`
 5. Start the app: `python run.py` and open http://127.0.0.1:5000
 
-Running step 4 again rebuilds the database from scratch. All sample accounts use the password `password123`.
+Running step 4 again rebuilds the database from scratch. Demo accounts: **admin** (administrator) and **demo**
+(regular player); every sample account uses the password `password123`.
+
+Team members adding pages: see [docs/developer_guide.md](docs/developer_guide.md).
 
 ## Repository structure
 
