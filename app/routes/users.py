@@ -5,12 +5,14 @@ FR-16 (admin suspends / reactivates users), NFR-01, NFR-09 (20 rows per page).
 Tables: users, user_sport_profiles, sports, teams, matches, player_reviews. Raw, parameterized SQL only.
 """
 import re
+from datetime import date
 
 import psycopg
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from ..auth import admin_required, login_required
+from ..cities import CITIES
 from ..db import execute, get_db, query
 
 bp = Blueprint("users", __name__)
@@ -20,7 +22,15 @@ NAV = [
 ]
 PAGE_SIZE = 20
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+USERNAME_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.]{2,29}")  # same rule as the CHECK in 01_users.sql
 POSITION_MAX = 30
+BIO_MAX = 500
+MIN_AGE, MAX_AGE = 13, 100
+
+
+def _like(text):
+    """Escape % and _ so that a search term is matched as plain text by ILIKE."""
+    return "%" + text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
 
 
 # ---------- Read: player list and profile ----------
@@ -30,7 +40,7 @@ def list_users():
     search = request.args.get("q", "").strip()
     city = request.args.get("city", "")
     page = max(request.args.get("page", 1, type=int), 1)
-    params = {"q": f"%{search}%", "city": city, "limit": PAGE_SIZE, "offset": (page - 1) * PAGE_SIZE}
+    params = {"q": _like(search), "city": city, "limit": PAGE_SIZE, "offset": (page - 1) * PAGE_SIZE}
     where = """WHERE u.is_active
                  AND (u.username ILIKE %(q)s OR u.full_name ILIKE %(q)s)
                  AND (%(city)s = '' OR u.city = %(city)s)"""
@@ -86,19 +96,39 @@ def my_profile():
 # ---------- Create: register ----------
 
 def _validate(form, new_user):
+    """Server-side validation (NFR-02). Returns (clean values, list of errors)."""
     errors = []
+    clean = {"full_name": form.get("full_name", "").strip(), "city": form.get("city", "").strip(),
+             "bio": form.get("bio", "").strip() or None}
     if new_user:
-        if not re.fullmatch(r"[A-Za-z0-9_.]{3,30}", form.get("username", "")):
-            errors.append("Username must be 3–30 characters: letters, digits, '.' or '_'.")
-        if not EMAIL_RE.match(form.get("email", "")) or len(form.get("email", "")) > 100:
-            errors.append("Enter a valid email address.")
+        clean["username"] = form.get("username", "").strip()
+        clean["email"] = form.get("email", "").strip().lower()
+        if not USERNAME_RE.fullmatch(clean["username"]):
+            errors.append("Username must be 3–30 characters (letters, digits, '.' or '_') "
+                          "and start with a letter or digit.")
+        if not EMAIL_RE.match(clean["email"]) or len(clean["email"]) > 100:
+            errors.append("Enter a valid e-mail address.")
         if len(form.get("password", "")) < 8:
             errors.append("Password must be at least 8 characters.")
-    if not form.get("full_name", "").strip() or len(form.get("full_name", "")) > 100:
+        clean["birth_date"] = None
+        raw = form.get("birth_date", "").strip()
+        if raw:
+            try:
+                born = date.fromisoformat(raw)
+                today = date.today()
+                age = today.year - born.year - ((today.month, today.day) < (born.month, born.day))
+                if not MIN_AGE <= age <= MAX_AGE:
+                    raise ValueError
+                clean["birth_date"] = born
+            except ValueError:
+                errors.append(f"Birth date must be a real date; you must be {MIN_AGE}–{MAX_AGE} years old.")
+    if not clean["full_name"] or len(clean["full_name"]) > 100:
         errors.append("Full name is required (at most 100 characters).")
-    if not form.get("city", "").strip() or len(form.get("city", "")) > 50:
-        errors.append("City is required (at most 50 characters).")
-    return errors
+    if clean["city"] not in CITIES:
+        errors.append("Choose your city from the list.")
+    if clean["bio"] and len(clean["bio"]) > BIO_MAX:
+        errors.append(f"Bio can be at most {BIO_MAX} characters.")
+    return clean, errors
 
 
 @bp.route("/register", methods=["GET", "POST"])
@@ -106,27 +136,26 @@ def register():
     if g.user:
         return redirect(url_for("users.my_profile"))
     if request.method == "POST":
-        f = request.form
-        errors = _validate(f, new_user=True)
+        f, errors = _validate(request.form, new_user=True)
         if not errors:
             try:
                 new_id = execute(
                     """INSERT INTO users (username, email, password_hash, full_name, city, birth_date)
                        VALUES (%s, %s, %s, %s, %s, %s)
                        RETURNING user_id""",
-                    (f["username"], f["email"].lower(), generate_password_hash(f["password"]),
-                     f["full_name"].strip(), f["city"].strip(), f.get("birth_date") or None)).fetchone()["user_id"]
+                    (f["username"], f["email"], generate_password_hash(request.form["password"]),
+                     f["full_name"], f["city"], f["birth_date"])).fetchone()["user_id"]
                 get_db().commit()
                 session.clear()
                 session["user_id"] = new_id
                 flash("Account created. Add the sports you play below.", "success")
                 return redirect(url_for("users.detail", user_id=new_id))
-            except psycopg.errors.UniqueViolation:
+            except psycopg.errors.UniqueViolation:  # UNIQUE email or LOWER(username) index
                 get_db().rollback()
-                errors.append("This username or email is already registered.")
+                errors.append("This username or e-mail is already registered.")
         for e in errors:
             flash(e, "error")
-    return render_template("users/register.html", form=request.form)
+    return render_template("users/register.html", form=request.form, cities=CITIES)
 
 
 # ---------- Update: edit own profile ----------
@@ -145,18 +174,17 @@ def edit(user_id):
     if user is None:
         abort(404)
     if request.method == "POST":
-        errors = _validate(request.form, new_user=False)
+        f, errors = _validate(request.form, new_user=False)
         if not errors:
             execute("UPDATE users SET full_name = %s, city = %s, bio = %s WHERE user_id = %s",
-                    (request.form["full_name"].strip(), request.form["city"].strip(),
-                     request.form.get("bio", "").strip() or None, user_id))
+                    (f["full_name"], f["city"], f["bio"], user_id))
             get_db().commit()
             flash("Profile updated.", "success")
             return redirect(url_for("users.detail", user_id=user_id))
         for e in errors:
             flash(e, "error")
         user = {**user, **request.form}
-    return render_template("users/edit.html", user=user)
+    return render_template("users/edit.html", user=user, cities=CITIES)
 
 
 # ---------- Sport profiles: create, update, delete (FR-03) ----------
@@ -194,12 +222,30 @@ def add_sport():
     return redirect(url_for("users.my_profile"))
 
 
+def _upcoming_matches(user_id, sport_id):
+    """Upcoming individual matches of this sport that the user has joined (team matches do not use skill)."""
+    return query(
+        """SELECT m.match_id, m.title, m.min_skill, m.max_skill
+           FROM match_participants mp
+           JOIN matches m ON m.match_id = mp.match_id
+           JOIN venues v  ON v.venue_id = m.venue_id
+           WHERE mp.user_id = %s AND v.sport_id = %s
+             AND m.home_team_id IS NULL
+             AND m.start_time > NOW() AND m.status IN ('open', 'full')""", (user_id, sport_id))
+
+
 @bp.route("/profile/sports/<int:sport_id>", methods=["POST"])
 @login_required
 def update_sport(sport_id):
     skill, position, error = _read_profile_form()
+    conflicts = [m for m in _upcoming_matches(g.user["user_id"], sport_id)
+                 if skill is not None and not m["min_skill"] <= skill <= m["max_skill"]]
     if error:
         flash(error, "error")
+    elif conflicts:
+        m = conflicts[0]
+        flash(f"You joined \"{m['title']}\" (level {m['min_skill']}–{m['max_skill']}). "
+              "Leave that match before moving your level outside its range.", "error")
     else:
         cur = execute(
             """UPDATE user_sport_profiles
@@ -214,10 +260,15 @@ def update_sport(sport_id):
 @bp.route("/profile/sports/<int:sport_id>/delete", methods=["POST"])
 @login_required
 def delete_sport(sport_id):
-    execute("DELETE FROM user_sport_profiles WHERE user_id = %s AND sport_id = %s",
-            (g.user["user_id"], sport_id))
-    get_db().commit()
-    flash("Sport removed from your profile.", "success")
+    joined = _upcoming_matches(g.user["user_id"], sport_id)
+    if joined:
+        flash(f"You have {len(joined)} upcoming match(es) in this sport. Leave them before removing the sport.",
+              "error")
+    else:
+        execute("DELETE FROM user_sport_profiles WHERE user_id = %s AND sport_id = %s",
+                (g.user["user_id"], sport_id))
+        get_db().commit()
+        flash("Sport removed from your profile.", "success")
     return redirect(url_for("users.my_profile"))
 
 
@@ -228,10 +279,12 @@ def delete_sport(sport_id):
 def delete_account():
     uid = g.user["user_id"]
     captain_of = query("SELECT team_id, name FROM teams WHERE captain_id = %s ORDER BY name", (uid,))
+    last_admin = g.user["role"] == "admin" and query(
+        "SELECT COUNT(*) AS n FROM users WHERE role = 'admin' AND is_active", one=True)["n"] <= 1
     if request.method == "POST":
         user = query("SELECT password_hash FROM users WHERE user_id = %s", (uid,), one=True)
-        if captain_of:
-            pass  # the page itself explains that captaincy must be transferred first
+        if captain_of or last_admin:
+            pass  # the page itself explains why the account cannot be deleted yet
         elif not check_password_hash(user["password_hash"], request.form.get("password", "")):
             flash("Wrong password.", "error")
         else:
@@ -242,6 +295,11 @@ def delete_account():
                     """UPDATE matches SET status = 'cancelled'
                        WHERE organizer_id = %s AND start_time > NOW()
                          AND status IN ('pending', 'open', 'full')""", (uid,)).rowcount
+                # full upcoming matches the user joined get a free spot, so they become open again
+                execute(
+                    """UPDATE matches SET status = 'open'
+                       WHERE status = 'full' AND start_time > NOW()
+                         AND match_id IN (SELECT match_id FROM match_participants WHERE user_id = %s)""", (uid,))
                 # profiles, tokens, memberships, participations, reviews, requests and messages: ON DELETE CASCADE
                 execute("DELETE FROM users WHERE user_id = %s", (uid,))
             conn.commit()
@@ -252,7 +310,7 @@ def delete_account():
         """SELECT COUNT(*) AS n FROM matches
            WHERE organizer_id = %s AND start_time > NOW() AND status IN ('pending', 'open', 'full')""",
         (uid,), one=True)["n"]
-    return render_template("users/delete.html", captain_of=captain_of, organized=organized)
+    return render_template("users/delete.html", captain_of=captain_of, organized=organized, last_admin=last_admin)
 
 
 # ---------- Admin: suspend / reactivate users (FR-16) ----------
@@ -263,7 +321,7 @@ def admin_users():
     search = request.args.get("q", "").strip()
     status = request.args.get("status", "")
     page = max(request.args.get("page", 1, type=int), 1)
-    params = {"q": f"%{search}%", "status": status, "limit": PAGE_SIZE, "offset": (page - 1) * PAGE_SIZE}
+    params = {"q": _like(search), "status": status, "limit": PAGE_SIZE, "offset": (page - 1) * PAGE_SIZE}
     where = """WHERE (username ILIKE %(q)s OR full_name ILIKE %(q)s OR email ILIKE %(q)s)
                  AND (%(status)s = '' OR (%(status)s = 'active') = is_active)"""
     total = query(f"SELECT COUNT(*) AS n FROM users {where}", params, one=True)["n"]
@@ -281,15 +339,17 @@ def admin_users():
 @bp.route("/admin/users/<int:user_id>/status", methods=["POST"])
 @admin_required
 def set_status(user_id):
-    if user_id == g.user["user_id"]:
-        flash("You cannot suspend your own account.", "error")
+    value = request.form.get("active")
+    target = query("SELECT username, role FROM users WHERE user_id = %s", (user_id,), one=True)
+    if value not in ("0", "1"):
+        flash("Invalid status.", "error")
+    elif target is None:
+        flash("User not found.", "error")
+    elif user_id == g.user["user_id"] or target["role"] == "admin":
+        flash("Admin accounts cannot be suspended.", "error")
     else:
-        active = request.form.get("active") == "1"
-        row = execute("UPDATE users SET is_active = %s WHERE user_id = %s AND role <> 'admin' RETURNING username",
-                      (active, user_id)).fetchone()
+        active = value == "1"
+        execute("UPDATE users SET is_active = %s WHERE user_id = %s", (active, user_id))
         get_db().commit()
-        if row:
-            flash(f"{row['username']} has been {'reactivated' if active else 'suspended'}.", "success")
-        else:
-            flash("Admin accounts cannot be suspended here.", "error")
-    return redirect(request.referrer or url_for("users.admin_users"))
+        flash(f"{target['username']} has been {'reactivated' if active else 'suspended'}.", "success")
+    return redirect(url_for("users.admin_users"))

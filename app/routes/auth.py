@@ -9,6 +9,7 @@ Tables: users, password_reset_tokens. All SQL is raw and parameterized.
 """
 import hashlib
 import secrets
+from urllib.parse import urlsplit
 
 from flask import Blueprint, current_app, flash, g, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -28,8 +29,11 @@ def _hash_token(token):
 
 
 def _safe_next(target):
-    # only redirect to paths inside this site
-    return target if target and target.startswith("/") and not target.startswith("//") else None
+    """Only allow redirects to a path on this site (blocks //evil.com, /\\evil.com, http://...)."""
+    if not target or not target.startswith("/") or "\\" in target:
+        return None
+    parts = urlsplit(target)
+    return target if not parts.scheme and not parts.netloc and not target.startswith("//") else None
 
 
 @bp.route("/login", methods=["GET", "POST"])
@@ -44,7 +48,7 @@ def login():
                       locked_until > NOW() AS is_locked,
                       CEIL(EXTRACT(EPOCH FROM (locked_until - NOW())) / 60) AS minutes_left
                FROM users
-               WHERE username = %s OR email = LOWER(%s)""", (login_name, login_name), one=True)
+               WHERE LOWER(username) = LOWER(%s) OR email = LOWER(%s)""", (login_name, login_name), one=True)
         if user and user["is_locked"]:
             flash(f"Too many failed attempts. Try again in {int(user['minutes_left'])} minute(s).", "error")
         elif user and check_password_hash(user["password_hash"], password):
@@ -88,9 +92,15 @@ def logout():
 def forgot_password():
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
-        user = query("SELECT user_id FROM users WHERE email = %s AND is_active", (email,), one=True)
-        if user:
+        user = query(
+            """SELECT u.user_id,
+                      EXISTS (SELECT 1 FROM password_reset_tokens t
+                              WHERE t.user_id = u.user_id AND t.created_at > NOW() - INTERVAL '1 minute') AS too_soon
+               FROM users u WHERE u.email = %s AND u.is_active""", (email,), one=True)
+        if user and not user["too_soon"]:  # at most one link per minute, so the table cannot be flooded
             token = secrets.token_urlsafe(32)
+            # a new link replaces older unused ones
+            execute("DELETE FROM password_reset_tokens WHERE user_id = %s AND used_at IS NULL", (user["user_id"],))
             execute(
                 """INSERT INTO password_reset_tokens (user_id, token_hash, expires_at)
                    VALUES (%s, %s, NOW() + INTERVAL '30 minutes')""",
@@ -132,6 +142,9 @@ def reset_password(token):
                                WHERE user_id = %s""", (generate_password_hash(password), row["user_id"]))
                     execute("UPDATE password_reset_tokens SET used_at = NOW() WHERE token_id = %s",
                             (row["token_id"],))
+                    # any other unused link of this user stops working too
+                    execute("DELETE FROM password_reset_tokens WHERE user_id = %s AND used_at IS NULL",
+                            (row["user_id"],))
             conn.commit()
             if row:
                 flash("Your password has been changed. You can log in now.", "success")

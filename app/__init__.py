@@ -19,6 +19,9 @@ def create_app():
     app = Flask(__name__)
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-only-secret")
     app.config["DATABASE_URL"] = os.environ.get("DATABASE_URL")
+    # the session cookie is not sent with POST requests coming from other sites (CSRF protection)
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+    app.config["SESSION_COOKIE_HTTPONLY"] = True
     if not app.config["DATABASE_URL"]:
         raise RuntimeError("DATABASE_URL is not set. Copy .env.example to .env and fill it in.")
 

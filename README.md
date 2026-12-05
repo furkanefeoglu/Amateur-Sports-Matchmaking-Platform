@@ -30,6 +30,7 @@ Running step 4 again rebuilds the database from scratch. Demo accounts: **admin*
 (regular player); every sample account uses the password `password123`.
 
 Team members adding pages: see [docs/developer_guide.md](docs/developer_guide.md).
+Tests for users and login: `python tests/test_users_auth.py` (uses a separate test database).
 
 ## Repository structure
 
@@ -41,5 +42,6 @@ sql/tables/         CREATE TABLE scripts, numbered in creation order (foreign-ke
 sql/seed/seed.py    sample data generator (about 11,000 rows, consistent with all constraints)
 sql/crud/           CRUD statements of each member, runnable in psql
 sql/queries/        complex queries Q-01 … Q-05
+tests/              edge-case tests (separate _test database)
 docs/               milestone documentation, ER diagram and work plan
 ```

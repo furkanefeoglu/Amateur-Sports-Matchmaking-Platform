@@ -3,11 +3,14 @@
 {% block content %}
 <h1>Create an account</h1>
 <form class="card stack" method="post">
-  <label for="username">Username</label><input id="username" name="username" value="{{ form.username }}" required maxlength="30">
+  <label for="username">Username</label><input id="username" name="username" value="{{ form.username }}" required minlength="3" maxlength="30" pattern="[A-Za-z0-9][A-Za-z0-9_.]{2,29}" title="3–30 characters: letters, digits, . or _">
   <label for="email">Email</label><input id="email" name="email" type="email" value="{{ form.email }}" required maxlength="100">
   <label for="password">Password (at least 8 characters)</label><input id="password" name="password" type="password" required minlength="8">
   <label for="full_name">Full name</label><input id="full_name" name="full_name" value="{{ form.full_name }}" required maxlength="100">
-  <label for="city">City</label><input id="city" name="city" value="{{ form.city }}" required maxlength="50">
+  <label for="city">City</label><select id="city" name="city" required>
+    <option value="">Choose…</option>
+    {% for c in cities %}<option {% if c == form.city %}selected{% endif %}>{{ c }}</option>{% endfor %}
+  </select>
   <label for="birth_date">Birth date (optional)</label><input id="birth_date" name="birth_date" type="date" value="{{ form.birth_date }}">
   <p><button>Register</button></p>
 </form>

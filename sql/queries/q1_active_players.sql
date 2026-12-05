@@ -24,6 +24,8 @@ JOIN matches m ON m.match_id = mp.match_id
 JOIN venues v  ON v.venue_id = m.venue_id
               AND v.sport_id = p.sport_id
 WHERE m.start_time >= NOW() - INTERVAL '30 days'
+  AND m.start_time <= NOW()
+  AND u.is_active                 -- suspended users are not listed
 GROUP BY u.user_id, u.username, p.skill_level
 HAVING COUNT(*) >= 3
 ORDER BY matches_played DESC, avg_rating DESC NULLS LAST;
