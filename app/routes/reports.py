@@ -4,6 +4,7 @@ from flask import Blueprint, render_template, request
 from ..db import load_query, query
 
 bp = Blueprint("reports", __name__, url_prefix="/reports")
+NAV = [{"label": "Active players (Q-01)", "endpoint": "reports.active_players", "show": "all", "order": 60}]
 
 
 @bp.route("/active-players")

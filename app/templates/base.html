@@ -10,10 +10,17 @@
 <header><div class="bar">
   <a class="brand" href="{{ url_for('main.index') }}">Amateur Sports Matchmaking</a>
   <nav>
-    <a href="{{ url_for('users.list_users') }}">Players</a>
-    <a href="{{ url_for('reports.active_players') }}">Active players (Q-01)</a>
-    <a href="{{ url_for('users.register') }}">Register</a>
+    {% for item in nav_items %}
+      <a href="{{ url_for(item.endpoint) }}"
+         {% if request.endpoint == item.endpoint %}class="active"{% endif %}>{{ item.label }}</a>
+    {% endfor %}
   </nav>
+  {% if g.user %}
+  <div class="account">
+    <a href="{{ url_for('users.my_profile') }}">{{ g.user.username }}</a>
+    <form method="post" action="{{ url_for('auth.logout') }}"><button class="link">Log out</button></form>
+  </div>
+  {% endif %}
 </div></header>
 <main>
   {% for category, message in get_flashed_messages(with_categories=true) %}

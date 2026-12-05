@@ -27,3 +27,14 @@ button, .button { background: var(--blue); color: #fff; border: 0; border-radius
 .badge { font-size: 12px; padding: 2px 7px; border-radius: 10px; background: var(--light); }
 .pager { margin-top: 12px; display: flex; gap: 12px; align-items: center; }
 code { background: var(--light); padding: 1px 5px; border-radius: 3px; }
+header .account { margin-left: auto; display: flex; gap: 12px; align-items: center; }
+header .account form { margin: 0; }
+button.link { background: none; padding: 0; color: #fff; text-decoration: underline; }
+nav a.active { text-decoration: underline; }
+.button.secondary { background: #6e7781; }
+button.danger, .button.danger { background: #cf222e; }
+.flash.info { background: #ddf4ff; word-break: break-all; }
+.badge.warn { background: #ffebe9; color: #a40e26; }
+form.compact { margin: 0; }
+form.compact input { width: 150px; }
+td form { margin: 0; }

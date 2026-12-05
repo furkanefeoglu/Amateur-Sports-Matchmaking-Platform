@@ -1,0 +1,50 @@
+"""Login helpers shared by every blueprint.
+
+- g.user is the logged-in user (a dict with user_id, username, full_name, role) or None.
+- @login_required sends guests to the login page.
+- @admin_required also rejects users who are not admins (HTTP 403).
+"""
+from functools import wraps
+
+from flask import abort, flash, g, redirect, request, session, url_for
+
+from .db import query
+
+
+def load_logged_in_user():
+    user_id = session.get("user_id")
+    g.user = None
+    if request.endpoint == "static":
+        return
+    if user_id is not None:
+        user = query(
+            "SELECT user_id, username, full_name, city, role, is_active FROM users WHERE user_id = %s",
+            (user_id,), one=True)
+        if user is None or not user["is_active"]:  # deleted or suspended since logging in
+            session.clear()
+        else:
+            g.user = user
+
+
+def login_required(view):
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        if g.user is None:
+            flash("Please log in to continue.", "error")
+            return redirect(url_for("auth.login", next=request.full_path))
+        return view(*args, **kwargs)
+    return wrapped
+
+
+def admin_required(view):
+    @wraps(view)
+    @login_required
+    def wrapped(*args, **kwargs):
+        if g.user["role"] != "admin":
+            abort(403)
+        return view(*args, **kwargs)
+    return wrapped
+
+
+def init_app(app):
+    app.before_request(load_logged_in_user)

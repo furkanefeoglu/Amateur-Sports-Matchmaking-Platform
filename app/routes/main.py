@@ -4,6 +4,7 @@ from flask import Blueprint, render_template
 from ..db import query
 
 bp = Blueprint("main", __name__)
+NAV = [{"label": "Home", "endpoint": "main.index", "show": "all", "order": 0}]
 
 TABLES = ["users", "user_sport_profiles", "password_reset_tokens", "sports", "venues", "messages", "teams",
           "team_members", "matches", "match_participants", "match_results", "team_requests", "player_reviews"]

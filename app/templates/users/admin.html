@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Users (admin){% endblock %}
+{% block content %}
+<h1>Users <span class="muted">({{ total }})</span></h1>
+<form class="inline" method="get">
+  <input name="q" value="{{ search }}" placeholder="Name, username or e-mail">
+  <select name="status">
+    <option value="">All</option>
+    <option value="active" {% if status == 'active' %}selected{% endif %}>Active</option>
+    <option value="suspended" {% if status == 'suspended' %}selected{% endif %}>Suspended</option>
+  </select>
+  <button>Filter</button>
+</form>
+<table>
+  <tr><th>Username</th><th>Full name</th><th>E-mail</th><th>City</th><th>Role</th><th>Status</th><th></th></tr>
+  {% for u in users %}
+  <tr>
+    <td><a href="{{ url_for('users.detail', user_id=u.user_id) }}">{{ u.username }}</a></td>
+    <td>{{ u.full_name }}</td><td>{{ u.email }}</td><td>{{ u.city }}</td><td>{{ u.role }}</td>
+    <td>{% if not u.is_active %}<span class="badge warn">suspended</span>{% elif u.is_locked %}<span class="badge">locked</span>{% else %}active{% endif %}</td>
+    <td>{% if u.role != 'admin' %}
+      <form method="post" action="{{ url_for('users.set_status', user_id=u.user_id) }}">
+        <input type="hidden" name="active" value="{{ '0' if u.is_active else '1' }}">
+        <button class="{{ 'danger' if u.is_active else '' }}">{{ 'Suspend' if u.is_active else 'Reactivate' }}</button>
+      </form>{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+<div class="pager">
+  {% if page > 1 %}<a href="{{ url_for('users.admin_users', q=search, status=status, page=page-1) }}">← Previous</a>{% endif %}
+  <span class="muted">Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}<a href="{{ url_for('users.admin_users', q=search, status=status, page=page+1) }}">Next →</a>{% endif %}
+</div>
+{% endblock %}
