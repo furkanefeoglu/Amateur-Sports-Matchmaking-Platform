@@ -1,23 +1,26 @@
-"""Player reviews (owner: Baturalp Taha Yılmaz).
+"""Player reviews and admin moderation (owner: Baturalp Taha Yılmaz).
 
-Requirements: FR-15 (rate players after a match, edit / delete own review), FR-21 (hidden reviews are not
-shown), NFR-03, NFR-07, NFR-09 (20 rows per page).
-Tables: player_reviews, matches, match_participants, users, venues, sports. Raw, parameterized SQL only.
+Requirements: FR-15 (rate players after a match, edit / delete own review), FR-21 (admin hides reviews and
+messages), NFR-03, NFR-07, NFR-09 (20 rows per page).
+Tables: player_reviews, matches, match_participants, users, venues, sports, messages. Raw, parameterized SQL only.
 
 Rules enforced by the database: rating 1–5, no self-review, one review per player pair per match, and both
 players must be participants of the match (composite foreign keys to match_participants).
 Rules enforced here: the 7-day window (in the INSERT itself), only the author edits or deletes a review,
-hidden reviews cannot be edited or deleted by their author (so a hidden review cannot be replaced).
+hidden reviews cannot be edited or deleted by their author (so a hidden review cannot be replaced), admins only
+for moderation.
 """
 import psycopg
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
-from ..auth import login_required
+from ..auth import admin_required, login_required
 from ..db import execute, get_db, query
 
 bp = Blueprint("reviews", __name__)
 NAV = [
     {"label": "Reviews", "endpoint": "reviews.index", "show": "user", "order": 47},
+    {"label": "Reviews (admin)", "endpoint": "reviews.admin_reviews", "show": "admin", "order": 85},
+    {"label": "Messages (admin)", "endpoint": "reviews.admin_messages", "show": "admin", "order": 86},
 ]
 PAGE_SIZE = 20
 COMMENT_MAX = 500   # VARCHAR(500) in 11_player_reviews.sql
@@ -48,6 +51,11 @@ def paging(total, arg="page"):
     pages = max((total + PAGE_SIZE - 1) // PAGE_SIZE, 1)
     page = min(max(request.args.get(arg, 1, type=int), 1), pages)  # clamped: a huge page number cannot overflow
     return page, pages, (page - 1) * PAGE_SIZE
+
+
+def like(text):
+    """Escape % and _ so that a search term is matched as plain text by ILIKE."""
+    return "%" + text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
 
 
 # ---------- Read: players to rate and my reviews ----------
@@ -236,3 +244,89 @@ def player_reviews(user_id):
            GROUP BY s.name ORDER BY s.name""", (user_id,))
     return render_template("reviews/player.html", user=user, summary=summary, rows=rows, by_sport=by_sport,
                            page=page, pages=pages)
+
+
+# ---------- Admin: hide / unhide reviews and messages (FR-21) ----------
+
+def _filters():
+    search = request.args.get("q", "").strip()[:100]
+    state = request.args.get("state", "")
+    return search, state if state in ("hidden", "visible") else ""
+
+
+@bp.route("/admin/reviews")
+@admin_required
+def admin_reviews():
+    search, state = _filters()
+    params = {"q": like(search), "state": state}
+    where = """FROM player_reviews r
+               JOIN users w ON w.user_id = r.reviewer_id
+               JOIN users d ON d.user_id = r.reviewed_id
+               WHERE (w.username ILIKE %(q)s OR d.username ILIKE %(q)s OR COALESCE(r.comment, '') ILIKE %(q)s)
+                 AND (%(state)s = '' OR (%(state)s = 'hidden') = r.is_hidden)"""
+    total = query(f"SELECT COUNT(*) AS n {where}", params, one=True)["n"]
+    page, pages, offset = paging(total)
+    rows = query(
+        f"""SELECT r.review_id, w.username AS reviewer, d.username AS reviewed, r.rating, r.comment,
+                   r.is_hidden, r.created_at
+            {where}
+            ORDER BY r.created_at DESC, r.review_id DESC
+            LIMIT %(limit)s OFFSET %(offset)s""", {**params, "limit": PAGE_SIZE, "offset": offset})
+    return render_template("reviews/admin_reviews.html", rows=rows, total=total, page=page, pages=pages,
+                           search=search, state=state)
+
+
+def _set_hidden(table, key, item_id, label):
+    value = request.form.get("hidden")
+    if value not in ("0", "1"):
+        flash("Invalid action.", "error")
+        return
+    hidden = value == "1"
+    # table and key come from the two fixed calls below, never from user input
+    cur = execute(f"UPDATE {table} SET is_hidden = %s WHERE {key} = %s RETURNING {key}", (hidden, item_id))
+    if cur.fetchone() is None:
+        abort(404)
+    get_db().commit()
+    flash(f"{label} #{item_id} is now {'hidden' if hidden else 'visible'}.", "success")
+
+
+@bp.route("/admin/reviews/<int:review_id>/hidden", methods=["POST"])
+@admin_required
+def set_review_hidden(review_id):
+    _set_hidden("player_reviews", "review_id", review_id, "Review")
+    return redirect(url_for("reviews.admin_reviews", q=request.args.get("q", ""), state=request.args.get("state", ""),
+                            page=request.args.get("page", 1, type=int)))
+
+
+@bp.route("/admin/messages")
+@admin_required
+def admin_messages():
+    search, state = _filters()
+    params = {"q": like(search), "state": state}
+    where = """FROM messages msg
+               JOIN users snd ON snd.user_id = msg.sender_id
+               LEFT JOIN matches m  ON m.match_id = msg.match_id
+               LEFT JOIN teams t    ON t.team_id = msg.team_id
+               LEFT JOIN users rcp  ON rcp.user_id = msg.recipient_id
+               WHERE (snd.username ILIKE %(q)s OR msg.body ILIKE %(q)s)
+                 AND (%(state)s = '' OR (%(state)s = 'hidden') = msg.is_hidden)"""
+    total = query(f"SELECT COUNT(*) AS n {where}", params, one=True)["n"]
+    page, pages, offset = paging(total)
+    rows = query(
+        f"""SELECT msg.message_id, snd.username AS sender, msg.body, msg.is_hidden, msg.sent_at,
+                   CASE WHEN msg.match_id IS NOT NULL THEN 'Match: ' || m.title
+                        WHEN msg.team_id IS NOT NULL THEN 'Team: ' || t.name
+                        ELSE 'To ' || rcp.username END AS target
+            {where}
+            ORDER BY msg.sent_at DESC, msg.message_id DESC
+            LIMIT %(limit)s OFFSET %(offset)s""", {**params, "limit": PAGE_SIZE, "offset": offset})
+    return render_template("reviews/admin_messages.html", rows=rows, total=total, page=page, pages=pages,
+                           search=search, state=state)
+
+
+@bp.route("/admin/messages/<int:message_id>/hidden", methods=["POST"])
+@admin_required
+def set_message_hidden(message_id):
+    _set_hidden("messages", "message_id", message_id, "Message")
+    return redirect(url_for("reviews.admin_messages", q=request.args.get("q", ""), state=request.args.get("state", ""),
+                            page=request.args.get("page", 1, type=int)))
