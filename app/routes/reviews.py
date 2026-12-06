@@ -1,4 +1,4 @@
-"""Player reviews and admin moderation (owner: Baturalp Taha Yılmaz).
+"""Player reviews, admin moderation and Q-05 (owner: Baturalp Taha Yılmaz).
 
 Requirements: FR-15 (rate players after a match, edit / delete own review), FR-21 (admin hides reviews and
 messages), NFR-03, NFR-07, NFR-09 (20 rows per page).
@@ -14,11 +14,12 @@ import psycopg
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
 from ..auth import admin_required, login_required
-from ..db import execute, get_db, query
+from ..db import execute, get_db, load_query, query
 
 bp = Blueprint("reviews", __name__)
 NAV = [
     {"label": "Reviews", "endpoint": "reviews.index", "show": "user", "order": 47},
+    {"label": "Top-rated (Q-05)", "endpoint": "reviews.top_rated", "show": "all", "order": 65},
     {"label": "Reviews (admin)", "endpoint": "reviews.admin_reviews", "show": "admin", "order": 85},
     {"label": "Messages (admin)", "endpoint": "reviews.admin_messages", "show": "admin", "order": 86},
 ]
@@ -244,6 +245,23 @@ def player_reviews(user_id):
            GROUP BY s.name ORDER BY s.name""", (user_id,))
     return render_template("reviews/player.html", user=user, summary=summary, rows=rows, by_sport=by_sport,
                            page=page, pages=pages)
+
+
+# ---------- Q-05: top-rated players ----------
+
+@bp.route("/reports/top-rated")
+def top_rated():
+    """Q-05: per sport, players with at least 3 visible reviews whose average is above the sport's average."""
+    rows = query(load_query("q5_top_rated_players.sql"))
+    sports = sorted({r["sport"] for r in rows})
+    sport = request.args.get("sport", "")
+    if sport in sports:
+        rows = [r for r in rows if r["sport"] == sport]
+    else:
+        sport = ""
+    captain = g.user is not None and query("SELECT 1 FROM teams WHERE captain_id = %s LIMIT 1",
+                                           (g.user["user_id"],), one=True) is not None
+    return render_template("reviews/top_rated.html", rows=rows, sports=sports, sport=sport, captain=captain)
 
 
 # ---------- Admin: hide / unhide reviews and messages (FR-21) ----------

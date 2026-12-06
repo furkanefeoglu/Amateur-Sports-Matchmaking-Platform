@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Top-rated players (Q-05){% endblock %}
+{% block content %}
+<h1>Top-rated players <span class="muted">Q-05</span></h1>
+<p class="muted">Players with at least 3 visible reviews in a sport whose average rating is above that sport's average.
+  Reviews hidden by an administrator are not counted.</p>
+<form class="inline" method="get">
+  <select name="sport">
+    <option value="">All sports</option>
+    {% for s in sports %}<option {% if s == sport %}selected{% endif %}>{{ s }}</option>{% endfor %}
+  </select>
+  <button>Show</button>
+</form>
+<table>
+  <tr><th>Sport</th><th>Player</th><th>City</th><th>Reviews</th><th>Average</th><th>Sport average</th>{% if captain %}<th></th>{% endif %}</tr>
+  {% for r in rows %}
+  <tr>
+    <td>{{ r.sport }}</td>
+    <td><a href="{{ url_for('reviews.player_reviews', user_id=r.user_id) }}">{{ r.username }}</a></td>
+    <td>{{ r.city }}</td><td>{{ r.review_count }}</td><td><b>{{ r.avg_rating }}</b></td><td>{{ r.sport_avg }}</td>
+    {% if captain %}<td>{% if g.user.user_id != r.user_id %}<a href="{{ url_for('team_requests.inbox', invite=r.username) }}#invite">Invite</a>{% endif %}</td>{% endif %}
+  </tr>
+  {% else %}
+  <tr><td colspan="7" class="muted">No player qualifies yet.</td></tr>
+  {% endfor %}
+</table>
+<p class="muted">{{ rows|length }} players.</p>
+{% endblock %}
