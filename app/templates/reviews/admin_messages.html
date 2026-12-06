@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Messages (admin){% endblock %}
+{% block content %}
+<h1>Messages <span class="muted">({{ total }})</span></h1>
+<p class="muted">Hidden messages are not shown on match and team boards or in direct messages. Hiding can be undone.</p>
+<form class="inline" method="get">
+  <input name="q" value="{{ search }}" placeholder="Sender or text" maxlength="100">
+  <select name="state">
+    <option value="">All</option>
+    <option value="visible" {% if state == 'visible' %}selected{% endif %}>Visible</option>
+    <option value="hidden" {% if state == 'hidden' %}selected{% endif %}>Hidden</option>
+  </select>
+  <button>Filter</button>
+</form>
+<table>
+  <tr><th>#</th><th>Sender</th><th>Where</th><th>Message</th><th>Sent</th><th>Status</th><th></th></tr>
+  {% for m in rows %}
+  <tr>
+    <td>{{ m.message_id }}</td><td>{{ m.sender }}</td><td>{{ m.target }}</td><td>{{ m.body }}</td>
+    <td>{{ m.sent_at.strftime('%d.%m.%Y %H:%M') }}</td>
+    <td>{% if m.is_hidden %}<span class="badge warn">hidden</span>{% else %}visible{% endif %}</td>
+    <td><form method="post" action="{{ url_for('reviews.set_message_hidden', message_id=m.message_id, q=search, state=state, page=page) }}">
+      <input type="hidden" name="hidden" value="{{ '0' if m.is_hidden else '1' }}">
+      <button class="{{ '' if m.is_hidden else 'danger' }}">{{ 'Unhide' if m.is_hidden else 'Hide' }}</button>
+    </form></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="7" class="muted">No messages found.</td></tr>
+  {% endfor %}
+</table>
+<div class="pager">
+  {% if page > 1 %}<a href="{{ url_for('reviews.admin_messages', q=search, state=state, page=page-1) }}">← Previous</a>{% endif %}
+  <span class="muted">Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}<a href="{{ url_for('reviews.admin_messages', q=search, state=state, page=page+1) }}">Next →</a>{% endif %}
+</div>
+{% endblock %}

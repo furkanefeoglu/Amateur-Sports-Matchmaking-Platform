@@ -12,6 +12,7 @@
 -- Parameter: none
 
 SELECT s.name AS sport,
+       u.user_id,
        u.username,
        u.city,
        COUNT(*) AS review_count,

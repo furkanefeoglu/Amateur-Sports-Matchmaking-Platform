@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Reviews of {{ user.username }}{% endblock %}
+{% block content %}
+<h1>Reviews of <a href="{{ url_for('users.detail', user_id=user.user_id) }}">{{ user.username }}</a>
+  <span class="muted">{{ user.full_name }}</span></h1>
+<div class="card">
+  {% if summary.n %}
+    <p><b>Average rating:</b> {{ summary.avg }} / 5 from {{ summary.n }} reviews</p>
+    <p>{% for s in by_sport %}<span class="badge">{{ s.sport }}: {{ s.avg }} ({{ s.n }})</span> {% endfor %}</p>
+  {% else %}
+    <p class="muted">No reviews yet.</p>
+  {% endif %}
+</div>
+<table>
+  <tr><th>From</th><th>Match</th><th>Sport</th><th>Rating</th><th>Comment</th><th>Date</th></tr>
+  {% for r in rows %}
+  <tr><td>{{ r.username }}</td><td>{{ r.title }}</td><td>{{ r.sport }}</td><td>{{ r.rating }} / 5</td>
+      <td>{{ r.comment or "–" }}</td><td>{{ r.created_at.strftime('%d.%m.%Y') }}</td></tr>
+  {% else %}
+  <tr><td colspan="6" class="muted">No reviews to show.</td></tr>
+  {% endfor %}
+</table>
+<div class="pager">
+  {% if page > 1 %}<a href="{{ url_for('reviews.player_reviews', user_id=user.user_id, page=page-1) }}">← Previous</a>{% endif %}
+  <span class="muted">Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}<a href="{{ url_for('reviews.player_reviews', user_id=user.user_id, page=page+1) }}">Next →</a>{% endif %}
+</div>
+{% endblock %}
