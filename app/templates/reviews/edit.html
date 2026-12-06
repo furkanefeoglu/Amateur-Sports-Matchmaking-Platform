@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Edit review{% endblock %}
+{% block content %}
+<h1>Edit your review</h1>
+<form class="stack card" method="post">
+  <p><b>Player:</b> {{ review.username }} &nbsp; <b>Match:</b> {{ review.title }}</p>
+  <label for="rating">Rating</label>
+  <select id="rating" name="rating" required>
+    {% for n in range(5, 0, -1) %}<option value="{{ n }}" {% if n|string == review.rating|string %}selected{% endif %}>{{ n }}</option>{% endfor %}
+  </select>
+  <label for="comment">Comment (optional, at most 500 characters)</label>
+  <textarea id="comment" name="comment" rows="4" maxlength="500">{{ review.comment or "" }}</textarea>
+  <p><button>Save</button> <a class="button secondary" href="{{ url_for('reviews.index') }}">Cancel</a></p>
+</form>
+{% endblock %}

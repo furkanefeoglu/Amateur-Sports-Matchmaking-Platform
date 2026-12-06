@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Reviews{% endblock %}
+{% block content %}
+<h1>Reviews</h1>
+<p class="muted">You can rate the other players of a match during the 7 days after it ends, once per player.</p>
+
+<h2>Players to rate <span class="muted">({{ to_rate_total }})</span></h2>
+<table>
+  <tr><th>Match</th><th>Sport</th><th>Ended</th><th>Player</th><th>Side</th><th>Your review</th></tr>
+  {% for p in to_rate %}
+  <tr>
+    <td>{{ p.title }}</td><td>{{ p.sport }}</td><td>{{ p.end_time.strftime('%d.%m.%Y %H:%M') }}</td>
+    <td><a href="{{ url_for('reviews.player_reviews', user_id=p.user_id) }}">{{ p.username }}</a></td>
+    <td>{{ p.side }}</td>
+    <td>
+      <form class="inline compact" method="post" action="{{ url_for('reviews.create') }}">
+        <input type="hidden" name="match_id" value="{{ p.match_id }}">
+        <input type="hidden" name="reviewed_id" value="{{ p.user_id }}">
+        <select name="rating" required>
+          <option value="">Rating</option>
+          {% for n in range(5, 0, -1) %}<option value="{{ n }}">{{ n }}</option>{% endfor %}
+        </select>
+        <input name="comment" maxlength="500" placeholder="Comment (optional)">
+        <button>Rate</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6" class="muted">Nobody to rate: no match of yours ended in the last 7 days, or you rated everyone.</td></tr>
+  {% endfor %}
+</table>
+{% if tpages > 1 %}
+<div class="pager">
+  {% if tpage > 1 %}<a href="{{ url_for('reviews.index', tpage=tpage-1, page=page) }}">← Previous</a>{% endif %}
+  <span class="muted">Page {{ tpage }} of {{ tpages }}</span>
+  {% if tpage < tpages %}<a href="{{ url_for('reviews.index', tpage=tpage+1, page=page) }}">Next →</a>{% endif %}
+</div>
+{% endif %}
+
+<h2>Reviews I have given <span class="muted">({{ total }})</span></h2>
+<table>
+  <tr><th>Player</th><th>Match</th><th>Rating</th><th>Comment</th><th>Date</th><th></th></tr>
+  {% for r in mine %}
+  <tr>
+    <td><a href="{{ url_for('reviews.player_reviews', user_id=r.user_id) }}">{{ r.username }}</a></td>
+    <td>{{ r.title }}</td><td>{{ r.rating }} / 5</td><td>{{ r.comment or "–" }}</td>
+    <td>{{ r.created_at.strftime('%d.%m.%Y') }}</td>
+    <td>
+      {% if r.is_hidden %}
+        <span class="badge warn">hidden by admin</span>
+      {% else %}
+        <div style="display:flex; gap:6px">
+          {% if r.editable %}<a class="button secondary" href="{{ url_for('reviews.edit', review_id=r.review_id) }}">Edit</a>{% endif %}
+          <form method="post" action="{{ url_for('reviews.delete', review_id=r.review_id) }}"><button class="danger">Delete</button></form>
+        </div>
+      {% endif %}
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6" class="muted">You have not rated anyone yet.</td></tr>
+  {% endfor %}
+</table>
+<div class="pager">
+  {% if page > 1 %}<a href="{{ url_for('reviews.index', page=page-1, tpage=tpage) }}">← Previous</a>{% endif %}
+  <span class="muted">Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}<a href="{{ url_for('reviews.index', page=page+1, tpage=tpage) }}">Next →</a>{% endif %}
+</div>
+{% endblock %}
