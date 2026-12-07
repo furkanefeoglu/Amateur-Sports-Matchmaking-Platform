@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Result — {{ match.title }}{% endblock %}
+{% block content %}
+<h1>Result — {{ match.title }}</h1>
+<p>Save or correct the score and attendance within 48 hours after the match ends.</p>
+<form method="post" class="stack card">
+  <label>Home score <input type="number" name="home_score" min="0" max="32767" required value="{{ score.home_score if score else '' }}"></label>
+  <label>Away score <input type="number" name="away_score" min="0" max="32767" required value="{{ score.away_score if score else '' }}"></label>
+  {% for p in players %}
+  <label>{{ p.username }} ({{ p.side }})
+    <select name="attendance_{{ p.user_id }}" required>
+      <option value="">Choose attendance</option>
+      <option value="attended" {% if p.status == 'attended' %}selected{% endif %}>Attended</option>
+      <option value="no_show" {% if p.status == 'no_show' %}selected{% endif %}>No show</option>
+    </select>
+  </label>
+  {% endfor %}
+  <button>Save result and attendance</button>
+</form>
+{% endblock %}

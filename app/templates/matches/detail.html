@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ match.title }}{% endblock %}
+{% block content %}
+<h1>{{ match.title }}</h1>
+<div class="card">
+  <p>{{ venue.sport }} — {{ venue.name }}, {{ venue.city }}</p>
+  <p>{{ match.start_time.strftime('%d.%m.%Y %H:%M') }} – {{ match.end_time.strftime('%d.%m.%Y %H:%M') }}</p>
+  <p>Status: <b>{{ match.status }}</b> · Players: {{ players|length }} / {{ match.capacity }} · Skill: {{ match.min_skill }}–{{ match.max_skill }}</p>
+  {% if match.home_team_id or match.away_team_id %}<p>Team match: choose the side of your team.</p>{% endif %}
+  {% if score %}<p>Result: <b>{{ score.home_score }} : {{ score.away_score }}</b> (last updated {{ score.updated_at.strftime('%d.%m.%Y %H:%M') }})</p>{% endif %}
+</div>
+{% if g.user %}
+  {% if editable and g.user.user_id == match.organizer_id %}
+    <p><a class="button" href="{{ url_for('matches.edit', match_id=match.match_id) }}">Edit match</a></p>
+    <form method="post" action="{{ url_for('matches.cancel', match_id=match.match_id) }}"><button class="danger">Cancel match</button></form>
+  {% elif editable and mine %}
+    <form method="post" action="{{ url_for('matches.leave', match_id=match.match_id) }}"><button>Leave match</button></form>
+  {% elif editable and match.status == 'open' %}
+    <form method="post" class="inline" action="{{ url_for('matches.join', match_id=match.match_id) }}">
+      <label>Side <select name="side"><option value="home">Home</option><option value="away">Away</option></select></label><button>Join match</button>
+    </form>
+  {% endif %}
+  {% if can_result and g.user.user_id == match.organizer_id %}<p><a class="button" href="{{ url_for('matches.result', match_id=match.match_id) }}">Record / correct result and attendance</a></p>{% endif %}
+{% endif %}
+<h2>Participants</h2>
+<table><tr><th>Player</th><th>Side</th><th>Attendance</th></tr>
+{% for p in players %}<tr><td>{{ p.username }}{% if p.user_id == match.organizer_id %} (organizer){% endif %}</td><td>{{ p.side }}</td><td>{{ p.status }}</td></tr>
+{% else %}<tr><td colspan="3">No participants.</td></tr>{% endfor %}</table>
+{% endblock %}

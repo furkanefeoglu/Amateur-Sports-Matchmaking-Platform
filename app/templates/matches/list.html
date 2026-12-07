@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<h1>{{ heading }}</h1>
+{% if g.user %}<p><a class="button" href="{{ url_for('matches.create') }}">Organize a match</a></p>{% endif %}
+{% if search %}
+<form method="get" class="inline card">
+  <label>Sport <input name="sport" value="{{ request.args.get('sport', '') }}" placeholder="Football"></label>
+  <label>City <input name="city" value="{{ request.args.get('city', '') }}"></label>
+  <label>Date <input type="date" name="date" value="{{ request.args.get('date', '') }}"></label>
+  <label>Skill <input type="number" name="skill" min="1" max="5" value="{{ request.args.get('skill', '') }}"></label>
+  <button>Search</button>
+</form>
+{% endif %}
+<table>
+  <tr><th>Match</th><th>Sport / venue</th><th>Start</th><th>Players</th><th>Status / result</th></tr>
+  {% for m in rows %}
+  <tr><td><a href="{{ url_for('matches.detail', match_id=m.match_id) }}">{{ m.title }}</a></td>
+    <td>{{ m.sport_name }} / {{ m.venue_name }}, {{ m.city }}</td>
+    <td>{{ m.start_time.strftime('%d.%m.%Y %H:%M') }}</td><td>{{ m.participant_count }} / {{ m.capacity }}</td>
+    <td>{{ m.status|default('open') }}{% if m.home_score is defined and m.home_score is not none %} — {{ m.home_score }} : {{ m.away_score }}{% endif %}
+      {% if m.attendance is defined and m.attendance %} ({{ m.attendance }}){% endif %}</td></tr>
+  {% else %}<tr><td colspan="5">No matches found.</td></tr>{% endfor %}
+</table>
+<div class="pager">
+  {% set args = request.args.to_dict() %}{% set _ = args.pop('page', none) %}
+  {% if page > 1 %}<a href="{{ url_for(request.endpoint, page=page-1, **args) }}">Previous</a>{% endif %}
+  <span>{{ page }} / {{ pages }}</span>
+  {% if page < pages %}<a href="{{ url_for(request.endpoint, page=page+1, **args) }}">Next</a>{% endif %}
+</div>
+{% endblock %}
