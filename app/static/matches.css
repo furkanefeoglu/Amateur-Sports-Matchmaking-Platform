@@ -1,0 +1,5 @@
+.match-report-reminder, .match-report-due > td { background: #fff5db; }
+.match-report-reminder { border-left: 4px solid #a45300; }
+.match-report-reminder h2 { margin-top: 0; }
+.match-report-due .button { margin-top: 6px; }
+.match-history-filters { margin-bottom: 16px; gap: 8px; }
