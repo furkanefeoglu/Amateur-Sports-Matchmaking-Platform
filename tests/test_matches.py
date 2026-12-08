@@ -365,6 +365,32 @@ class MatchesTest(unittest.TestCase):
         self.assertIn(b"2 : 1", history)
         self.assertNotIn(b"Report pending", history)
 
+    def test_finished_match_display_does_not_require_a_result(self):
+        mid = self.create(capacity=2)
+        self.join(mid)
+        host = self.client(self.host)
+        participant = self.client(self.p1)
+        detail_path = f"/matches/{mid}"
+        self.assertIn(b"Status: <b>Full</b>", host.get(detail_path).data)
+        self.past(mid)
+        for client in (host, participant):
+            details = client.get(detail_path).data
+            self.assertIn(b"Status: <b>Completed</b>", details)
+            self.assertIn(b"Result not recorded", details)
+            self.assertIn("Completed · Result not recorded".encode(), client.get("/matches/history").data)
+        self.assertEqual(self.match(mid)["status"], "full")
+        self.assertEqual(self.one("SELECT COUNT(*) AS n FROM match_results")["n"], 0)
+
+        self.teams(mid)
+        for status in ("pending", "cancelled"):
+            self.db("UPDATE matches SET status = %s WHERE match_id = %s", (status, mid))
+            details = host.get(detail_path).data
+            self.assertIn(f"Status: <b>{status.capitalize()}</b>".encode(), details)
+            self.assertNotIn(b"Result not recorded", details)
+            history = host.get("/matches/history").data
+            self.assertIn(status.capitalize().encode(), history)
+            self.assertNotIn(b"Result not recorded", history)
+
     def test_result_rejections_are_atomic(self):
         mid = self.create()
         self.assertIn(b"48 hours", self.post(f"/matches/{mid}/result", self.scores()).data)
