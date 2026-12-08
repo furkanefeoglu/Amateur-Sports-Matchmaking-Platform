@@ -332,31 +332,60 @@ def index():
                      AND (%(skill)s::integer IS NULL OR %(skill)s BETWEEN m.min_skill AND m.max_skill)
                    ORDER BY m.start_time, m.match_id"""
     rows, page, pages = page_rows(statement, {"sport": sport, "city": city, "day": day, "skill": skill})
-    return render_template("matches/list.html", rows=rows, page=page, pages=pages, heading="Upcoming matches", search=True)
+    sports = query("SELECT name FROM sports ORDER BY name")
+    cities = query("SELECT DISTINCT city FROM venues ORDER BY city")
+    return render_template("matches/list.html", rows=rows, page=page, pages=pages, heading="Upcoming matches",
+                           search=True, sports=sports, cities=cities, selected_sport=sport, selected_city=city)
 
 
 @bp.route("/finder")
 @login_required
 def finder():
+    uid = g.user["user_id"]
+    sports = query("""SELECT s.name FROM user_sport_profiles p JOIN sports s USING (sport_id)
+                      WHERE p.user_id = %s ORDER BY s.name""", (uid,))
+    sport = request.args.get("sport", "")
+    if sport not in {row["name"] for row in sports}:
+        sport = ""
     statement = load_query("q4_match_finder.sql").strip().rstrip(";")
-    rows, page, pages = page_rows(statement, {"user_id": g.user["user_id"]})
+    rows, page, pages = page_rows(statement, {"user_id": uid, "sport": sport})
     return render_template("matches/list.html", rows=rows, page=page, pages=pages,
-                           heading="Match finder (Q-04): available matches in your city", search=False)
+                           heading="Match Finder", search=False, finder_filter=True,
+                           sports=sports, selected_sport=sport)
 
 
 @bp.route("/history")
 @login_required
 def history():
-    statement = """SELECT m.*, v.name AS venue_name, v.city, s.name AS sport_name,
+    view = request.args.get("view", "all")
+    if view not in ("all", "organized", "joined"):
+        view = "all"
+    statement = """SELECT * FROM (
+                   SELECT m.*, v.name AS venue_name, v.city, s.name AS sport_name,
                           r.home_score, r.away_score, p.status AS attendance,
+                          (m.organizer_id IS NOT DISTINCT FROM %(uid)s) AS is_organizer,
+                          (m.organizer_id IS NOT DISTINCT FROM %(uid)s
+                           AND m.status IN ('open', 'full', 'completed')
+                           AND CURRENT_TIMESTAMP::timestamp BETWEEN m.end_time AND m.end_time + INTERVAL '48 hours'
+                           AND (r.match_id IS NULL OR EXISTS (
+                                SELECT 1 FROM match_participants pending
+                                WHERE pending.match_id = m.match_id AND pending.status = 'joined'
+                           ))) AS needs_report,
+                          m.end_time + INTERVAL '48 hours' AS report_due_at,
                           (SELECT COUNT(*) FROM match_participants x WHERE x.match_id = m.match_id) AS participant_count
                    FROM matches m JOIN venues v USING (venue_id) JOIN sports s USING (sport_id)
                    LEFT JOIN match_results r USING (match_id)
                    LEFT JOIN match_participants p ON p.match_id = m.match_id AND p.user_id = %(uid)s
                    WHERE p.user_id IS NOT NULL OR m.organizer_id = %(uid)s
-                   ORDER BY m.start_time DESC, m.match_id DESC"""
-    rows, page, pages = page_rows(statement, {"uid": g.user["user_id"]})
-    return render_template("matches/list.html", rows=rows, page=page, pages=pages, heading="My matches and history", search=False)
+                   ) AS history_matches
+                   WHERE %(view)s = 'all'
+                      OR (%(view)s = 'organized' AND is_organizer)
+                      OR (%(view)s = 'joined' AND NOT is_organizer)
+                   ORDER BY needs_report DESC, CASE WHEN needs_report THEN report_due_at END,
+                            start_time DESC, match_id DESC"""
+    rows, page, pages = page_rows(statement, {"uid": g.user["user_id"], "view": view})
+    return render_template("matches/list.html", rows=rows, page=page, pages=pages,
+                           heading="My matches and history", search=False, history_view=view)
 
 
 @bp.route("/<int:match_id>")
