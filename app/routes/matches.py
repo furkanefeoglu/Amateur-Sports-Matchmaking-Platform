@@ -67,6 +67,12 @@ def now():
     return query("SELECT clock_timestamp()::timestamp AS t", one=True)["t"]
 
 
+def status_for_display(match, current):
+    if match["status"] in ("open", "full") and match["end_time"] <= current:
+        return "completed"
+    return match["status"]
+
+
 def upcoming(match):
     if match["status"] not in ("open", "full") or match["start_time"] <= now():
         raise MatchError("Only open or full matches that have not started can be changed.")
@@ -384,6 +390,9 @@ def history():
                    ORDER BY needs_report DESC, CASE WHEN needs_report THEN report_due_at END,
                             start_time DESC, match_id DESC"""
     rows, page, pages = page_rows(statement, {"uid": g.user["user_id"], "view": view})
+    current = now()
+    for match in rows:
+        match["display_status"] = status_for_display(match, current)
     return render_template("matches/list.html", rows=rows, page=page, pages=pages,
                            heading="My matches and history", search=False, history_view=view)
 
@@ -397,6 +406,7 @@ def detail(match_id):
     score = query("SELECT * FROM match_results WHERE match_id = %s", (match_id,), one=True)
     current = now()
     return render_template("matches/detail.html", match=match, venue=venue, players=joined, score=score,
+                           display_status=status_for_display(match, current),
                            mine=g.user is not None and any(p["user_id"] == g.user["user_id"] for p in joined),
                            editable=match["status"] in ("open", "full") and match["start_time"] > current,
                            can_result=match["status"] in ("open", "full", "completed") and
