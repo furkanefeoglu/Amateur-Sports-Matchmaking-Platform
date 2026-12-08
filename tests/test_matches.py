@@ -3,6 +3,8 @@
 Run: python tests/test_matches.py
 Use MATCH_TEST_ADMIN_URL (or DATABASE_URL) for a server role with CREATEDB.
 A uniquely named test database is created and dropped; existing databases are untouched.
+These checks use the existing shared profile routes. Concurrent profile changes and
+team-match profile protection require the separate profile integration.
 """
 import os
 import sys
@@ -160,6 +162,34 @@ class MatchesTest(unittest.TestCase):
         self.assertNotIn(b"Practice", self.client().get("/matches/?skill=5").data)
         self.assertEqual(self.client().get("/matches/?date=bad&page=999999999999999999").status_code, 200)
 
+    def test_list_controls_and_history_filters(self):
+        self.create(title="Host practice")
+        self.db("UPDATE venues SET city = 'Ankara' WHERE venue_id = %s", (self.venues[1],))
+        joined_id = self.create(uid=self.p1, title="Away practice", venue_id=self.venues[1],
+                                start_time=(self.start + timedelta(hours=2)).isoformat(),
+                                end_time=(self.start + timedelta(hours=3)).isoformat())
+        self.join(joined_id, uid=self.host)
+        client = self.client(self.host)
+        page = client.get("/matches/", query_string={"sport": "Football", "city": "Ankara"}).data
+        self.assertIn(b'<select name="sport">', page)
+        self.assertIn(b'<select name="city">', page)
+        self.assertIn(b'value="Football" selected', page)
+        self.assertIn(b'value="Ankara" selected', page)
+        self.assertIn(b"Organize a match", page)
+        self.assertIn(b"Away practice", page)
+        self.assertNotIn(b"Host practice", page)
+        self.assertNotIn(b"Organize a match", client.get("/matches/finder").data)
+        all_matches = client.get("/matches/history").data
+        self.assertNotIn(b"Organize a match", all_matches)
+        self.assertEqual(all_matches.count(b"Host practice"), 1)
+        self.assertIn(b"Away practice", all_matches)
+        organized = client.get("/matches/history?view=organized").data
+        self.assertIn(b"Host practice", organized)
+        self.assertNotIn(b"Away practice", organized)
+        joined = client.get("/matches/history?view=joined").data
+        self.assertIn(b"Away practice", joined)
+        self.assertNotIn(b"Host practice", joined)
+
     def test_invalid_creation_is_atomic(self):
         for change in ({"min_skill": 4, "max_skill": 5}, {"capacity": 0}, {"capacity": -1}, {"capacity": "abc"},
                        {"venue_id": 999999}, {"title": " "}, {"min_skill": 5, "max_skill": 1},
@@ -240,6 +270,26 @@ class MatchesTest(unittest.TestCase):
         self.assertIn(b"Conflicting match", self.client(self.p1).get("/matches/finder").data)
         self.assertIn(b"You joined the match", self.join(second).data)
 
+    def test_finder_filters_eligible_matches_by_sport(self):
+        self.create(uid=self.p1, title="Football practice")
+        for uid in (self.host, self.p2):
+            self.db("INSERT INTO user_sport_profiles (user_id, sport_id, skill_level) VALUES (%s, %s, 3)",
+                    (uid, self.other_sport))
+        self.db("UPDATE venues SET sport_id = %s WHERE venue_id = %s", (self.other_sport, self.venues[1]))
+        self.create(uid=self.p2, title="Tennis practice", venue_id=self.venues[1])
+
+        client = self.client(self.host)
+        unfiltered = client.get("/matches/finder").data
+        self.assertIn(b"Football practice", unfiltered)
+        self.assertIn(b"Tennis practice", unfiltered)
+        tennis = client.get("/matches/finder?sport=Tennis").data
+        self.assertIn(b'value="Tennis" selected', tennis)
+        self.assertIn(b"Tennis practice", tennis)
+        self.assertNotIn(b"Football practice", tennis)
+        football_only = self.client(self.p3).get("/matches/finder?sport=Tennis").data
+        self.assertNotIn(b'value="Tennis"', football_only)
+        self.assertNotIn(b"Tennis practice", football_only)
+
     def test_player_boundary_and_rescheduling(self):
         first = self.create()
         second = self.create(venue_id=self.venues[1], start_time=(self.start + timedelta(hours=1)).isoformat(),
@@ -250,8 +300,7 @@ class MatchesTest(unittest.TestCase):
 
     def test_profile_change_and_removal(self):
         mid = self.create()
-        response = self.post(f"/profile/sports/{self.sport}", {"skill_level": 5})
-        self.assertIn(b"cancel it if you organize it", response.data)
+        self.post(f"/profile/sports/{self.sport}", {"skill_level": 5})
         self.assertEqual(self.one("SELECT skill_level FROM user_sport_profiles WHERE user_id = %s", (self.host,))["skill_level"], 3)
         self.post(f"/profile/sports/{self.sport}/delete")
         self.assertEqual(self.one("SELECT COUNT(*) AS n FROM user_sport_profiles WHERE user_id = %s", (self.host,))["n"], 1)
@@ -292,6 +341,29 @@ class MatchesTest(unittest.TestCase):
         self.assertEqual(self.one("SELECT COUNT(*) AS n FROM match_results")["n"], 1)
         self.assertEqual(self.one("SELECT status FROM match_participants WHERE match_id = %s AND user_id = %s", (mid, self.p1))["status"], "attended")
         self.assertIn(b"4 : 1", self.client(self.p1).get("/matches/history").data)
+
+    def test_history_prioritizes_actionable_reports_for_organizer(self):
+        mid = self.create(title="Finished practice")
+        self.join(mid)
+        self.past(mid)
+        self.create(title="Upcoming practice")
+        host = self.client(self.host)
+        history = host.get("/matches/history").data
+        self.assertIn(b"Results and attendance due", history)
+        self.assertIn(f'/matches/{mid}/result'.encode(), history)
+        self.assertLess(history.index(b"Finished practice"), history.index(b"Upcoming practice"))
+        self.assertNotIn(b"Report pending", self.client(self.p1).get("/matches/history").data)
+
+        self.past(mid, 49)
+        self.assertNotIn(b"Report pending", host.get("/matches/history").data)
+        self.past(mid)
+        self.db("UPDATE matches SET status = 'cancelled' WHERE match_id = %s", (mid,))
+        self.assertNotIn(b"Report pending", host.get("/matches/history").data)
+        self.db("UPDATE matches SET status = 'open' WHERE match_id = %s", (mid,))
+        self.post(f"/matches/{mid}/result", self.scores(**{f"attendance_{self.p1}": "attended"}))
+        history = host.get("/matches/history").data
+        self.assertIn(b"2 : 1", history)
+        self.assertNotIn(b"Report pending", history)
 
     def test_result_rejections_are_atomic(self):
         mid = self.create()
@@ -356,14 +428,6 @@ class MatchesTest(unittest.TestCase):
                               [lambda: self.join(first), lambda: self.join(second)])
         self.assertEqual(sum(b"You joined the match" in r.data for r in responses), 1)
 
-    def test_concurrent_profile_and_join(self):
-        mid = self.create()
-        self.race("SELECT 1 FROM users WHERE user_id = %s FOR UPDATE", (self.p1,),
-                  [lambda: self.join(mid), lambda: self.post(f"/profile/sports/{self.sport}", {"skill_level": 5}, self.p1)])
-        level = self.one("SELECT skill_level FROM user_sport_profiles WHERE user_id = %s", (self.p1,))["skill_level"]
-        joined = self.one("SELECT COUNT(*) AS n FROM match_participants WHERE match_id = %s AND user_id = %s", (mid, self.p1))["n"]
-        self.assertTrue((joined == 1 and level == 3) or (joined == 0 and level == 5))
-
     def test_concurrent_venue_reservation(self):
         # Hold an uncommitted booking. Both HTTP creates must wait on EXCLUDE, then fail.
         with psycopg.connect(self.url) as blocker, ThreadPoolExecutor(max_workers=2) as pool:
@@ -406,8 +470,6 @@ class MatchesTest(unittest.TestCase):
         self.assertIn(b"have not started", self.join(mid).data)
         self.db("UPDATE matches SET status = 'open' WHERE match_id = %s", (mid,))
         self.assertIn(b"You joined the match", self.join(mid).data)
-        self.post(f"/profile/sports/{self.sport}", {"skill_level": 5}, self.p1)
-        self.assertEqual(self.one("SELECT skill_level FROM user_sport_profiles WHERE user_id = %s", (self.p1,))["skill_level"], 3)
 
     def test_team_deletion_documented_schema_issue(self):
         mid = self.create()
@@ -440,15 +502,6 @@ class MatchesTest(unittest.TestCase):
                   [lambda: self.join(mid, self.p2), lambda: self.post(f"/matches/{mid}/cancel")])
         self.assertEqual(self.match(mid)["status"], "cancelled")
         self.assertLessEqual(self.count(mid), self.match(mid)["capacity"])
-
-    def test_concurrent_profile_and_range_edit(self):
-        mid = self.create()
-        self.join(mid)
-        self.race("SELECT 1 FROM user_sport_profiles WHERE user_id = %s AND sport_id = %s FOR UPDATE", (self.p1, self.sport),
-                  [lambda: self.post(f"/matches/{mid}/edit", self.form(max_skill=3)),
-                   lambda: self.post(f"/profile/sports/{self.sport}", {"skill_level": 4}, self.p1)])
-        level = self.one("SELECT skill_level FROM user_sport_profiles WHERE user_id = %s", (self.p1,))["skill_level"]
-        self.assertLessEqual(level, self.match(mid)["max_skill"])
 
     def test_result_rollback_after_database_error(self):
         mid = self.create()
