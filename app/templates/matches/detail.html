@@ -5,9 +5,13 @@
 <div class="card">
   <p>{{ venue.sport }} — {{ venue.name }}, {{ venue.city }}</p>
   <p>{{ match.start_time.strftime('%d.%m.%Y %H:%M') }} – {{ match.end_time.strftime('%d.%m.%Y %H:%M') }}</p>
-  <p>Status: <b>{{ match.status }}</b> · Players: {{ players|length }} / {{ match.capacity }} · Skill: {{ match.min_skill }}–{{ match.max_skill }}</p>
+  <p>Status: <b>{{ display_status|capitalize }}</b> · Players: {{ players|length }} / {{ match.capacity }} · Skill: {{ match.min_skill }}–{{ match.max_skill }}</p>
   {% if match.home_team_id or match.away_team_id %}<p>Team match: choose the side of your team.</p>{% endif %}
-  {% if score %}<p>Result: <b>{{ score.home_score }} : {{ score.away_score }}</b> (last updated {{ score.updated_at.strftime('%d.%m.%Y %H:%M') }})</p>{% endif %}
+  {% if score %}
+  <p>Result: <b>{{ score.home_score }} : {{ score.away_score }}</b> (last updated {{ score.updated_at.strftime('%d.%m.%Y %H:%M') }})</p>
+  {% elif display_status == 'completed' %}
+  <p>Result not recorded</p>
+  {% endif %}
 </div>
 {% if g.user %}
   {% if editable and g.user.user_id == match.organizer_id %}
