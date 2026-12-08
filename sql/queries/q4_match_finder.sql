@@ -2,7 +2,7 @@
 -- Owner: Ege Kucuk
 -- Requirements: FR-11, NFR-07
 -- Find open matches in the user's city with free spots and a matching skill level.
--- Parameter: %(user_id)s
+-- Parameters: %(user_id)s and %(sport)s (empty string shows all eligible sports).
 
 SELECT m.match_id,
        m.title,
@@ -24,6 +24,7 @@ LEFT JOIN match_participants mp ON mp.match_id = m.match_id
 WHERE m.status = 'open'
   AND m.start_time > CURRENT_TIMESTAMP
   AND v.city = u.city
+  AND (%(sport)s = '' OR s.name = %(sport)s)
   AND usp.skill_level BETWEEN m.min_skill AND m.max_skill
   AND NOT EXISTS (
       SELECT 1 FROM match_participants mine
