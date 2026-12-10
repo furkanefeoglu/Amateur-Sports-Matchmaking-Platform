@@ -113,6 +113,14 @@ with psycopg.connect(TEST_URL) as conn:
                            VALUES (%s, %s, 'Eren Solo FC', 'İzmir') RETURNING team_id""",
                         (SPORT_A, STR)).fetchone()[0]
     conn.execute("INSERT INTO team_members (team_id, user_id) VALUES (%s, %s)", (SOLO, STR))
+    PENDING_DELETE = conn.execute("""INSERT INTO teams (sport_id, captain_id, name, city)
+                                     VALUES (%s, %s, 'Eren Pending Delete', 'İstanbul') RETURNING team_id""",
+                                  (SPORT_A, CAP)).fetchone()[0]
+    conn.execute("INSERT INTO team_members (team_id, user_id) VALUES (%s, %s)", (PENDING_DELETE, CAP))
+    OPEN_DELETE = conn.execute("""INSERT INTO teams (sport_id, captain_id, name, city)
+                                  VALUES (%s, %s, 'Eren Open Delete', 'İstanbul') RETURNING team_id""",
+                               (SPORT_A, CAP)).fetchone()[0]
+    conn.execute("INSERT INTO team_members (team_id, user_id) VALUES (%s, %s)", (OPEN_DELETE, CAP))
 
 
 print("\n== Database constraints (teams, team_members)")
@@ -211,10 +219,20 @@ check("captain can remove another member",
       and one("SELECT COUNT(*) FROM team_members WHERE team_id = %s AND user_id = %s", (HOME, MEM)) == 0)
 
 stranger = client("e.stranger")
+with psycopg.connect(TEST_URL) as conn:
+    solo_pending_match = conn.execute("""INSERT INTO matches
+                                         (venue_id, organizer_id, home_team_id, away_team_id, title,
+                                          start_time, end_time, capacity, min_skill, max_skill, status)
+                                         VALUES (%s, %s, %s, %s, 'Solo leave pending',
+                                                 '2030-03-01T22:10', '2030-03-01T23:10',
+                                                 10, 1, 5, 'pending') RETURNING match_id""",
+                                      (venue_a, STR, SOLO, AWAY)).fetchone()[0]
 r = stranger.post(f"/teams/{SOLO}/leave", follow_redirects=True)
 check("last member leaving deletes the team",
       "deleted" in flashes(r).lower()
       and one("SELECT COUNT(*) FROM teams WHERE team_id = %s", (SOLO,)) == 0)
+check("last-member leave cancels upcoming team matches",
+      one("SELECT status FROM matches WHERE match_id = %s", (solo_pending_match,)) == "cancelled")
 
 
 print("\n== Team matches (FR-20)")
@@ -277,6 +295,44 @@ check("opponent captain reject cancels the match",
 
 r = other.post(f"/teams/{HOME}/delete", follow_redirects=True)
 check("non-captain cannot delete the team", r.status_code in (403, 405) or other.get(f"/teams/{HOME}/delete").status_code == 403)
+
+with psycopg.connect(TEST_URL) as conn:
+    pending_delete_match = conn.execute("""INSERT INTO matches
+                                           (venue_id, organizer_id, home_team_id, away_team_id, title,
+                                            start_time, end_time, capacity, min_skill, max_skill, status)
+                                           VALUES (%s, %s, %s, %s, 'Pending delete match',
+                                                   '2030-04-01T22:10', '2030-04-01T23:10',
+                                                   10, 1, 5, 'pending') RETURNING match_id""",
+                                        (venue_a, CAP, PENDING_DELETE, AWAY)).fetchone()[0]
+    open_delete_match = conn.execute("""INSERT INTO matches
+                                        (venue_id, organizer_id, home_team_id, away_team_id, title,
+                                         start_time, end_time, capacity, min_skill, max_skill, status)
+                                        VALUES (%s, %s, %s, %s, 'Open delete match',
+                                                '2030-05-01T22:10', '2030-05-01T23:10',
+                                                10, 1, 5, 'open') RETURNING match_id""",
+                                     (venue_a, CAP, OPEN_DELETE, AWAY)).fetchone()[0]
+
+r = c.post(f"/teams/{PENDING_DELETE}/delete", follow_redirects=True)
+check("deleting a team cancels pending matches",
+      "deleted" in flashes(r).lower()
+      and one("SELECT status FROM matches WHERE match_id = %s", (pending_delete_match,)) == "cancelled"
+      and one("SELECT COUNT(*) FROM teams WHERE team_id = %s", (PENDING_DELETE,)) == 0)
+check("pending match remains valid after team deletion",
+      one("""SELECT COUNT(*) FROM matches
+             WHERE match_id = %s AND status = 'cancelled'
+               AND home_team_id IS NULL AND away_team_id = %s""",
+          (pending_delete_match, AWAY)) == 1)
+
+r = c.post(f"/teams/{OPEN_DELETE}/delete", follow_redirects=True)
+check("deleting a team cancels open matches",
+      "deleted" in flashes(r).lower()
+      and one("SELECT status FROM matches WHERE match_id = %s", (open_delete_match,)) == "cancelled"
+      and one("SELECT COUNT(*) FROM teams WHERE team_id = %s", (OPEN_DELETE,)) == 0)
+check("open match has no deleted team reference",
+      one("""SELECT COUNT(*) FROM matches
+             WHERE match_id = %s AND status = 'cancelled'
+               AND home_team_id IS NULL AND away_team_id = %s""",
+          (open_delete_match, AWAY)) == 1)
 
 print("\n== Pagination")
 page = guest.get("/teams/?page=1")

@@ -380,6 +380,16 @@ def transfer(team_id):
 
 # ---------- Leave / remove / delete (FR-08) ----------
 
+def cancel_upcoming_team_matches(team_id):
+    execute(
+        """UPDATE matches
+           SET status = 'cancelled'
+           WHERE (home_team_id = %s OR away_team_id = %s)
+             AND status IN ('pending', 'open', 'full')
+             AND end_time > CURRENT_TIMESTAMP""",
+        (team_id, team_id))
+
+
 @bp.route("/<int:team_id>/leave", methods=["POST"])
 @login_required
 def leave(team_id):
@@ -397,12 +407,14 @@ def leave(team_id):
         if team["captain_id"] == uid and count > 1:
             cannot_leave = True
         elif team["captain_id"] == uid and count == 1:
+            cancel_upcoming_team_matches(team_id)
             execute("DELETE FROM teams WHERE team_id = %s AND captain_id = %s", (team_id, uid))
             deleted = True
         else:
             execute("DELETE FROM team_members WHERE team_id = %s AND user_id = %s", (team_id, uid))
             remaining = member_count(team_id)
             if remaining == 0:
+                cancel_upcoming_team_matches(team_id)
                 execute("DELETE FROM teams WHERE team_id = %s", (team_id,))
                 deleted = True
     conn.commit()
@@ -441,9 +453,14 @@ def delete(team_id):
     team = load_team(team_id)
     require_captain(team)
     if request.method == "POST":
-        execute("DELETE FROM teams WHERE team_id = %s AND captain_id = %s",
-                (team_id, g.user["user_id"]))
-        get_db().commit()
+        conn = get_db()
+        with conn.transaction():
+            execute("SELECT team_id FROM teams WHERE team_id = %s AND captain_id = %s FOR UPDATE",
+                    (team_id, g.user["user_id"]))
+            cancel_upcoming_team_matches(team_id)
+            execute("DELETE FROM teams WHERE team_id = %s AND captain_id = %s",
+                    (team_id, g.user["user_id"]))
+        conn.commit()
         flash(f"{team['name']} has been deleted.", "success")
         return redirect(url_for("teams.list_teams"))
     return render_template("teams/delete.html", team=team)
