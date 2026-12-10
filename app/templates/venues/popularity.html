@@ -5,7 +5,17 @@
 <p>Rank within each sport by ended booking count. Revenue is estimated using the hourly price saved for each booking, not the current venue price. Cancelled and pending bookings are excluded. Unused venues are included.</p>
 <p>Legacy estimates count bookings created before price history was recorded. Their original prices are unknown; the price at migration is used and frozen.</p>
 <table><tr><th>Sport</th><th>Rank</th><th>Venue</th><th>City</th><th>Ended bookings</th><th>Hours</th><th>Estimated revenue</th><th>Legacy estimates</th></tr>{% for r in rows %}<tr><td>{{ r.sport_name }}</td><td>{{ r.rank_within_sport }}</td><td><a href="{{ url_for('venues.detail',venue_id=r.venue_id) }}">{{ r.venue_name }}</a></td><td>{{ r.city }}</td><td>{{ r.completed_matches }}</td><td>{{ r.hours_booked }}</td><td>{{ r.estimated_revenue }}</td><td>{{ r.legacy_estimated_matches }}</td></tr>{% else %}<tr><td colspan="8">No venues.</td></tr>{% endfor %}</table>
+<div class="pager">
+  {% if page>1 %}<a href="{{ url_for('venues.popularity', page=page-1, annual_page=annual_page) }}">Previous</a>{% endif %}
+  <span>Page {{ page }}</span>
+  {% if more and page<100000 %}<a href="{{ url_for('venues.popularity', page=page+1, annual_page=annual_page) }}">Next</a>{% endif %}
+</div>
 <h2>Annual revenue comparison</h2>
 <p>Bookings are assigned to their start year. The current year is year-to-date, not a full-year forecast.</p>
 <table><tr><th>Year</th><th>Sport</th><th>Venue</th><th>Bookings</th><th>Estimated revenue</th><th>Previous year</th><th>Difference</th><th>Legacy estimates</th></tr>{% for r in annual %}<tr><td>{{ r.revenue_year }}</td><td>{{ r.sport_name }}</td><td>{{ r.venue_name }}</td><td>{{ r.completed_matches }}</td><td>{{ r.estimated_revenue }}</td><td>{{ r.previous_year_revenue if r.previous_year_revenue is not none else '—' }}</td><td>{{ r.estimated_revenue - r.previous_year_revenue if r.previous_year_revenue is not none else '—' }}</td><td>{{ r.legacy_estimated_matches }}</td></tr>{% else %}<tr><td colspan="8">No venues.</td></tr>{% endfor %}</table>
+<div class="pager">
+  {% if annual_page>1 %}<a href="{{ url_for('venues.popularity', annual_page=annual_page-1, page=page) }}">Previous</a>{% endif %}
+  <span>Page {{ annual_page }}</span>
+  {% if annual_more and annual_page<100000 %}<a href="{{ url_for('venues.popularity', annual_page=annual_page+1, page=page) }}">Next</a>{% endif %}
+</div>
 {% endblock %}

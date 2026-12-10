@@ -11,22 +11,30 @@ NAV = [{'label':'Messages','endpoint':'messages.index','show':'user','order':50}
 @login_required
 def index():
     uid = g.user['user_id']
-    teams = query('SELECT t.team_id,t.name FROM teams t JOIN team_members tm USING(team_id) WHERE tm.user_id=%s ORDER BY t.name', (uid,))
-    matches = query('SELECT m.match_id,m.title FROM matches m JOIN match_participants mp USING(match_id) WHERE mp.user_id=%s ORDER BY m.start_time DESC', (uid,))
+    pages = {key: max(1, min(request.args.get(key, 1, type=int), 100000))
+             for key in ('teams_page','matches_page','contacts_page','archived_page','inactive_page')}
+    teams = query('SELECT t.team_id,t.name FROM teams t JOIN team_members tm USING(team_id) WHERE tm.user_id=%s ORDER BY t.name,t.team_id LIMIT 21 OFFSET %s', (uid,(pages['teams_page']-1)*20))
+    matches = query('SELECT m.match_id,m.title FROM matches m JOIN match_participants mp USING(match_id) WHERE mp.user_id=%s ORDER BY m.start_time DESC,m.match_id DESC LIMIT 21 OFFSET %s', (uid,(pages['matches_page']-1)*20))
     contacts = query('''SELECT u.user_id,u.username FROM users u WHERE u.user_id<>%s AND u.is_active AND
         (EXISTS (SELECT 1 FROM teams t WHERE t.captain_id=u.user_id) OR
          EXISTS (SELECT 1 FROM matches m WHERE m.organizer_id=u.user_id) OR
          EXISTS (SELECT 1 FROM messages x WHERE NOT x.is_hidden AND
-         ((x.sender_id=%s AND x.recipient_id=u.user_id) OR (x.recipient_id=%s AND x.sender_id=u.user_id)))) ORDER BY u.username''', (uid,uid,uid))
+         ((x.sender_id=%s AND x.recipient_id=u.user_id) OR (x.recipient_id=%s AND x.sender_id=u.user_id)))) ORDER BY u.username,u.user_id LIMIT 21 OFFSET %s''', (uid,uid,uid,(pages['contacts_page']-1)*20))
     archived = query('''SELECT original_recipient_id AS peer_id FROM messages
         WHERE sender_id=%s AND recipient_id IS NULL AND original_recipient_id IS NOT NULL AND NOT is_hidden
         UNION SELECT original_sender_id FROM messages
-        WHERE recipient_id=%s AND sender_id IS NULL AND NOT is_hidden ORDER BY peer_id''', (uid,uid))
+        WHERE recipient_id=%s AND sender_id IS NULL AND NOT is_hidden ORDER BY peer_id LIMIT 21 OFFSET %s''', (uid,uid,(pages['archived_page']-1)*20))
     inactive = query('''SELECT DISTINCT u.user_id, u.username FROM users u JOIN messages x ON
         ((x.sender_id=%s AND x.recipient_id=u.user_id) OR (x.recipient_id=%s AND x.sender_id=u.user_id))
-        WHERE NOT u.is_active AND NOT x.is_hidden ORDER BY u.username''', (uid,uid))
-    return render_template('messages/messages.html', teams=teams,matches=matches,contacts=contacts,
-                           archived=archived,inactive=inactive)
+        WHERE NOT u.is_active AND NOT x.is_hidden ORDER BY u.username,u.user_id LIMIT 21 OFFSET %s''', (uid,uid,(pages['inactive_page']-1)*20))
+    pagers = {}
+    for key, rows in zip(pages, (teams,matches,contacts,archived,inactive)):
+        page = pages[key]
+        pagers[key] = {'page': page,
+            'prev': url_for('messages.index', **dict(pages, **{key: page-1})) if page>1 else None,
+            'next': url_for('messages.index', **dict(pages, **{key: page+1})) if len(rows)>20 and page<100000 else None}
+    return render_template('messages/messages.html', teams=teams[:20],matches=matches[:20],contacts=contacts[:20],
+                           archived=archived[:20],inactive=inactive[:20],pagers=pagers)
 
 @bp.get('/direct')
 @login_required
@@ -34,6 +42,8 @@ def open_direct():
     target = request.args.get('target', type=int)
     if target is None or target < 1:
         abort(400)
+    if target > 2147483647:
+        abort(404)
     return redirect(url_for('messages.conversation', kind='direct', target=target))
 
 @bp.route('/<kind>/<int:target>', methods=['GET','POST'])
@@ -45,10 +55,14 @@ def conversation(kind,target):
     can_send = True
     if kind == 'team':
         row = query('SELECT t.name AS title FROM teams t JOIN team_members tm USING(team_id) WHERE t.team_id=%s AND tm.user_id=%s', (target,uid), one=True)
+        if row is None and not query('SELECT 1 FROM teams WHERE team_id=%s', (target,), one=True):
+            abort(404)
         read_sql = 'x.team_id=%s'
         read_params = (target,)
     elif kind == 'match':
         row = query('SELECT m.title FROM matches m JOIN match_participants mp USING(match_id) WHERE m.match_id=%s AND mp.user_id=%s', (target,uid), one=True)
+        if row is None and not query('SELECT 1 FROM matches WHERE match_id=%s', (target,), one=True):
+            abort(404)
         read_sql = 'x.match_id=%s'
         read_params = (target,)
     elif kind == 'direct':
