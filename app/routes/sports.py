@@ -25,6 +25,8 @@ def edit(sport_id=None):
             if not 1 <= len(name) <= 50 or not 1 <= players <= 32767:
                 raise ValueError
             values = (name, players, request.form.get('is_team_sport') == 'on')
+            if row is not None and not values[2] and query('SELECT 1 FROM teams WHERE sport_id=%s LIMIT 1', (sport_id,), one=True):
+                raise ValueError('Cannot make this an individual sport while teams exist for it.')
             if row is None:
                 execute('INSERT INTO sports (name, players_per_side, is_team_sport) VALUES (%s, %s, %s)', values)
             else:
@@ -32,8 +34,8 @@ def edit(sport_id=None):
             get_db().commit()
             flash('Sport saved.', 'success')
             return redirect(url_for('sports.index'))
-        except ValueError:
-            flash('Enter a name (1–50 characters) and a positive player count up to 32767.', 'error')
+        except ValueError as error:
+            flash(str(error) if str(error).startswith('Cannot') else 'Enter a name (1–50 characters) and a positive player count up to 32767.', 'error')
         except psycopg.IntegrityError:
             get_db().rollback()
             flash('Sport name already exists or a database constraint was violated.', 'error')

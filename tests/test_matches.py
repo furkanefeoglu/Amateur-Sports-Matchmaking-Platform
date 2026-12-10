@@ -510,14 +510,14 @@ class MatchesTest(unittest.TestCase):
         self.assertIn(b"missing team", self.join(mid).data)
         self.assertNotIn(b"Practice", self.client(self.p1).get("/matches/finder").data)
 
-    def test_historical_price_issue_is_reproducible(self):
+    def test_historical_price_is_preserved(self):
         mid = self.create()
         self.past(mid)
         statement = (ROOT / "sql/queries/q2_venue_popularity.sql").read_text(encoding="utf-8")
         before = next(row for row in self.db(statement) if row["venue_id"] == self.venues[0])
         self.db("UPDATE venues SET hourly_price = 200 WHERE venue_id = %s", (self.venues[0],))
         after = next(row for row in self.db(statement) if row["venue_id"] == self.venues[0])
-        self.assertEqual(after["estimated_revenue"], before["estimated_revenue"] * 2)
+        self.assertEqual(after["estimated_revenue"], before["estimated_revenue"])  # booked price is kept (venue_booking_prices)
 
     def test_concurrent_duplicate_join_and_cancel(self):
         mid = self.create()

@@ -3,6 +3,7 @@ from decimal import Decimal, InvalidOperation
 import psycopg
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from ..auth import admin_required
+from ..cities import CITIES
 from ..db import execute, get_db, load_query, query
 
 bp = Blueprint('venues', __name__, url_prefix='/venues')
@@ -41,7 +42,7 @@ def edit(venue_id=None):
             name, address, city, district = [request.form.get(k,'').strip() for k in ('name','address','city','district')]
             sport = int(request.form.get('sport_id',''))
             price = Decimal(request.form.get('hourly_price',''))
-            if not (1<=len(name)<=150 and address and 1<=len(city)<=50 and 1<=len(district)<=50 and 1<=sport<=2147483647 and price.is_finite() and 0<=price<=Decimal('99999999.99') and price.as_tuple().exponent>=-2):
+            if not (1<=len(name)<=150 and address and city in CITIES and 1<=len(district)<=50 and 1<=sport<=2147483647 and price.is_finite() and 0<=price<=Decimal('99999999.99') and price.as_tuple().exponent>=-2):
                 raise ValueError
             values = (sport,name,address,city,district,price,request.form.get('is_indoor')=='on')
             if row is None:
@@ -59,11 +60,11 @@ def edit(venue_id=None):
             return redirect(url_for('venues.detail', venue_id=venue_id))
         except (ValueError, InvalidOperation) as error:
             get_db().rollback()
-            flash(str(error) if str(error).startswith('Cannot change') else 'Enter valid venue fields and a non-negative price with up to two decimals.', 'error')
+            flash(str(error) if str(error).startswith('Cannot change') else 'Enter valid venue fields (choose a city from the list) and a non-negative price with up to two decimals.', 'error')
         except psycopg.IntegrityError:
             get_db().rollback()
             flash('Invalid sport or venue data.', 'error')
-    return render_template('venues/venue_form.html', row=row, sports=query('SELECT * FROM sports ORDER BY name'))
+    return render_template('venues/venue_form.html', row=row, sports=query('SELECT * FROM sports ORDER BY name'), cities=CITIES)
 
 @bp.post('/<int:venue_id>/delete')
 @admin_required

@@ -154,7 +154,7 @@ def q3_body():
 def list_teams():
     sport_id = arg_id("sport_id")
     city = request.args.get("city", "").strip()
-    page = max(request.args.get("page", 1, type=int), 1)
+    page = min(max(request.args.get("page", 1, type=int), 1), 100000)
     params = {
         "sport_id": sport_id,
         "city": city,
@@ -198,7 +198,7 @@ def statistics():
     """Q-03: matches played, W/D/L, goals and average member rating per team."""
     sport_id = arg_id("sport_id")
     city = request.args.get("city", "").strip()
-    page = max(request.args.get("page", 1, type=int), 1)
+    page = min(max(request.args.get("page", 1, type=int), 1), 100000)
     inner = q3_body()
     params = {"sport_id": sport_id, "city": city, "limit": PAGE_SIZE, "offset": (page - 1) * PAGE_SIZE}
     where = """WHERE (%(sport_id)s::integer IS NULL OR s.team_id IN (
@@ -371,14 +371,39 @@ def transfer(team_id):
     if member is None:
         flash("Captaincy can only be transferred to a current member of the team.", "error")
         return redirect(url_for("teams.detail", team_id=team_id))
-    execute("UPDATE teams SET captain_id = %s WHERE team_id = %s AND captain_id = %s",
-            (new_id, team_id, g.user["user_id"]))
-    get_db().commit()
+    conn = get_db()
+    with conn.transaction():
+        execute("UPDATE teams SET captain_id = %s WHERE team_id = %s AND captain_id = %s",
+                (new_id, team_id, g.user["user_id"]))
+        # pending proposals and upcoming home matches are managed by the new captain from now on
+        execute("""UPDATE matches SET organizer_id = %s
+                   WHERE home_team_id = %s AND organizer_id = %s
+                     AND status IN ('pending', 'open', 'full') AND start_time > CURRENT_TIMESTAMP""",
+                (new_id, team_id, g.user["user_id"]))
+    conn.commit()
     flash(f"{member['username']} is now the captain of {team['name']}.", "success")
     return redirect(url_for("teams.detail", team_id=team_id))
 
 
 # ---------- Leave / remove / delete (FR-08) ----------
+
+def release_member_from_team_matches(team_id, user_id, captain_id):
+    """A player who leaves (or is removed from) a team also leaves that team's upcoming matches,
+    so a team match only ever contains members of the two teams. If the player organised one of
+    them (a former captain), the current captain takes it over. Full matches become open again."""
+    execute("""UPDATE matches SET organizer_id = %s
+               WHERE home_team_id = %s AND organizer_id = %s
+                 AND status IN ('pending', 'open', 'full') AND start_time > CURRENT_TIMESTAMP""",
+            (captain_id, team_id, user_id))
+    left = execute("""DELETE FROM match_participants mp USING matches m
+                      WHERE mp.match_id = m.match_id AND mp.user_id = %s
+                        AND (m.home_team_id = %s OR m.away_team_id = %s)
+                        AND m.status IN ('pending', 'open', 'full') AND m.start_time > CURRENT_TIMESTAMP
+                      RETURNING m.match_id""", (user_id, team_id, team_id)).fetchall()
+    if left:
+        execute("UPDATE matches SET status = 'open' WHERE match_id = ANY(%s) AND status = 'full'",
+                ([r["match_id"] for r in left],))
+
 
 def cancel_upcoming_team_matches(team_id):
     execute(
@@ -412,6 +437,7 @@ def leave(team_id):
             deleted = True
         else:
             execute("DELETE FROM team_members WHERE team_id = %s AND user_id = %s", (team_id, uid))
+            release_member_from_team_matches(team_id, uid, team["captain_id"])
             remaining = member_count(team_id)
             if remaining == 0:
                 cancel_upcoming_team_matches(team_id)
@@ -440,9 +466,12 @@ def remove_member(team_id, user_id):
         flash("That player is not a member of this team.", "error")
         return redirect(url_for("teams.detail", team_id=team_id))
     username = query("SELECT username FROM users WHERE user_id = %s", (user_id,), one=True)["username"]
-    execute("DELETE FROM team_members WHERE team_id = %s AND user_id = %s AND user_id <> %s",
-            (team_id, user_id, team["captain_id"]))
-    get_db().commit()
+    conn = get_db()
+    with conn.transaction():
+        execute("DELETE FROM team_members WHERE team_id = %s AND user_id = %s AND user_id <> %s",
+                (team_id, user_id, team["captain_id"]))
+        release_member_from_team_matches(team_id, user_id, team["captain_id"])
+    conn.commit()
     flash(f"{username} has been removed from {team['name']}.", "success")
     return redirect(url_for("teams.detail", team_id=team_id))
 
@@ -521,6 +550,8 @@ def propose(team_id):
             flash("Enter a valid start and end time.", "error")
         elif end <= start:
             flash("The match must end after it starts.", "error")
+        elif start <= query("SELECT LOCALTIMESTAMP AS t", one=True)["t"]:
+            flash("A team match must start in the future.", "error")
         elif capacity is None or capacity < 2:
             flash("Capacity must be an integer of at least 2.", "error")
         elif min_skill is None or max_skill is None or not (1 <= min_skill <= max_skill <= 5):
@@ -558,7 +589,7 @@ def propose(team_id):
 
 def _pending_match(match_id):
     row = execute(
-        """SELECT m.match_id, m.status, m.home_team_id, m.away_team_id, m.title, m.organizer_id,
+        """SELECT m.match_id, m.status, m.start_time, m.home_team_id, m.away_team_id, m.title, m.organizer_id,
                   ht.name AS home_name, at.name AS away_name,
                   ht.captain_id AS home_captain, at.captain_id AS away_captain
            FROM matches m
@@ -582,13 +613,20 @@ def accept_match(match_id):
         if match["status"] != "pending":
             flash("This proposal is no longer pending.", "error")
             return redirect(url_for("teams.detail", team_id=match["away_team_id"]))
-        execute("""UPDATE matches SET status = 'open'
-                   WHERE match_id = %s AND away_team_id = %s AND status = 'pending'""",
-                (match_id, match["away_team_id"]))
+        if match["start_time"] <= query("SELECT LOCALTIMESTAMP AS t", one=True)["t"]:
+            flash("This proposal has expired because its start time has passed.", "error")
+            return redirect(url_for("teams.detail", team_id=match["away_team_id"]))
         execute("""INSERT INTO match_participants (match_id, user_id, side, status)
                    VALUES (%s, %s, 'away', 'joined')
                    ON CONFLICT (match_id, user_id) DO NOTHING""",
                 (match_id, g.user["user_id"]))
+        # capacity counts both captains: a 2-player match is full as soon as it is accepted
+        execute("""UPDATE matches m
+                   SET status = CASE WHEN (SELECT COUNT(*) FROM match_participants mp
+                                           WHERE mp.match_id = m.match_id) >= m.capacity
+                                     THEN 'full' ELSE 'open' END
+                   WHERE m.match_id = %s AND m.away_team_id = %s AND m.status = 'pending'""",
+                (match_id, match["away_team_id"]))
     conn.commit()
     flash(f"You accepted {match['title']}. The match is now open for members of both teams.", "success")
     return redirect(url_for("teams.detail", team_id=match["away_team_id"]))

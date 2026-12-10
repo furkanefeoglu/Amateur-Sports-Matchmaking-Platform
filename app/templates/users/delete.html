@@ -9,8 +9,8 @@
     <p class="flash error">You are the captain of {{ captain_of|map(attribute='name')|join(', ') }}.
       Transfer the captaincy or delete the team first.</p>
   {% else %}
-    <p>This cannot be undone. Your sport profiles, team memberships, match participations, reviews, requests and
-       messages will be deleted.
+    <p>This cannot be undone. Your sport profiles, team memberships, match participations, reviews and requests
+       will be deleted. Messages you sent stay in their conversations, but no longer show your account.
        {% if organized %}<b>{{ organized }} upcoming match(es) you organize will be cancelled.</b>{% endif %}
        Past matches you organized stay in the history without an organizer.</p>
     <form class="stack" method="post">

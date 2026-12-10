@@ -39,7 +39,7 @@ def _like(text):
 def list_users():
     search = request.args.get("q", "").strip()
     city = request.args.get("city", "")
-    page = max(request.args.get("page", 1, type=int), 1)
+    page = min(max(request.args.get("page", 1, type=int), 1), 100000)  # a huge page number cannot overflow OFFSET
     params = {"q": _like(search), "city": city, "limit": PAGE_SIZE, "offset": (page - 1) * PAGE_SIZE}
     where = """WHERE u.is_active
                  AND (u.username ILIKE %(q)s OR u.full_name ILIKE %(q)s)
@@ -300,7 +300,8 @@ def delete_account():
                     """UPDATE matches SET status = 'open'
                        WHERE status = 'full' AND start_time > NOW()
                          AND match_id IN (SELECT match_id FROM match_participants WHERE user_id = %s)""", (uid,))
-                # profiles, tokens, memberships, participations, reviews, requests and messages: ON DELETE CASCADE
+                # profiles, tokens, memberships, participations, reviews and requests: ON DELETE CASCADE;
+                # messages are kept with sender_id / recipient_id set to NULL (messages table, Nurhan Aliyev)
                 execute("DELETE FROM users WHERE user_id = %s", (uid,))
             conn.commit()
             session.clear()
@@ -320,7 +321,7 @@ def delete_account():
 def admin_users():
     search = request.args.get("q", "").strip()
     status = request.args.get("status", "")
-    page = max(request.args.get("page", 1, type=int), 1)
+    page = min(max(request.args.get("page", 1, type=int), 1), 100000)  # a huge page number cannot overflow OFFSET
     params = {"q": _like(search), "status": status, "limit": PAGE_SIZE, "offset": (page - 1) * PAGE_SIZE}
     where = """WHERE (username ILIKE %(q)s OR full_name ILIKE %(q)s OR email ILIKE %(q)s)
                  AND (%(status)s = '' OR (%(status)s = 'active') = is_active)"""
