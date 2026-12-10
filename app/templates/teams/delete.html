@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Delete {{ team.name }}{% endblock %}
+{% block content %}
+<h1>Delete {{ team.name }}</h1>
+<div class="card">
+  <p>This cannot be undone. Members are removed from the team. Past team matches stay in the history
+     without this team attached. Pending invitations and join requests for the team are deleted.</p>
+  <form method="post">
+    <p>
+      <button class="danger">Delete team</button>
+      <a href="{{ url_for('teams.detail', team_id=team.team_id) }}">Cancel</a>
+    </p>
+  </form>
+</div>
+{% endblock %}

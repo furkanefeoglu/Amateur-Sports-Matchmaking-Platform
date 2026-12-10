@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}{{ team.name }}{% endblock %}
+{% block content %}
+<h1>{{ team.name }} <span class="muted">{{ team.sport }} · {{ team.city }}</span></h1>
+<div class="card">
+  <p>Captain: <a href="{{ url_for('users.detail', user_id=team.captain_id) }}">{{ team.captain_username }}</a>
+     ({{ team.captain_name }})</p>
+  {% if team.description %}<p>{{ team.description }}</p>{% endif %}
+  <p class="muted">Created {{ team.created_at.strftime('%d.%m.%Y') }}</p>
+  {% if is_captain %}
+    <a class="button" href="{{ url_for('teams.edit', team_id=team.team_id) }}">Edit team</a>
+    <a class="button" href="{{ url_for('teams.propose', team_id=team.team_id) }}">Propose a team match</a>
+    <a class="button secondary" href="{{ url_for('team_requests.inbox', team_id=team.team_id) }}">Invitations</a>
+    <a class="button danger" href="{{ url_for('teams.delete', team_id=team.team_id) }}">Delete team</a>
+  {% elif is_member %}
+    <form class="compact" method="post" action="{{ url_for('teams.leave', team_id=team.team_id) }}"
+          onsubmit="return confirm('Leave {{ team.name }}?');">
+      <button class="danger">Leave team</button>
+    </form>
+  {% elif g.user %}
+    <form class="compact" method="post" action="{{ url_for('team_requests.apply') }}">
+      <input type="hidden" name="team_id" value="{{ team.team_id }}">
+      <button>Apply to join</button>
+    </form>
+  {% endif %}
+</div>
+
+<h2>Statistics</h2>
+<div class="grid">
+  <div class="stat"><b>{{ stats.member_count }}</b> members</div>
+  <div class="stat"><b>{{ stats.matches_played }}</b> matches played</div>
+  <div class="stat"><b>{{ stats.wins }}</b> wins</div>
+  <div class="stat"><b>{{ stats.draws }}</b> draws</div>
+  <div class="stat"><b>{{ stats.losses }}</b> losses</div>
+  <div class="stat"><b>{{ stats.goals_scored }}</b> scored</div>
+  <div class="stat"><b>{{ stats.goals_conceded }}</b> conceded</div>
+  <div class="stat"><b>{{ stats.avg_member_rating if stats.avg_member_rating is not none else "–" }}</b> avg. member rating</div>
+</div>
+
+<h2>Last five results</h2>
+<table>
+  <tr><th>Date</th><th>Match</th><th>Score</th></tr>
+  {% for m in last_five %}
+  <tr>
+    <td>{{ m.start_time.strftime('%d.%m.%Y') }}</td>
+    <td>{{ m.home_name or "Home" }} vs {{ m.away_name or "Away" }}</td>
+    <td>{{ m.home_score }}–{{ m.away_score }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="3" class="muted">No completed team matches yet.</td></tr>
+  {% endfor %}
+</table>
+
+{% if is_captain and pending_incoming %}
+<h2>Incoming match proposals</h2>
+<table>
+  <tr><th>From</th><th>When</th><th>Venue</th><th></th></tr>
+  {% for m in pending_incoming %}
+  <tr>
+    <td>{{ m.home_name }}</td>
+    <td>{{ m.start_time.strftime('%d.%m.%Y %H:%M') }} – {{ m.end_time.strftime('%H:%M') }}</td>
+    <td>{{ m.venue }}</td>
+    <td>
+      <form class="compact" method="post" action="{{ url_for('teams.accept_match', match_id=m.match_id) }}" style="display:inline">
+        <button>Accept</button>
+      </form>
+      <form class="compact" method="post" action="{{ url_for('teams.reject_match', match_id=m.match_id) }}" style="display:inline">
+        <button class="danger">Reject</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
+
+{% if upcoming %}
+<h2>Upcoming matches</h2>
+<table>
+  <tr><th>Title</th><th>When</th><th>Venue</th><th>Status</th></tr>
+  {% for m in upcoming %}
+  <tr>
+    <td>{{ m.title }}</td>
+    <td>{{ m.start_time.strftime('%d.%m.%Y %H:%M') }} – {{ m.end_time.strftime('%H:%M') }}</td>
+    <td>{{ m.venue }}, {{ m.venue_city }}</td>
+    <td><span class="badge">{{ m.status }}</span></td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
+
+<h2>Members <span class="muted">({{ members|length }})</span></h2>
+<table>
+  <tr>
+    <th>Player</th><th>City</th><th>Position</th><th>Joined</th>
+    {% if is_captain %}<th></th>{% endif %}
+  </tr>
+  {% for m in members %}
+  <tr>
+    <td>
+      <a href="{{ url_for('users.detail', user_id=m.user_id) }}">{{ m.username }}</a>
+      {% if m.is_captain %}<span class="badge">captain</span>{% endif %}
+    </td>
+    <td>{{ m.city }}</td>
+    <td>
+      {% if is_captain %}
+        <form class="inline compact" method="post" action="{{ url_for('teams.update_position', team_id=team.team_id, user_id=m.user_id) }}">
+          <input name="position" value="{{ m.position or '' }}" maxlength="30" placeholder="Position">
+          <button>Save</button>
+        </form>
+      {% else %}
+        {{ m.position or "–" }}
+      {% endif %}
+    </td>
+    <td>{{ m.joined_at.strftime('%d.%m.%Y') }}</td>
+    {% if is_captain %}
+    <td>
+      {% if not m.is_captain %}
+        <form class="compact" method="post" action="{{ url_for('teams.remove_member', team_id=team.team_id, user_id=m.user_id) }}"
+              onsubmit="return confirm('Remove {{ m.username }} from the team?');">
+          <button class="danger">Remove</button>
+        </form>
+      {% endif %}
+    </td>
+    {% endif %}
+  </tr>
+  {% endfor %}
+</table>
+
+{% if is_captain and members|length > 1 %}
+<h2>Transfer captaincy</h2>
+<form class="inline card" method="post" action="{{ url_for('teams.transfer', team_id=team.team_id) }}">
+  <select name="user_id" required>
+    {% for m in members if not m.is_captain %}
+      <option value="{{ m.user_id }}">{{ m.username }}</option>
+    {% endfor %}
+  </select>
+  <button>Transfer</button>
+</form>
+<p class="muted">You stay a member after transferring. You can then leave the team.</p>
+{% elif is_captain %}
+<form class="compact" method="post" action="{{ url_for('teams.leave', team_id=team.team_id) }}"
+      onsubmit="return confirm('You are the last member. Leaving will delete {{ team.name }}. Continue?');">
+  <button class="danger">Leave and delete team</button>
+</form>
+{% endif %}
+{% endblock %}
