@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Conversation{% endblock %}
+{% block content %}
+<h1>Conversation</h1>
+<p><a href="{{ url_for('messages.index') }}">Back to messages</a></p><h2>{{ row.title }}</h2>{% if can_send %}<form method="post" class="stack"><label>Message <textarea name="body" maxlength="2000" required></textarea></label><button>Send</button></form>{% else %}<p>This conversation is read-only.</p>{% endif %}{% for m in rows %}<div class="card"><b>{{ m.username }}</b> <span class="muted">{{ m.sent_at }}</span><p style="white-space:pre-wrap;overflow-wrap:anywhere">{{ m.body }}</p></div>{% else %}<p>No visible messages.</p>{% endfor %}<div class="pager">{% if page>1 %}<a href="{{ url_for('messages.conversation',kind=kind,target=target,page=page-1) }}">Newer</a>{% endif %} Page {{ page }} {% if more %}<a href="{{ url_for('messages.conversation',kind=kind,target=target,page=page+1) }}">Older</a>{% endif %}</div>
+{% endblock %}
