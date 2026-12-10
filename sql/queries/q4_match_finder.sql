@@ -2,7 +2,7 @@
 -- Owner: Ege Kucuk
 -- Requirements: FR-11, NFR-07
 -- Find open matches in the user's city with free spots and a matching skill level.
--- Parameter: %(user_id)s
+-- Parameters: %(user_id)s and %(sport)s (empty string shows all eligible sports).
 
 SELECT m.match_id,
        m.title,
@@ -24,19 +24,26 @@ LEFT JOIN match_participants mp ON mp.match_id = m.match_id
 WHERE m.status = 'open'
   AND m.start_time > CURRENT_TIMESTAMP
   AND v.city = u.city
+  AND (%(sport)s = '' OR s.name = %(sport)s)
   AND usp.skill_level BETWEEN m.min_skill AND m.max_skill
   AND NOT EXISTS (
       SELECT 1 FROM match_participants mine
       WHERE mine.match_id = m.match_id AND mine.user_id = u.user_id
   )
+  AND NOT EXISTS (
+      SELECT 1 FROM match_participants booked
+      JOIN matches other ON other.match_id = booked.match_id
+      WHERE booked.user_id = u.user_id AND other.status <> 'cancelled'
+        AND other.start_time < m.end_time AND other.end_time > m.start_time
+  )
   AND (
-      m.home_team_id IS NULL
-      OR EXISTS (
+      (m.home_team_id IS NULL AND m.away_team_id IS NULL)
+      OR (m.home_team_id IS NOT NULL AND m.away_team_id IS NOT NULL AND EXISTS (
           SELECT 1 FROM team_members tm
           WHERE tm.user_id = u.user_id
             AND tm.team_id IN (m.home_team_id, m.away_team_id)
-      )
+      ))
   )
 GROUP BY m.match_id, v.venue_id, v.name, v.city, s.sport_id, s.name
 HAVING COUNT(mp.user_id) < m.capacity
-ORDER BY m.start_time, free_spots DESC;
+ORDER BY m.start_time, free_spots DESC, m.match_id;

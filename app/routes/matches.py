@@ -1,0 +1,413 @@
+"""Match management and Q-04 (Ege Küçük; FR-10, FR-11, FR-12)."""
+from datetime import date, datetime
+
+import psycopg
+from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
+
+from ..auth import login_required
+from ..db import execute, get_db, load_query, query
+
+bp = Blueprint("matches", __name__, url_prefix="/matches")
+NAV = [{"label": "Matches", "endpoint": "matches.index", "show": "all", "order": 40},
+       {"label": "Match finder (Q-04)", "endpoint": "matches.finder", "show": "user", "order": 64},
+       {"label": "My matches", "endpoint": "matches.history", "show": "user", "order": 41}]
+
+
+class MatchError(Exception):
+    """A rejected operation that can be explained to the player."""
+
+
+@bp.errorhandler(MatchError)
+@bp.errorhandler(psycopg.IntegrityError)
+@bp.errorhandler(psycopg.DataError)
+def rejected(error):
+    get_db().rollback()
+    if isinstance(error, MatchError):
+        message = str(error)
+    elif isinstance(error, psycopg.errors.ExclusionViolation):
+        message = "This venue is already booked during that time."
+    elif isinstance(error, psycopg.errors.UniqueViolation):
+        message = "This participation or result already exists."
+    elif isinstance(error, psycopg.errors.ForeignKeyViolation):
+        message = "A referenced player, venue or match no longer exists."
+    else:
+        message = "Invalid match data. Check the numbers, times and required fields."
+    flash(message, "error")
+    mid = (request.view_args or {}).get("match_id")
+    return redirect(url_for("matches.detail", match_id=mid) if mid else url_for("matches.create"))
+
+
+def number(value, label, low=1, high=2_147_483_647):
+    try:
+        result = int(value)
+    except (ValueError, TypeError):
+        raise MatchError(f"{label} must be a whole number.")
+    if not low <= result <= high:
+        raise MatchError(f"{label} must be between {low} and {high}.")
+    return result
+
+
+def match_row(match_id, lock=False, owner=False):
+    row = query("SELECT * FROM matches WHERE match_id = %s" + (" FOR UPDATE" if lock else ""),
+                (match_id,), one=True)
+    if row is None:
+        abort(404)
+    if owner and row["organizer_id"] != g.user["user_id"]:
+        abort(403)
+    return row
+
+
+def lock_player():
+    # Serializes this player's bookings across different matches. Always before the match lock.
+    execute("SELECT user_id FROM users WHERE user_id = %s FOR UPDATE", (g.user["user_id"],))
+
+
+def now():
+    # The schema stores local TIMESTAMP values; use the database session's clock consistently.
+    return query("SELECT clock_timestamp()::timestamp AS t", one=True)["t"]
+
+
+def status_for_display(match, current):
+    if match["status"] in ("open", "full") and match["end_time"] <= current:
+        return "completed"
+    return match["status"]
+
+
+def upcoming(match):
+    if match["status"] not in ("open", "full") or match["start_time"] <= now():
+        raise MatchError("Only open or full matches that have not started can be changed.")
+
+
+def players(match_id):
+    return query("""SELECT p.*, u.username FROM match_participants p
+                    JOIN users u USING (user_id) WHERE match_id = %s ORDER BY user_id""", (match_id,))
+
+
+def eligible(user_id, venue_id, minimum, maximum):
+    profile = query("""SELECT p.skill_level FROM user_sport_profiles p
+                       JOIN venues v ON v.sport_id = p.sport_id
+                       WHERE p.user_id = %s AND v.venue_id = %s FOR SHARE OF p, v""",
+                    (user_id, venue_id), one=True)
+    if profile is None:
+        raise MatchError("Every player, including the organizer, needs a profile for the venue's sport.")
+    if not minimum <= profile["skill_level"] <= maximum:
+        raise MatchError("The skill range must include the organizer and every joined player's skill level.")
+
+
+def available(user_id, start, end, match_id=None):
+    conflict = query("""SELECT m.match_id FROM match_participants p JOIN matches m USING (match_id)
+                        WHERE p.user_id = %s AND m.status <> 'cancelled'
+                          AND (%s::integer IS NULL OR m.match_id <> %s)
+                          AND m.start_time < %s AND m.end_time > %s LIMIT 1""",
+                     (user_id, match_id, match_id, end, start), one=True)
+    if conflict:
+        raise MatchError("You already joined another match at an overlapping time.")
+
+
+def read_form():
+    title = request.form.get("title", "").strip()
+    if not title or len(title) > 120:
+        raise MatchError("Title must contain between 1 and 120 characters.")
+    values = {"title": title}
+    for key, label, low, high in [("venue_id", "Venue", 1, 2_147_483_647),
+                                  ("capacity", "Capacity", 2, 32767),
+                                  ("min_skill", "Minimum skill", 1, 5),
+                                  ("max_skill", "Maximum skill", 1, 5)]:
+        values[key] = number(request.form.get(key), label, low, high)
+    try:
+        for key in ("start_time", "end_time"):
+            values[key] = datetime.fromisoformat(request.form.get(key, ""))
+            if values[key].tzinfo is not None:
+                raise ValueError()
+    except ValueError:
+        raise MatchError("Enter valid local start and end times without a timezone offset.")
+    if values["end_time"] <= values["start_time"]:
+        raise MatchError("End time must be after start time.")
+    if values["start_time"] <= now():
+        raise MatchError("The match must start in the future.")
+    if values["min_skill"] > values["max_skill"]:
+        raise MatchError("Minimum skill cannot exceed maximum skill.")
+    if not query("SELECT 1 FROM venues WHERE venue_id = %s FOR SHARE", (values["venue_id"],), one=True):
+        raise MatchError("Venue not found.")
+    return values
+
+
+def form_page(match=None):
+    venues = query("""SELECT v.venue_id, v.name, v.city, s.name AS sport FROM venues v
+                      JOIN sports s USING (sport_id) ORDER BY s.name, v.name""")
+    return render_template("matches/form.html", match=match, venues=venues)
+
+
+@bp.route("/new", methods=["GET", "POST"])
+@login_required
+def create():
+    if request.method == "GET":
+        return form_page()
+    conn = get_db()
+    with conn.transaction():
+        lock_player()
+        values = read_form()
+        uid = g.user["user_id"]
+        eligible(uid, values["venue_id"], values["min_skill"], values["max_skill"])
+        available(uid, values["start_time"], values["end_time"])
+        values["organizer_id"] = uid
+        mid = execute("""INSERT INTO matches
+                         (venue_id, organizer_id, title, start_time, end_time, capacity, min_skill, max_skill)
+                         VALUES (%(venue_id)s, %(organizer_id)s, %(title)s, %(start_time)s, %(end_time)s,
+                                 %(capacity)s, %(min_skill)s, %(max_skill)s) RETURNING match_id""", values).fetchone()["match_id"]
+        execute("INSERT INTO match_participants (match_id, user_id, side) VALUES (%s, %s, 'home')", (mid, uid))
+    conn.commit()
+    flash("Match created. You joined as the organizer.", "success")
+    return redirect(url_for("matches.detail", match_id=mid))
+
+
+@bp.route("/<int:match_id>/edit", methods=["GET", "POST"])
+@login_required
+def edit(match_id):
+    if request.method == "GET":
+        match = match_row(match_id, owner=True)
+        upcoming(match)
+        return form_page(match)
+    conn = get_db()
+    with conn.transaction():
+        lock_player()
+        match = match_row(match_id, lock=True, owner=True)
+        upcoming(match)
+        values = read_form()
+        joined = players(match_id)
+        changed_schedule = any(values[key] != match[key] for key in ("venue_id", "start_time", "end_time"))
+        if changed_schedule and any(p["user_id"] != g.user["user_id"] for p in joined):
+            raise MatchError("Venue and times cannot change after another player has joined.")
+        if values["capacity"] < len(joined):
+            raise MatchError("Capacity cannot be less than the current participant count.")
+        if (match["home_team_id"] is not None or match["away_team_id"] is not None) and values["venue_id"] != match["venue_id"]:
+            old_sport = query("SELECT sport_id FROM venues WHERE venue_id = %s", (match["venue_id"],), one=True)
+            new_sport = query("SELECT sport_id FROM venues WHERE venue_id = %s", (values["venue_id"],), one=True)
+            if old_sport != new_sport:
+                raise MatchError("A team match cannot change sport.")
+        user_ids = {p["user_id"] for p in joined}
+        user_ids.add(g.user["user_id"])
+        for uid in sorted(user_ids):
+            eligible(uid, values["venue_id"], values["min_skill"], values["max_skill"])
+        if changed_schedule:
+            available(g.user["user_id"], values["start_time"], values["end_time"], match_id)
+        values.update(match_id=match_id, status="full" if len(joined) == values["capacity"] else "open")
+        execute("""UPDATE matches SET venue_id = %(venue_id)s, title = %(title)s,
+                   start_time = %(start_time)s, end_time = %(end_time)s, capacity = %(capacity)s,
+                   min_skill = %(min_skill)s, max_skill = %(max_skill)s, status = %(status)s
+                   WHERE match_id = %(match_id)s""", values)
+    conn.commit()
+    flash("Match updated.", "success")
+    return redirect(url_for("matches.detail", match_id=match_id))
+
+
+@bp.route("/<int:match_id>/cancel", methods=["POST"])
+@login_required
+def cancel(match_id):
+    conn = get_db()
+    with conn.transaction():
+        match = match_row(match_id, lock=True, owner=True)
+        upcoming(match)
+        execute("UPDATE matches SET status = 'cancelled' WHERE match_id = %s", (match_id,))
+    conn.commit()
+    flash("Match cancelled. Its history is preserved and the venue is free.", "success")
+    return redirect(url_for("matches.detail", match_id=match_id))
+
+
+@bp.route("/<int:match_id>/join", methods=["POST"])
+@login_required
+def join(match_id):
+    conn = get_db()
+    with conn.transaction():
+        lock_player()
+        match = match_row(match_id, lock=True)
+        upcoming(match)
+        uid = g.user["user_id"]
+        joined = players(match_id)
+        if any(p["user_id"] == uid for p in joined):
+            raise MatchError("You already joined this match.")
+        if len(joined) >= match["capacity"] or match["status"] == "full":
+            raise MatchError("This match is full.")
+        side = request.form.get("side", "")
+        if side not in ("home", "away"):
+            raise MatchError("Choose the home or away side.")
+        if match["home_team_id"] is not None or match["away_team_id"] is not None:
+            if match["home_team_id"] is None or match["away_team_id"] is None:
+                raise MatchError("This team match has a missing team and must be cancelled.")
+            membership = query("SELECT 1 FROM team_members WHERE user_id = %s AND team_id = %s FOR SHARE",
+                               (uid, match[side + "_team_id"]), one=True)
+            if membership is None:
+                raise MatchError("You must belong to the team on the selected side.")
+        eligible(uid, match["venue_id"], match["min_skill"], match["max_skill"])
+        available(uid, match["start_time"], match["end_time"])
+        execute("INSERT INTO match_participants (match_id, user_id, side) VALUES (%s, %s, %s)", (match_id, uid, side))
+        if len(joined) + 1 == match["capacity"]:
+            execute("UPDATE matches SET status = 'full' WHERE match_id = %s", (match_id,))
+    conn.commit()
+    flash("You joined the match.", "success")
+    return redirect(url_for("matches.detail", match_id=match_id))
+
+
+@bp.route("/<int:match_id>/leave", methods=["POST"])
+@login_required
+def leave(match_id):
+    conn = get_db()
+    with conn.transaction():
+        lock_player()
+        match = match_row(match_id, lock=True)
+        upcoming(match)
+        if match["organizer_id"] == g.user["user_id"]:
+            raise MatchError("The organizer cannot leave; cancel the match instead.")
+        removed = execute("DELETE FROM match_participants WHERE match_id = %s AND user_id = %s",
+                          (match_id, g.user["user_id"])).rowcount
+        if not removed:
+            raise MatchError("You have not joined this match.")
+        execute("UPDATE matches SET status = 'open' WHERE match_id = %s", (match_id,))
+    conn.commit()
+    flash("You left the match.", "success")
+    return redirect(url_for("matches.detail", match_id=match_id))
+
+
+def result_window(match):
+    current = now()
+    if match["status"] not in ("open", "full", "completed") or not 0 <= (current - match["end_time"]).total_seconds() <= 48 * 3600:
+        raise MatchError("Results and attendance can only be saved within 48 hours after the match ends.")
+
+
+@bp.route("/<int:match_id>/result", methods=["GET", "POST"])
+@login_required
+def result(match_id):
+    conn = get_db()
+    with conn.transaction():
+        if request.method == "POST":
+            lock_player()  # Same user -> match order as account deletion and booking.
+        match = match_row(match_id, lock=request.method == "POST", owner=True)
+        result_window(match)
+        joined = players(match_id)
+        score = query("SELECT * FROM match_results WHERE match_id = %s", (match_id,), one=True)
+        if request.method == "GET":
+            return render_template("matches/result.html", match=match, players=joined, score=score)
+        home = number(request.form.get("home_score"), "Home score", 0, 32767)
+        away = number(request.form.get("away_score"), "Away score", 0, 32767)
+        expected = {"attendance_" + str(p["user_id"]) for p in joined}
+        supplied = {key for key in request.form if key.startswith("attendance_")}
+        if supplied != expected or any(request.form[key] not in ("attended", "no_show") for key in expected):
+            raise MatchError("Record attended or no_show for every participant, and only participants.")
+        # Repeated submission corrects the one existing result; recorded_at remains unchanged.
+        execute("""INSERT INTO match_results (match_id, home_score, away_score, recorded_by)
+                   VALUES (%s, %s, %s, %s) ON CONFLICT (match_id) DO UPDATE
+                   SET home_score = EXCLUDED.home_score, away_score = EXCLUDED.away_score,
+                       updated_at = clock_timestamp()::timestamp""", (match_id, home, away, g.user["user_id"]))
+        for p in joined:
+            execute("UPDATE match_participants SET status = %s WHERE match_id = %s AND user_id = %s",
+                    (request.form["attendance_" + str(p["user_id"])], match_id, p["user_id"]))
+        execute("UPDATE matches SET status = 'completed' WHERE match_id = %s", (match_id,))
+    conn.commit()
+    flash("Result and attendance saved.", "success")
+    return redirect(url_for("matches.detail", match_id=match_id))
+
+
+def page_rows(statement, params):
+    total = query("SELECT COUNT(*) AS n FROM (" + statement + ") listed", params, one=True)["n"]
+    pages = max(1, (total + 19) // 20)
+    page = min(max(request.args.get("page", 1, type=int), 1), pages)
+    rows = query(statement + " LIMIT %(limit)s OFFSET %(offset)s", {**params, "limit": 20, "offset": (page - 1) * 20})
+    return rows, page, pages
+
+
+@bp.route("/")
+def index():
+    sport = request.args.get("sport", "")[:50]
+    city = request.args.get("city", "")[:50]
+    day = request.args.get("date", "")
+    try:
+        day = date.fromisoformat(day) if day else None
+    except ValueError:
+        flash("Use a valid date.", "error")
+        day = None
+    skill = request.args.get("skill", type=int)
+    if skill is not None and not 1 <= skill <= 5:
+        flash("Skill must be between 1 and 5.", "error")
+        skill = None
+    statement = """SELECT m.*, v.name AS venue_name, v.city, s.name AS sport_name,
+                          (SELECT COUNT(*) FROM match_participants p WHERE p.match_id = m.match_id) AS participant_count
+                   FROM matches m JOIN venues v USING (venue_id) JOIN sports s USING (sport_id)
+                   WHERE m.status IN ('open', 'full') AND m.start_time > CURRENT_TIMESTAMP
+                     AND (%(sport)s = '' OR s.name = %(sport)s) AND (%(city)s = '' OR v.city = %(city)s)
+                     AND (%(day)s::date IS NULL OR m.start_time::date = %(day)s)
+                     AND (%(skill)s::integer IS NULL OR %(skill)s BETWEEN m.min_skill AND m.max_skill)
+                   ORDER BY m.start_time, m.match_id"""
+    rows, page, pages = page_rows(statement, {"sport": sport, "city": city, "day": day, "skill": skill})
+    sports = query("SELECT name FROM sports ORDER BY name")
+    cities = query("SELECT DISTINCT city FROM venues ORDER BY city")
+    return render_template("matches/list.html", rows=rows, page=page, pages=pages, heading="Upcoming matches",
+                           search=True, sports=sports, cities=cities, selected_sport=sport, selected_city=city)
+
+
+@bp.route("/finder")
+@login_required
+def finder():
+    uid = g.user["user_id"]
+    sports = query("""SELECT s.name FROM user_sport_profiles p JOIN sports s USING (sport_id)
+                      WHERE p.user_id = %s ORDER BY s.name""", (uid,))
+    sport = request.args.get("sport", "")
+    if sport not in {row["name"] for row in sports}:
+        sport = ""
+    statement = load_query("q4_match_finder.sql").strip().rstrip(";")
+    rows, page, pages = page_rows(statement, {"user_id": uid, "sport": sport})
+    return render_template("matches/list.html", rows=rows, page=page, pages=pages,
+                           heading="Match Finder", search=False, finder_filter=True,
+                           sports=sports, selected_sport=sport)
+
+
+@bp.route("/history")
+@login_required
+def history():
+    view = request.args.get("view", "all")
+    if view not in ("all", "organized", "joined"):
+        view = "all"
+    statement = """SELECT * FROM (
+                   SELECT m.*, v.name AS venue_name, v.city, s.name AS sport_name,
+                          r.home_score, r.away_score, p.status AS attendance,
+                          (m.organizer_id IS NOT DISTINCT FROM %(uid)s) AS is_organizer,
+                          (m.organizer_id IS NOT DISTINCT FROM %(uid)s
+                           AND m.status IN ('open', 'full', 'completed')
+                           AND CURRENT_TIMESTAMP::timestamp BETWEEN m.end_time AND m.end_time + INTERVAL '48 hours'
+                           AND (r.match_id IS NULL OR EXISTS (
+                                SELECT 1 FROM match_participants pending
+                                WHERE pending.match_id = m.match_id AND pending.status = 'joined'
+                           ))) AS needs_report,
+                          m.end_time + INTERVAL '48 hours' AS report_due_at,
+                          (SELECT COUNT(*) FROM match_participants x WHERE x.match_id = m.match_id) AS participant_count
+                   FROM matches m JOIN venues v USING (venue_id) JOIN sports s USING (sport_id)
+                   LEFT JOIN match_results r USING (match_id)
+                   LEFT JOIN match_participants p ON p.match_id = m.match_id AND p.user_id = %(uid)s
+                   WHERE p.user_id IS NOT NULL OR m.organizer_id = %(uid)s
+                   ) AS history_matches
+                   WHERE %(view)s = 'all'
+                      OR (%(view)s = 'organized' AND is_organizer)
+                      OR (%(view)s = 'joined' AND NOT is_organizer)
+                   ORDER BY needs_report DESC, CASE WHEN needs_report THEN report_due_at END,
+                            start_time DESC, match_id DESC"""
+    rows, page, pages = page_rows(statement, {"uid": g.user["user_id"], "view": view})
+    current = now()
+    for match in rows:
+        match["display_status"] = status_for_display(match, current)
+    return render_template("matches/list.html", rows=rows, page=page, pages=pages,
+                           heading="My matches and history", search=False, history_view=view)
+
+
+@bp.route("/<int:match_id>")
+def detail(match_id):
+    match = match_row(match_id)
+    venue = query("""SELECT v.*, s.name AS sport FROM venues v JOIN sports s USING (sport_id)
+                     WHERE venue_id = %s""", (match["venue_id"],), one=True)
+    joined = players(match_id)
+    score = query("SELECT * FROM match_results WHERE match_id = %s", (match_id,), one=True)
+    current = now()
+    return render_template("matches/detail.html", match=match, venue=venue, players=joined, score=score,
+                           display_status=status_for_display(match, current),
+                           mine=g.user is not None and any(p["user_id"] == g.user["user_id"] for p in joined),
+                           editable=match["status"] in ("open", "full") and match["start_time"] > current,
+                           can_result=match["status"] in ("open", "full", "completed") and
+                           0 <= (current - match["end_time"]).total_seconds() <= 48 * 3600)

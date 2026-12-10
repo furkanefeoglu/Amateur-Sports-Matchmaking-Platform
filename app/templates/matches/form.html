@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if match else 'Organize' }} match{% endblock %}
+{% block content %}
+<h1>{{ 'Edit' if match else 'Organize' }} match</h1>
+<p class="muted">Times use the database's local timezone. Capacity includes the organizer. Team proposals are managed by the team component.</p>
+<form method="post" class="stack card">
+  <label>Title <input name="title" maxlength="120" required value="{{ match.title if match else '' }}"></label>
+  <label>Venue / sport <select name="venue_id" required>
+    <option value="">Choose a venue</option>
+    {% for v in venues %}<option value="{{ v.venue_id }}" {% if match and match.venue_id == v.venue_id %}selected{% endif %}>{{ v.name }} — {{ v.sport }}, {{ v.city }}</option>{% endfor %}
+  </select></label>
+  <label>Start <input type="datetime-local" name="start_time" step="1" required value="{{ match.start_time.isoformat() if match else '' }}"></label>
+  <label>End <input type="datetime-local" name="end_time" step="1" required value="{{ match.end_time.isoformat() if match else '' }}"></label>
+  <label>Capacity <input type="number" name="capacity" min="2" max="32767" required value="{{ match.capacity if match else 10 }}"></label>
+  <label>Minimum skill <input type="number" name="min_skill" min="1" max="5" required value="{{ match.min_skill if match else 1 }}"></label>
+  <label>Maximum skill <input type="number" name="max_skill" min="1" max="5" required value="{{ match.max_skill if match else 5 }}"></label>
+  <button>Save match</button>
+</form>
+{% endblock %}

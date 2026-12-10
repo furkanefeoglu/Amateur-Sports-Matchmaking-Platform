@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='matches.css') }}">
+<h1>{{ heading }}</h1>
+{% if search and g.user %}<p><a class="button" href="{{ url_for('matches.create') }}">Organize a match</a></p>{% endif %}
+{% if finder_filter %}<p class="muted">Find open matches in your city that fit your sport profiles and schedule.</p>{% endif %}
+{% if search or finder_filter %}
+<form method="get" class="inline card">
+  <label>Sport <select name="sport">
+    <option value="">All sports</option>
+    {% for sport in sports %}<option value="{{ sport.name }}"{% if sport.name == selected_sport %} selected{% endif %}>{{ sport.name }}</option>{% endfor %}
+  </select></label>
+  {% if search %}
+  <label>City <select name="city">
+    <option value="">All cities</option>
+    {% for city in cities %}<option value="{{ city.city }}"{% if city.city == selected_city %} selected{% endif %}>{{ city.city }}</option>{% endfor %}
+  </select></label>
+  <label>Date <input type="date" name="date" value="{{ request.args.get('date', '') }}"></label>
+  <label>Skill <input type="number" name="skill" min="1" max="5" value="{{ request.args.get('skill', '') }}"></label>
+  {% endif %}
+  <button>{{ 'Search' if search else 'Filter' }}</button>
+</form>
+{% endif %}
+{% if history_view is defined %}
+<nav class="match-history-filters" aria-label="My matches filters">
+  {% for view, label in [('all', 'All'), ('organized', 'Organized'), ('joined', 'Joined')] %}
+  <a class="button{% if view != history_view %} secondary{% endif %}"
+     href="{{ url_for('matches.history', view=view) }}"{% if view == history_view %} aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
+{% endif %}
+{% if history_view is defined and rows|selectattr('needs_report')|first %}
+<section class="card match-report-reminder" aria-labelledby="match-report-reminder-title">
+  <h2 id="match-report-reminder-title">Results and attendance due</h2>
+  <p>Record the score and attendance within 48 hours of the match ending. Matches with the nearest deadline appear first.</p>
+</section>
+{% endif %}
+<table>
+  <tr><th>Match</th><th>Sport / venue</th><th>Start</th><th>Players</th><th>Status / result</th></tr>
+  {% for m in rows %}
+  <tr{% if m.needs_report %} class="match-report-due"{% endif %}><td><a href="{{ url_for('matches.detail', match_id=m.match_id) }}">{{ m.title }}</a>
+    {% if history_view is defined %}<br><span class="badge">{{ 'Organized' if m.is_organizer else 'Joined' }}</span>{% endif %}</td>
+    <td>{{ m.sport_name }} / {{ m.venue_name }}, {{ m.city }}</td>
+    <td>{{ m.start_time.strftime('%d.%m.%Y %H:%M') }}</td><td>{{ m.participant_count }} / {{ m.capacity }}</td>
+    <td>
+      {% set shown_status = m.display_status|default(m.status|default('open')) %}
+      {{ shown_status|capitalize }}{% if m.home_score is defined and m.home_score is not none %} — {{ m.home_score }} : {{ m.away_score }}{% elif shown_status == 'completed' %} · Result not recorded{% endif %}
+      {% if m.attendance is defined and m.attendance %} ({{ m.attendance }}){% endif %}
+      {% if m.needs_report %}
+        <br><strong>Report pending</strong><br>
+        <span>Due {{ m.report_due_at.strftime('%d.%m.%Y %H:%M') }}</span><br>
+        <a class="button" href="{{ url_for('matches.result', match_id=m.match_id) }}">Record result and attendance</a>
+      {% endif %}
+    </td></tr>
+  {% else %}<tr><td colspan="5">No matches found.</td></tr>{% endfor %}
+</table>
+<div class="pager">
+  {% set args = request.args.to_dict() %}{% set _ = args.pop('page', none) %}
+  {% if page > 1 %}<a href="{{ url_for(request.endpoint, page=page-1, **args) }}">Previous</a>{% endif %}
+  <span>{{ page }} / {{ pages }}</span>
+  {% if page < pages %}<a href="{{ url_for(request.endpoint, page=page+1, **args) }}">Next</a>{% endif %}
+</div>
+{% endblock %}
