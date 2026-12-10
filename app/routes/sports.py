@@ -9,12 +9,16 @@ NAV = [{'label': 'Sports (admin)', 'endpoint': 'sports.index', 'show': 'admin', 
 
 @bp.route('/')
 def index():
-    return render_template('sports/sports.html', sports=query('SELECT * FROM sports ORDER BY name'))
+    page = max(1, min(request.args.get('page', 1, type=int), 100000))
+    rows = query('SELECT * FROM sports ORDER BY name, sport_id LIMIT 21 OFFSET %s', ((page-1)*20,))
+    return render_template('sports/sports.html', sports=rows[:20], page=page, more=len(rows)>20)
 
 @bp.route('/new', methods=['GET', 'POST'])
 @bp.route('/<int:sport_id>/edit', methods=['GET', 'POST'])
 @admin_required
 def edit(sport_id=None):
+    if sport_id is not None and not 1 <= sport_id <= 2147483647:
+        abort(404)
     row = query('SELECT * FROM sports WHERE sport_id = %s', (sport_id,), one=True) if sport_id is not None else None
     if sport_id is not None and row is None:
         abort(404)
@@ -42,6 +46,8 @@ def edit(sport_id=None):
 @bp.post('/<int:sport_id>/delete')
 @admin_required
 def delete(sport_id):
+    if not 1 <= sport_id <= 2147483647:
+        abort(404)
     try:
         if not execute('DELETE FROM sports WHERE sport_id=%s', (sport_id,)).rowcount:
             abort(404)

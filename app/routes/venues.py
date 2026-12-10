@@ -13,6 +13,8 @@ NAV = [{'label': 'Venues', 'endpoint': 'venues.index', 'show': 'all', 'order': 2
 def index():
     city = request.args.get('city', '').strip()
     sport = request.args.get('sport_id', type=int) or 0
+    if not 0 <= sport <= 2147483647:
+        abort(400)
     page = max(1, min(request.args.get('page', 1, type=int), 100000))
     rows = query('''SELECT v.*, s.name AS sport FROM venues v JOIN sports s USING (sport_id)
         WHERE (%s = '' OR v.city = %s) AND (%s = 0 OR v.sport_id = %s)
@@ -23,16 +25,21 @@ def index():
 
 @bp.route('/<int:venue_id>')
 def detail(venue_id):
+    if not 1 <= venue_id <= 2147483647:
+        abort(404)
     row = query('SELECT v.*, s.name AS sport FROM venues v JOIN sports s USING (sport_id) WHERE venue_id=%s', (venue_id,), one=True)
     if row is None:
         abort(404)
-    matches = query('SELECT match_id,title,start_time,status FROM matches WHERE venue_id=%s AND end_time > CURRENT_TIMESTAMP AND status IN (\'open\',\'full\') ORDER BY start_time LIMIT 20', (venue_id,))
-    return render_template('venues/venue_detail.html', row=row, matches=matches)
+    page = max(1, min(request.args.get('page', 1, type=int), 100000))
+    matches = query('SELECT match_id,title,start_time,status FROM matches WHERE venue_id=%s AND end_time > CURRENT_TIMESTAMP AND status IN (\'open\',\'full\') ORDER BY start_time, match_id LIMIT 21 OFFSET %s', (venue_id,(page-1)*20))
+    return render_template('venues/venue_detail.html', row=row, matches=matches[:20], page=page, more=len(matches)>20)
 
 @bp.route('/new', methods=['GET','POST'])
 @bp.route('/<int:venue_id>/edit', methods=['GET','POST'])
 @admin_required
 def edit(venue_id=None):
+    if venue_id is not None and not 1 <= venue_id <= 2147483647:
+        abort(404)
     row = query('SELECT * FROM venues WHERE venue_id=%s', (venue_id,), one=True) if venue_id is not None else None
     if venue_id is not None and row is None:
         abort(404)
@@ -68,6 +75,8 @@ def edit(venue_id=None):
 @bp.post('/<int:venue_id>/delete')
 @admin_required
 def delete(venue_id):
+    if not 1 <= venue_id <= 2147483647:
+        abort(404)
     try:
         if not execute('DELETE FROM venues WHERE venue_id=%s', (venue_id,)).rowcount:
             abort(404)
@@ -82,4 +91,10 @@ def delete(venue_id):
 def popularity():
     rows = query(load_query('q2_venue_popularity.sql'))
     annual = query(load_query('q2_venue_revenue_by_year.sql'))
-    return render_template('venues/popularity.html', rows=rows, annual=annual)
+    page = max(1, min(request.args.get('page', 1, type=int), 100000))
+    annual_page = max(1, min(request.args.get('annual_page', 1, type=int), 100000))
+    # Paginate after the full SQL calculations so ranks and yearly comparisons stay correct.
+    start, annual_start = (page-1)*20, (annual_page-1)*20
+    return render_template('venues/popularity.html', rows=rows[start:start+20],
+        annual=annual[annual_start:annual_start+20], page=page, annual_page=annual_page,
+        more=len(rows)>start+20, annual_more=len(annual)>annual_start+20)
