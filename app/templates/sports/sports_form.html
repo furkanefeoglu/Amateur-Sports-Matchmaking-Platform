@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Manage sport{% endblock %}
+{% block content %}
+<h1>Manage sport</h1>
+<form method="post" class="stack"><label>Name <input name="name" maxlength="50" required value="{{ request.form.get('name',row.name if row else '') }}"></label><label>Players per side <input type="number" name="players_per_side" min="1" max="32767" required value="{{ request.form.get('players_per_side',row.players_per_side if row else 1) }}"></label><label><input type="checkbox" name="is_team_sport" {% if (request.form.get('is_team_sport') if request.method=='POST' else row and row.is_team_sport) %}checked{% endif %}> Team sport</label><button>Save</button></form>
+{% endblock %}

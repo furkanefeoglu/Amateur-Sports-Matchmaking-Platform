@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Venue details{% endblock %}
+{% block content %}
+<h1>Venue details</h1>
+<div class="card"><h2>{{ row.name }}</h2><p>{{ row.sport }} · {{ row.city }}, {{ row.district }}</p><p>{{ row.address }}</p><p>Hourly price: {{ row.hourly_price }} · {{ 'Indoor' if row.is_indoor else 'Outdoor' }}</p>{% if g.user and g.user.role=='admin' %}<a class="button" href="{{ url_for('venues.edit',venue_id=row.venue_id) }}">Edit</a><form method="post" action="{{ url_for('venues.delete',venue_id=row.venue_id) }}"><button class="danger">Delete</button></form>{% endif %}</div><h2>Upcoming matches</h2>{% for m in matches %}<p><a href="{{ url_for('matches.detail',match_id=m.match_id) }}">{{ m.title }}</a> — {{ m.start_time }} ({{ m.status }})</p>{% else %}<p>No upcoming matches.</p>{% endfor %}
+{% endblock %}

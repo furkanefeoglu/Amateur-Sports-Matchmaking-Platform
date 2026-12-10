@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Sports{% endblock %}
+{% block content %}
+<h1>Sports</h1>
+{% if g.user and g.user.role == 'admin' %}<p><a class="button" href="{{ url_for('sports.edit') }}">Add sport</a></p>{% endif %}
+<table><tr><th>Name</th><th>Players per side</th><th>Team sport</th><th>Actions</th></tr>{% for s in sports %}<tr><td>{{ s.name }}</td><td>{{ s.players_per_side }}</td><td>{{ 'Yes' if s.is_team_sport else 'No' }}</td><td>{% if g.user and g.user.role == 'admin' %}<a href="{{ url_for('sports.edit',sport_id=s.sport_id) }}">Edit</a><form method="post" action="{{ url_for('sports.delete',sport_id=s.sport_id) }}"><button class="danger">Delete</button></form>{% endif %}</td></tr>{% endfor %}</table>
+{% endblock %}

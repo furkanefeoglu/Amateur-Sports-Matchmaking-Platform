@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+<h1>Messages</h1>
+<h2>My match boards</h2>{% for m in matches %}<p><a href="{{ url_for('messages.conversation',kind='match',target=m.match_id) }}">{{ m.title }}</a></p>{% else %}<p>No match boards.</p>{% endfor %}<h2>My team boards</h2>{% for t in teams %}<p><a href="{{ url_for('messages.conversation',kind='team',target=t.team_id) }}">{{ t.name }}</a></p>{% else %}<p>No team boards.</p>{% endfor %}<h2>Direct messages</h2><p>Contact an organizer or captain, or continue a conversation.</p><form method="get" action="{{ url_for('messages.open_direct') }}"><label>Contact <select name="target" required><option value="">Choose a user</option>{% for u in contacts %}<option value="{{ u.user_id }}">{{ u.username }}</option>{% endfor %}</select></label><button>Open conversation</button></form>
+<h2>Archived direct conversations</h2>
+{% for u in archived %}<p><a href="{{ url_for('messages.conversation',kind='archived',target=u.peer_id) }}">Deleted user #{{ u.peer_id }}</a> (read-only)</p>{% endfor %}
+{% for u in inactive %}<p><a href="{{ url_for('messages.conversation',kind='direct',target=u.user_id) }}">{{ u.username }}</a> (inactive, read-only)</p>{% endfor %}
+{% if not archived and not inactive %}<p>No archived conversations.</p>{% endif %}
+{% endblock %}
