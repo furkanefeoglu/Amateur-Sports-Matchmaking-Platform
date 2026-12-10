@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Teams{% endblock %}
+{% block content %}
+<h1>Teams <span class="muted">({{ total }})</span></h1>
+{% if g.user %}
+  <p><a class="button" href="{{ url_for('teams.create') }}">Create a team</a></p>
+{% endif %}
+
+{% if mine %}
+<div class="card">
+  <h2 style="margin-top:0">My teams</h2>
+  <p>{% for t in mine %}
+    <a href="{{ url_for('teams.detail', team_id=t.team_id) }}">{{ t.name }}</a>
+    <span class="muted">({{ t.sport }}, {{ t.city }}{% if t.is_captain %} · captain{% endif %})</span>{% if not loop.last %} · {% endif %}
+  {% endfor %}</p>
+</div>
+{% endif %}
+
+<form class="inline" method="get">
+  <select name="sport_id">
+    <option value="">All sports</option>
+    {% for s in sports %}<option value="{{ s.sport_id }}" {% if s.sport_id == sport_id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+  </select>
+  <select name="city">
+    <option value="">All cities</option>
+    {% for c in cities %}<option {% if c == city %}selected{% endif %}>{{ c }}</option>{% endfor %}
+  </select>
+  <button>Filter</button>
+</form>
+<table>
+  <tr><th>Team</th><th>Sport</th><th>City</th><th>Captain</th><th>Members</th></tr>
+  {% for t in teams %}
+  <tr>
+    <td><a href="{{ url_for('teams.detail', team_id=t.team_id) }}">{{ t.name }}</a></td>
+    <td>{{ t.sport }}</td><td>{{ t.city }}</td>
+    <td>{{ t.captain }}</td><td>{{ t.member_count }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5" class="muted">No teams match these filters.</td></tr>
+  {% endfor %}
+</table>
+<div class="pager">
+  {% if page > 1 %}<a href="{{ url_for('teams.list_teams', sport_id=sport_id or '', city=city, page=page-1) }}">← Previous</a>{% endif %}
+  <span class="muted">Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}<a href="{{ url_for('teams.list_teams', sport_id=sport_id or '', city=city, page=page+1) }}">Next →</a>{% endif %}
+</div>
+{% endblock %}

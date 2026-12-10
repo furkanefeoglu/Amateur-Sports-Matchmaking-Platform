@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Team statistics{% endblock %}
+{% block content %}
+<h1>Team statistics <span class="muted">Q-03</span></h1>
+<p class="muted">Matches played, wins, draws, losses, goals scored and conceded, and the average rating of
+  current members (hidden reviews excluded). SQL: <code>sql/queries/q3_team_statistics.sql</code></p>
+<form class="inline" method="get">
+  <select name="sport_id">
+    <option value="">All sports</option>
+    {% for s in sports %}<option value="{{ s.sport_id }}" {% if s.sport_id == sport_id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+  </select>
+  <select name="city">
+    <option value="">All cities</option>
+    {% for c in cities %}<option {% if c == city %}selected{% endif %}>{{ c }}</option>{% endfor %}
+  </select>
+  <button>Filter</button>
+</form>
+<table>
+  <tr>
+    <th>Team</th><th>Sport</th><th>City</th><th>Captain</th><th>Members</th>
+    <th>Played</th><th>W</th><th>D</th><th>L</th><th>GS</th><th>GC</th><th>Avg. rating</th>
+  </tr>
+  {% for r in rows %}
+  <tr>
+    <td><a href="{{ url_for('teams.detail', team_id=r.team_id) }}">{{ r.team_name }}</a></td>
+    <td>{{ r.sport_name }}</td><td>{{ r.city }}</td><td>{{ r.captain_username }}</td>
+    <td>{{ r.member_count }}</td><td>{{ r.matches_played }}</td>
+    <td>{{ r.wins }}</td><td>{{ r.draws }}</td><td>{{ r.losses }}</td>
+    <td>{{ r.goals_scored }}</td><td>{{ r.goals_conceded }}</td>
+    <td>{{ r.avg_member_rating if r.avg_member_rating is not none else "–" }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="12" class="muted">No teams match these filters.</td></tr>
+  {% endfor %}
+</table>
+<div class="pager">
+  {% if page > 1 %}<a href="{{ url_for('teams.statistics', sport_id=sport_id or '', city=city, page=page-1) }}">← Previous</a>{% endif %}
+  <span class="muted">Page {{ page }} of {{ pages }} · {{ total }} teams</span>
+  {% if page < pages %}<a href="{{ url_for('teams.statistics', sport_id=sport_id or '', city=city, page=page+1) }}">Next →</a>{% endif %}
+</div>
+{% endblock %}

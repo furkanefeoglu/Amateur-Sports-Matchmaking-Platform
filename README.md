@@ -31,6 +31,7 @@ Running step 4 again rebuilds the database from scratch. Demo accounts: **admin*
 
 Team members adding pages: see [docs/developer_guide.md](docs/developer_guide.md).
 Tests for users and login: `python tests/test_users_auth.py` (uses a separate test database).
+Tests for teams, membership, captaincy and team matches: `python tests/test_teams.py` (uses a separate test database).
 
 ## Repository structure
 
