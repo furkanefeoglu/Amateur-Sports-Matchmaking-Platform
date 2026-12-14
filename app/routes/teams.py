@@ -658,3 +658,23 @@ def reject_match(match_id):
     conn.commit()
     flash(f"You rejected {match['title']}.", "success")
     return redirect(url_for("teams.detail", team_id=match["away_team_id"]))
+
+
+@bp.route("/matches/<int:match_id>/withdraw", methods=["POST"])
+@login_required
+def withdraw_match(match_id):
+    """The home captain takes back a proposal the opponent has not answered yet."""
+    conn = get_db()
+    with conn.transaction():
+        match = _pending_match(match_id)
+        if match["home_captain"] != g.user["user_id"]:
+            abort(403)
+        if match["status"] != "pending":
+            flash("This proposal is no longer pending.", "error")
+            return redirect(url_for("teams.detail", team_id=match["home_team_id"]))
+        execute("""UPDATE matches SET status = 'cancelled'
+                   WHERE match_id = %s AND home_team_id = %s AND status = 'pending'""",
+                (match_id, match["home_team_id"]))
+    conn.commit()
+    flash(f"You withdrew {match['title']}.", "success")
+    return redirect(url_for("teams.detail", team_id=match["home_team_id"]))
