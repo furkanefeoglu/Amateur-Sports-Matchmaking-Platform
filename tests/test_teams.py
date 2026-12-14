@@ -304,6 +304,35 @@ check("opponent captain reject cancels the match",
       "rejected" in flashes(r).lower()
       and one("SELECT status FROM matches WHERE match_id = %s", (mid2,)) == "cancelled")
 
+r = c.post(f"/teams/{HOME}/propose", data={
+    "away_team_id": AWAY, "venue_id": venue_a,
+    "start_time": "2030-02-15T22:10", "end_time": "2030-02-15T23:10",
+    "capacity": 10, "min_skill": 1, "max_skill": 5, "title": "Eren withdraw me",
+}, follow_redirects=True)
+mid3 = one("SELECT match_id FROM matches WHERE title = 'Eren withdraw me'")
+check("sent proposal is listed on the home team page",
+      b"Sent match proposals" in c.get(f"/teams/{HOME}").data)
+r = away.post(f"/teams/matches/{mid3}/withdraw", follow_redirects=True)
+check("opponent captain cannot withdraw the proposal", r.status_code == 403)
+r = guest.post(f"/teams/matches/{mid3}/withdraw", follow_redirects=True)
+check("guest cannot withdraw the proposal",
+      one("SELECT status FROM matches WHERE match_id = %s", (mid3,)) == "pending")
+r = c.post(f"/teams/matches/{mid3}/withdraw", follow_redirects=True)
+check("home captain can withdraw a pending proposal",
+      "withdrew" in flashes(r).lower()
+      and one("SELECT status FROM matches WHERE match_id = %s", (mid3,)) == "cancelled")
+r = c.post(f"/teams/matches/{mid3}/withdraw", follow_redirects=True)
+check("withdrawing twice is refused", "no longer pending" in flashes(r).lower())
+r = away.post(f"/teams/matches/{mid3}/accept", follow_redirects=True)
+check("a withdrawn proposal cannot be accepted",
+      "no longer pending" in flashes(r).lower()
+      and one("SELECT status FROM matches WHERE match_id = %s", (mid3,)) == "cancelled")
+r = c.post(f"/teams/matches/{mid}/withdraw", follow_redirects=True)
+check("an accepted match cannot be withdrawn",
+      "no longer pending" in flashes(r).lower()
+      and one("SELECT status FROM matches WHERE match_id = %s", (mid,)) == "open")
+check("unknown proposal is 404", c.post("/teams/matches/2147483646/withdraw").status_code == 404)
+
 r = other.post(f"/teams/{HOME}/delete", follow_redirects=True)
 check("non-captain cannot delete the team", r.status_code in (403, 405) or other.get(f"/teams/{HOME}/delete").status_code == 403)
 
