@@ -17,6 +17,7 @@
 {% endif %}
 
 <form class="inline" method="get">
+  <input name="q" value="{{ q }}" maxlength="80" placeholder="Team name">
   <select name="sport_id">
     <option value="">All sports</option>
     {% for s in sports %}<option value="{{ s.sport_id }}" {% if s.sport_id == sport_id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
@@ -40,8 +41,8 @@
   {% endfor %}
 </table>
 <div class="pager">
-  {% if page > 1 %}<a href="{{ url_for('teams.list_teams', sport_id=sport_id or '', city=city, page=page-1) }}">← Previous</a>{% endif %}
+  {% if page > 1 %}<a href="{{ url_for('teams.list_teams', q=q, sport_id=sport_id or '', city=city, page=page-1) }}">← Previous</a>{% endif %}
   <span class="muted">Page {{ page }} of {{ pages }}</span>
-  {% if page < pages %}<a href="{{ url_for('teams.list_teams', sport_id=sport_id or '', city=city, page=page+1) }}">Next →</a>{% endif %}
+  {% if page < pages %}<a href="{{ url_for('teams.list_teams', q=q, sport_id=sport_id or '', city=city, page=page+1) }}">Next →</a>{% endif %}
 </div>
 {% endblock %}
