@@ -134,6 +134,11 @@ def member_count(team_id):
                  (team_id,), one=True)["n"]
 
 
+def like_pattern(text):
+    """ILIKE pattern that matches the text anywhere; % and _ typed by the user are literal."""
+    return "%" + text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+
+
 def parse_dt(name):
     raw = request.form.get(name, "").strip()
     if not raw:
@@ -154,15 +159,19 @@ def q3_body():
 def list_teams():
     sport_id = arg_id("sport_id")
     city = request.args.get("city", "").strip()
+    q = request.args.get("q", "").strip()[:NAME_MAX]
     page = min(max(request.args.get("page", 1, type=int), 1), 100000)
     params = {
         "sport_id": sport_id,
         "city": city,
+        "q": q,
+        "pattern": like_pattern(q),
         "limit": PAGE_SIZE,
         "offset": (page - 1) * PAGE_SIZE,
     }
     where = """WHERE (%(sport_id)s::integer IS NULL OR t.sport_id = %(sport_id)s)
-                 AND (%(city)s = '' OR t.city = %(city)s)"""
+                 AND (%(city)s = '' OR t.city = %(city)s)
+                 AND (%(q)s = '' OR t.name ILIKE %(pattern)s)"""
     total = query(f"SELECT COUNT(*) AS n FROM teams t {where}", params, one=True)["n"]
     pages = max((total + PAGE_SIZE - 1) // PAGE_SIZE, 1)
     page = min(page, pages)
@@ -190,7 +199,7 @@ def list_teams():
                WHERE tm.user_id = %s
                ORDER BY t.name""", (g.user["user_id"], g.user["user_id"]))
     return render_template("teams/list.html", teams=rows, total=total, page=page, pages=pages,
-                           sports=sports_list(), sport_id=sport_id, city=city, cities=cities, mine=mine)
+                           sports=sports_list(), sport_id=sport_id, city=city, q=q, cities=cities, mine=mine)
 
 
 @bp.route("/statistics")
