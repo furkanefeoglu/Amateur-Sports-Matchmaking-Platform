@@ -267,10 +267,18 @@ def detail(team_id):
            JOIN venues v ON v.venue_id = m.venue_id
            WHERE m.away_team_id = %s AND m.status = 'pending'
            ORDER BY m.start_time""", (team_id,))
+    pending_outgoing = query(
+        """SELECT m.match_id, m.title, m.start_time, m.end_time, m.capacity,
+                  at.name AS away_name, v.name AS venue
+           FROM matches m
+           JOIN teams at ON at.team_id = m.away_team_id
+           JOIN venues v ON v.venue_id = m.venue_id
+           WHERE m.home_team_id = %s AND m.status = 'pending'
+           ORDER BY m.start_time""", (team_id,))
     uid = g.user["user_id"] if g.user else None
     return render_template(
         "teams/detail.html", team=team, stats=stats, members=members, last_five=last_five,
-        upcoming=upcoming, pending_incoming=pending_incoming,
+        upcoming=upcoming, pending_incoming=pending_incoming, pending_outgoing=pending_outgoing,
         is_captain=uid == team["captain_id"],
         is_member=uid is not None and is_member(team_id, uid))
 
