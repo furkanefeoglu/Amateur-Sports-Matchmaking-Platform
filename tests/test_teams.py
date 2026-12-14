@@ -155,6 +155,17 @@ check("Q-03 accepts an optional sport filter",
       guest.get(f"/teams/statistics?sport_id={SPORT_A}").status_code == 200)
 check("search terms with % do not break the list",
       guest.get("/teams/?city=%").status_code == 200)
+r = guest.get("/teams/?q=eren away")
+check("name search is case-insensitive and finds the team",
+      b"Eren Away FC" in r.data and b"Eren Other Sport" not in r.data)
+r = guest.get("/teams/?q=%25")
+check("% in the name search is a literal character, not a wildcard",
+      r.status_code == 200 and b"Eren Away FC" not in r.data)
+r = guest.get("/teams/?q=Eren_Away")
+check("_ in the name search is a literal character, not a wildcard",
+      r.status_code == 200 and b"Eren Away FC" not in r.data)
+check("name search is combined with the sport filter",
+      b"Eren Other Sport" not in guest.get(f"/teams/?q=eren&sport_id={SPORT_A}").data)
 
 c = client("e.captain")
 r = guest.get("/teams/new", follow_redirects=True)
