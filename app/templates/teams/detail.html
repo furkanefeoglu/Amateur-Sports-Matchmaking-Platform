@@ -73,6 +73,26 @@
 </table>
 {% endif %}
 
+{% if is_captain and pending_outgoing %}
+<h2>Sent match proposals</h2>
+<table>
+  <tr><th>To</th><th>When</th><th>Venue</th><th></th></tr>
+  {% for m in pending_outgoing %}
+  <tr>
+    <td>{{ m.away_name }}</td>
+    <td>{{ m.start_time.strftime('%d.%m.%Y %H:%M') }} – {{ m.end_time.strftime('%H:%M') }}</td>
+    <td>{{ m.venue }}</td>
+    <td>
+      <form class="compact" method="post" action="{{ url_for('teams.withdraw_match', match_id=m.match_id) }}"
+            onsubmit="return confirm('Withdraw this proposal?');" style="display:inline">
+        <button class="danger">Withdraw</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
+
 {% if upcoming %}
 <h2>Upcoming matches</h2>
 <table>

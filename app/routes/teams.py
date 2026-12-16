@@ -134,6 +134,11 @@ def member_count(team_id):
                  (team_id,), one=True)["n"]
 
 
+def like_pattern(text):
+    """ILIKE pattern that matches the text anywhere; % and _ typed by the user are literal."""
+    return "%" + text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+
+
 def parse_dt(name):
     raw = request.form.get(name, "").strip()
     if not raw:
@@ -154,15 +159,19 @@ def q3_body():
 def list_teams():
     sport_id = arg_id("sport_id")
     city = request.args.get("city", "").strip()
+    q = request.args.get("q", "").strip()[:NAME_MAX]
     page = min(max(request.args.get("page", 1, type=int), 1), 100000)
     params = {
         "sport_id": sport_id,
         "city": city,
+        "q": q,
+        "pattern": like_pattern(q),
         "limit": PAGE_SIZE,
         "offset": (page - 1) * PAGE_SIZE,
     }
     where = """WHERE (%(sport_id)s::integer IS NULL OR t.sport_id = %(sport_id)s)
-                 AND (%(city)s = '' OR t.city = %(city)s)"""
+                 AND (%(city)s = '' OR t.city = %(city)s)
+                 AND (%(q)s = '' OR t.name ILIKE %(pattern)s)"""
     total = query(f"SELECT COUNT(*) AS n FROM teams t {where}", params, one=True)["n"]
     pages = max((total + PAGE_SIZE - 1) // PAGE_SIZE, 1)
     page = min(page, pages)
@@ -190,7 +199,7 @@ def list_teams():
                WHERE tm.user_id = %s
                ORDER BY t.name""", (g.user["user_id"], g.user["user_id"]))
     return render_template("teams/list.html", teams=rows, total=total, page=page, pages=pages,
-                           sports=sports_list(), sport_id=sport_id, city=city, cities=cities, mine=mine)
+                           sports=sports_list(), sport_id=sport_id, city=city, q=q, cities=cities, mine=mine)
 
 
 @bp.route("/statistics")
@@ -258,10 +267,18 @@ def detail(team_id):
            JOIN venues v ON v.venue_id = m.venue_id
            WHERE m.away_team_id = %s AND m.status = 'pending'
            ORDER BY m.start_time""", (team_id,))
+    pending_outgoing = query(
+        """SELECT m.match_id, m.title, m.start_time, m.end_time, m.capacity,
+                  at.name AS away_name, v.name AS venue
+           FROM matches m
+           JOIN teams at ON at.team_id = m.away_team_id
+           JOIN venues v ON v.venue_id = m.venue_id
+           WHERE m.home_team_id = %s AND m.status = 'pending'
+           ORDER BY m.start_time""", (team_id,))
     uid = g.user["user_id"] if g.user else None
     return render_template(
         "teams/detail.html", team=team, stats=stats, members=members, last_five=last_five,
-        upcoming=upcoming, pending_incoming=pending_incoming,
+        upcoming=upcoming, pending_incoming=pending_incoming, pending_outgoing=pending_outgoing,
         is_captain=uid == team["captain_id"],
         is_member=uid is not None and is_member(team_id, uid))
 
@@ -649,3 +666,23 @@ def reject_match(match_id):
     conn.commit()
     flash(f"You rejected {match['title']}.", "success")
     return redirect(url_for("teams.detail", team_id=match["away_team_id"]))
+
+
+@bp.route("/matches/<int:match_id>/withdraw", methods=["POST"])
+@login_required
+def withdraw_match(match_id):
+    """The home captain takes back a proposal the opponent has not answered yet."""
+    conn = get_db()
+    with conn.transaction():
+        match = _pending_match(match_id)
+        if match["home_captain"] != g.user["user_id"]:
+            abort(403)
+        if match["status"] != "pending":
+            flash("This proposal is no longer pending.", "error")
+            return redirect(url_for("teams.detail", team_id=match["home_team_id"]))
+        execute("""UPDATE matches SET status = 'cancelled'
+                   WHERE match_id = %s AND home_team_id = %s AND status = 'pending'""",
+                (match_id, match["home_team_id"]))
+    conn.commit()
+    flash(f"You withdrew {match['title']}.", "success")
+    return redirect(url_for("teams.detail", team_id=match["home_team_id"]))
