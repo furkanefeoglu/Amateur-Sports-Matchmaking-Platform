@@ -164,5 +164,5 @@ At the TA meeting we were asked many "what happens if…" questions. Handle thes
 - Invalid IDs in the URL → 404, not a server error. Non-numeric form values → a message, not a crash.
 - Every list is paginated (20 rows); search terms with `%` or `_` do not break the query.
 
-Example test file: `tests/test_users_auth.py` (101 checks for Furkan's part; run `python tests/test_users_auth.py`).
+Example test file: `tests/test_users_auth.py` (109 checks for Furkan's part; run `python tests/test_users_auth.py`).
 It builds a separate `_test` database, so your own data is not changed. You can copy its helpers for your own tests.

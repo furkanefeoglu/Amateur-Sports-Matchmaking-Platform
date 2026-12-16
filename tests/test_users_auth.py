@@ -380,6 +380,38 @@ check("admin cannot suspend themselves", one("SELECT is_active FROM users WHERE 
 r = ac.post("/admin/users/999999/status", data={"active": "0"}, follow_redirects=True)
 check("suspending a nonexistent user says so", any("not found" in f.lower() for f in flashes(r)), " ".join(flashes(r)))
 
+# ---------------------------------------------------------------- profile page links
+print("\n== Profile page: teams, matches and reviews")
+pc = app.test_client()
+member = one("""SELECT tm.user_id FROM team_members tm JOIN users u USING (user_id)
+                WHERE u.is_active AND EXISTS (SELECT 1 FROM player_reviews pr
+                                               WHERE pr.reviewed_id = tm.user_id AND NOT pr.is_hidden)
+                LIMIT 1""")
+_resp = pc.get(f"/users/{member}"); page = _resp.get_data(as_text=True)
+check("profile page opens (200)", _resp.status_code == 200, str(_resp.status_code))
+team_ids = [r[0] for r in sql("SELECT team_id FROM team_members WHERE user_id = %s", (member,))]
+check("profile links to every team of the player", all(f"/teams/{t}\"" in page for t in team_ids))
+done = sql("""SELECT m.match_id FROM match_participants mp JOIN matches m USING (match_id)
+              WHERE mp.user_id = %s AND m.status = 'completed' ORDER BY m.start_time DESC LIMIT 5""", (member,))
+check("profile lists the 5 latest completed matches", all(f"/matches/{m[0]}\"" in page for m in done))
+upcoming = sql("""SELECT m.match_id FROM match_participants mp JOIN matches m USING (match_id)
+                  WHERE mp.user_id = %s AND m.status IN ('open','full') AND m.start_time > LOCALTIMESTAMP
+                  ORDER BY m.start_time LIMIT 5""", (member,))
+check("profile lists upcoming joined matches", all(f"/matches/{m[0]}\"" in page for m in upcoming))
+cancelled = sql("""SELECT m.match_id FROM match_participants mp JOIN matches m USING (match_id)
+                   WHERE mp.user_id = %s AND m.status = 'cancelled'""", (member,))
+check("cancelled matches are not listed", not any(f"/matches/{m[0]}\"" in page for m in cancelled))
+hidden_id = one("SELECT review_id FROM player_reviews WHERE reviewed_id = %s AND NOT is_hidden ORDER BY created_at DESC LIMIT 1", (member,))
+sql("UPDATE player_reviews SET is_hidden = TRUE, comment = 'HIDDEN-REVIEW-XYZ' WHERE review_id = %s", (hidden_id,))
+check("hidden reviews are not shown on the profile", "HIDDEN-REVIEW-XYZ" not in pc.get(f"/users/{member}").get_data(as_text=True))
+check("profile links to the full review page", f"/players/{member}/reviews" in page)
+loner = one("""SELECT user_id FROM users u WHERE is_active AND NOT EXISTS (SELECT 1 FROM team_members tm WHERE tm.user_id = u.user_id)
+               AND NOT EXISTS (SELECT 1 FROM match_participants mp WHERE mp.user_id = u.user_id) LIMIT 1""")
+if loner:
+    lp = pc.get(f"/users/{loner}").get_data(as_text=True)
+    check("a player without teams or matches sees empty-state messages",
+          "Not a member of any team" in lp and "No completed matches yet" in lp)
+
 # ---------------------------------------------------------------- Q-01
 print("\n== Q-01 active players")
 active_sql = (ROOT / "sql" / "queries" / "q1_active_players.sql").read_text(encoding="utf-8")

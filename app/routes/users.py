@@ -83,8 +83,44 @@ def detail(user_id):
             """SELECT sport_id, name FROM sports
                WHERE sport_id NOT IN (SELECT sport_id FROM user_sport_profiles WHERE user_id = %s)
                ORDER BY name""", (user_id,))
+    teams = query(
+        """SELECT t.team_id, t.name, s.name AS sport, tm.position, (t.captain_id = tm.user_id) AS is_captain
+           FROM team_members tm
+           JOIN teams t ON t.team_id = tm.team_id
+           JOIN sports s ON s.sport_id = t.sport_id
+           WHERE tm.user_id = %s
+           ORDER BY t.name""", (user_id,))
+    # upcoming matches the player joined, then the latest played ones (completed, 5 each)
+    upcoming = query(
+        """SELECT m.match_id, m.title, m.start_time, m.status, v.name AS venue, mp.side
+           FROM match_participants mp
+           JOIN matches m ON m.match_id = mp.match_id
+           JOIN venues v ON v.venue_id = m.venue_id
+           WHERE mp.user_id = %s AND m.status IN ('open', 'full') AND m.start_time > LOCALTIMESTAMP
+           ORDER BY m.start_time
+           LIMIT 5""", (user_id,))
+    recent = query(
+        """SELECT m.match_id, m.title, m.start_time, v.name AS venue, mp.side, mp.status AS attendance,
+                  r.home_score, r.away_score
+           FROM match_participants mp
+           JOIN matches m ON m.match_id = mp.match_id
+           JOIN venues v ON v.venue_id = m.venue_id
+           LEFT JOIN match_results r ON r.match_id = m.match_id
+           WHERE mp.user_id = %s AND m.status = 'completed'
+           ORDER BY m.start_time DESC
+           LIMIT 5""", (user_id,))
+    reviews = query(
+        """SELECT pr.rating, pr.comment, pr.created_at, u.user_id AS reviewer_id, u.username AS reviewer,
+                  m.match_id, m.title
+           FROM player_reviews pr
+           JOIN users u ON u.user_id = pr.reviewer_id
+           JOIN matches m ON m.match_id = pr.match_id
+           WHERE pr.reviewed_id = %s AND NOT pr.is_hidden
+           ORDER BY pr.created_at DESC
+           LIMIT 3""", (user_id,))
     return render_template("users/detail.html", user=user, profiles=profiles, rating=rating,
-                           is_me=is_me, other_sports=other_sports)
+                           is_me=is_me, other_sports=other_sports, teams=teams,
+                           upcoming=upcoming, recent=recent, reviews=reviews)
 
 
 @bp.route("/profile")
