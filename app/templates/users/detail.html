@@ -53,4 +53,52 @@
   <button>Add</button>
 </form>
 {% endif %}
+
+<h2>Teams</h2>
+<table>
+  <tr><th>Team</th><th>Sport</th><th>Position</th><th>Role</th></tr>
+  {% for t in teams %}
+  <tr><td><a href="{{ url_for('teams.detail', team_id=t.team_id) }}">{{ t.name }}</a></td><td>{{ t.sport }}</td>
+      <td>{{ t.position or "–" }}</td><td>{% if t.is_captain %}<span class="badge">captain</span>{% else %}member{% endif %}</td></tr>
+  {% else %}
+  <tr><td colspan="4" class="muted">Not a member of any team.</td></tr>
+  {% endfor %}
+</table>
+
+<h2>Upcoming matches</h2>
+<table>
+  <tr><th>Match</th><th>Start</th><th>Venue</th><th>Side</th><th>Status</th></tr>
+  {% for m in upcoming %}
+  <tr><td><a href="{{ url_for('matches.detail', match_id=m.match_id) }}">{{ m.title }}</a></td>
+      <td>{{ m.start_time.strftime('%d.%m.%Y %H:%M') }}</td><td>{{ m.venue }}</td><td>{{ m.side }}</td><td>{{ m.status }}</td></tr>
+  {% else %}
+  <tr><td colspan="5" class="muted">No upcoming matches.</td></tr>
+  {% endfor %}
+</table>
+
+<h2>Recent matches</h2>
+<table>
+  <tr><th>Match</th><th>Date</th><th>Venue</th><th>Side</th><th>Score</th><th>Attendance</th></tr>
+  {% for m in recent %}
+  <tr><td><a href="{{ url_for('matches.detail', match_id=m.match_id) }}">{{ m.title }}</a></td>
+      <td>{{ m.start_time.strftime('%d.%m.%Y') }}</td><td>{{ m.venue }}</td><td>{{ m.side }}</td>
+      <td>{% if m.home_score is not none %}{{ m.home_score }} – {{ m.away_score }}{% else %}–{% endif %}</td>
+      <td>{{ m.attendance }}</td></tr>
+  {% else %}
+  <tr><td colspan="6" class="muted">No completed matches yet.</td></tr>
+  {% endfor %}
+</table>
+
+<h2>Latest reviews</h2>
+{% for r in reviews %}
+<div class="card">
+  <p><b>{{ r.rating }} / 5</b> from <a href="{{ url_for('users.detail', user_id=r.reviewer_id) }}">@{{ r.reviewer }}</a>
+     after <a href="{{ url_for('matches.detail', match_id=r.match_id) }}">{{ r.title }}</a>
+     <span class="muted">({{ r.created_at.strftime('%d.%m.%Y') }})</span></p>
+  {% if r.comment %}<p>{{ r.comment }}</p>{% endif %}
+</div>
+{% else %}
+<p class="muted">No reviews yet.</p>
+{% endfor %}
+{% if rating.n %}<p><a href="{{ url_for('reviews.player_reviews', user_id=user.user_id) }}">All {{ rating.n }} reviews →</a></p>{% endif %}
 {% endblock %}
