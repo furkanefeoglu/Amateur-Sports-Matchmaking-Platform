@@ -20,5 +20,5 @@ with psycopg.connect(url) as conn:
     elif columns:
         raise SystemExit('Partial schema detected. Inspect the database before proceeding.')
     else:
-        conn.execute((ROOT / 'sql/tables/14_nurhan_venue_price_and_message_retention.sql').read_text(encoding='utf-8'))
+        conn.execute((ROOT / 'sql/tables/14_venue_price_and_message_retention.sql').read_text(encoding='utf-8'))
         print('Review migration applied. Existing historical prices are flagged as estimates.')

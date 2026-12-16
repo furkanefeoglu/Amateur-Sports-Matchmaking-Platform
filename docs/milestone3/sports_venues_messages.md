@@ -3,7 +3,7 @@
 **Owner:** Nurhan Aliyev (150240929)  
 **Requirements:** FR-04, FR-05, FR-06, FR-17, FR-18, NFR-07, NFR-09; visible-message filtering supports FR-21 (moderation is owned by Baturalp).  
 **Code:** `app/routes/sports.py`, `app/routes/venues.py`, `app/routes/messages.py`, `app/templates/sports/`, `app/templates/venues/`, `app/templates/messages/`  
-**SQL:** `sql/queries/q2_venue_popularity.sql`, `sql/queries/q2_venue_revenue_by_year.sql`, `sql/tables/14_nurhan_venue_price_and_message_retention.sql`  
+**SQL:** `sql/queries/q2_venue_popularity.sql`, `sql/queries/q2_venue_revenue_by_year.sql`, `sql/tables/14_venue_price_and_message_retention.sql`  
 **Migration:** `python scripts/apply_review.py`  
 **Tests:** `python tests/test_sports_venues_messages.py` (117/117 checks passed locally on 10 December 2026; isolated PostgreSQL database created and removed automatically).
 
