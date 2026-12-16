@@ -133,8 +133,6 @@ check("duplicate name in the same sport (different case) is rejected", sql_error
 check("same name in a different sport is allowed", sql_error(
     """INSERT INTO teams (sport_id, captain_id, name, city) VALUES (%s, %s, 'Eren Home FC', 'Ankara')""",
     (SPORT_B, CAP)) is None)
-# the row above was rolled back by sql_error even on success? Wait, sql_error commits on success
-# actually sql_error does conn.execute then rollback always? On success it rolls back. Good.
 check("duplicate membership is rejected", sql_error(
     "INSERT INTO team_members (team_id, user_id) VALUES (%s, %s)", (HOME, MEM)) == "UniqueViolation")
 check("removing the captain while they are still captain is rejected", sql_error(
