@@ -33,6 +33,7 @@ Team members adding pages: see [docs/developer_guide.md](docs/developer_guide.md
 Tests for users and login: `python tests/test_users_auth.py` (uses a separate test database).
 Whole-site edge-case tests (all modules together): `python tests/test_edge_cases.py` (uses a separate `_audit` database).
 Tests for teams, membership, captaincy and team matches: `python tests/test_teams.py` (uses a separate test database).
+Tests for team requests, reviews, moderation, navigation and load times: `python tests/test_requests_reviews.py` (uses a separate test database).
 
 ## Repository structure
 
