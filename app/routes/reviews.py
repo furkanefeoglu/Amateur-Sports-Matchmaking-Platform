@@ -321,20 +321,23 @@ def set_review_hidden(review_id):
 def admin_messages():
     search, state = _filters()
     params = {"q": like(search), "state": state}
+    # messages outlive their sender and recipient (sender_id / recipient_id become NULL, the original_* numbers
+    # stay), so both users are LEFT JOINed: a deleted account's message must still be moderated
     where = """FROM messages msg
-               JOIN users snd ON snd.user_id = msg.sender_id
+               LEFT JOIN users snd  ON snd.user_id = msg.sender_id
                LEFT JOIN matches m  ON m.match_id = msg.match_id
                LEFT JOIN teams t    ON t.team_id = msg.team_id
                LEFT JOIN users rcp  ON rcp.user_id = msg.recipient_id
-               WHERE (snd.username ILIKE %(q)s OR msg.body ILIKE %(q)s)
+               WHERE (COALESCE(snd.username, 'Deleted user') ILIKE %(q)s OR msg.body ILIKE %(q)s)
                  AND (%(state)s = '' OR (%(state)s = 'hidden') = msg.is_hidden)"""
     total = query(f"SELECT COUNT(*) AS n {where}", params, one=True)["n"]
     page, pages, offset = paging(total)
     rows = query(
-        f"""SELECT msg.message_id, snd.username AS sender, msg.body, msg.is_hidden, msg.sent_at,
+        f"""SELECT msg.message_id, COALESCE(snd.username, 'Deleted user #' || msg.original_sender_id) AS sender,
+                   msg.body, msg.is_hidden, msg.sent_at,
                    CASE WHEN msg.match_id IS NOT NULL THEN 'Match: ' || m.title
                         WHEN msg.team_id IS NOT NULL THEN 'Team: ' || t.name
-                        ELSE 'To ' || rcp.username END AS target
+                        ELSE 'To ' || COALESCE(rcp.username, 'deleted user #' || msg.original_recipient_id) END AS target
             {where}
             ORDER BY msg.sent_at DESC, msg.message_id DESC
             LIMIT %(limit)s OFFSET %(offset)s""", {**params, "limit": PAGE_SIZE, "offset": offset})
