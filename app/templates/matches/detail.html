@@ -25,6 +25,7 @@
     </form>
   {% endif %}
   {% if can_result and g.user.user_id == match.organizer_id %}<p><a class="button" href="{{ url_for('matches.result', match_id=match.match_id) }}">Record / correct result and attendance</a></p>{% endif %}
+  {% if can_rate and mine %}<p><a class="button" href="{{ url_for('reviews.index') }}">Rate the players of this match</a></p>{% endif %}
 {% endif %}
 <h2>Participants</h2>
 <table><tr><th>Player</th><th>Side</th><th>Attendance</th></tr>

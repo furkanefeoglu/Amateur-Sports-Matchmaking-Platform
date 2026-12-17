@@ -87,7 +87,7 @@ def index():
     page, pages, offset = paging(total)
     mine = query(
         f"""SELECT r.review_id, r.rating, r.comment, r.is_hidden, r.created_at,
-                   u.user_id, u.username, m.title,
+                   u.user_id, u.username, m.match_id, m.title,
                    ({REVIEWABLE}) AS editable
             FROM player_reviews r
             JOIN users u   ON u.user_id = r.reviewed_id
@@ -226,7 +226,8 @@ def player_reviews(user_id):
                        FROM player_reviews WHERE reviewed_id = %s AND NOT is_hidden""", (user_id,), one=True)
     page, pages, offset = paging(summary["n"])
     rows = query(
-        """SELECT w.username, r.rating, r.comment, r.created_at, m.title, s.name AS sport
+        """SELECT w.user_id AS reviewer_id, w.username, w.is_active, r.rating, r.comment, r.created_at,
+                  m.match_id, m.title, s.name AS sport
            FROM player_reviews r
            JOIN users w   ON w.user_id = r.reviewer_id
            JOIN matches m ON m.match_id = r.match_id
