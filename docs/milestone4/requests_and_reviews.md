@@ -3,7 +3,7 @@
 **Owner:** Baturalp Taha Yılmaz (150220302)
 **Requirements:** FR-13, FR-14, FR-15, FR-21, NFR-05, NFR-07
 **Code:** `app/routes/team_requests.py`, `app/routes/reviews.py`, `app/routes/errors.py`
-**Tests:** `python tests/test_requests_reviews.py` (separate `_test` database)
+**Tests:** `python tests/test_requests_reviews.py` (149 checks, separate `_test` database)
 
 Routes and the Milestone 3 edge cases are in [../milestone3/requests_and_reviews.md](../milestone3/requests_and_reviews.md).
 No table, column or constraint of `team_requests` and `player_reviews` changed in this milestone.
@@ -38,7 +38,9 @@ No table, column or constraint of `team_requests` and `player_reviews` changed i
 | "Have I already rated this player?" (`match_id`, `reviewer_id`, `reviewed_id`) | index of the `UNIQUE` constraint |
 
 Long lists (reviews, request history, admin lists) show 20 rows per page. The test measures every page it opens and
-fails if one of them needs 2 seconds or more.
+fails if one of them needs 2 seconds or more. On PostgreSQL 16.11 with the sample data the slowest of 779 page views
+needed 152 ms. The review queries use their indexes; `team_requests` has only 80 sample rows, so PostgreSQL still
+reads the whole table.
 
 ## Known limits
 

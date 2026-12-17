@@ -3,7 +3,7 @@
 **Owner:** Baturalp Taha Yılmaz (150220302)
 **Requirements:** FR-13, FR-14, FR-15, FR-21, NFR-03, NFR-07, NFR-09
 **Code:** `app/routes/team_requests.py`, `app/routes/reviews.py`, `app/templates/team_requests/`, `app/templates/reviews/`
-**Tests:** `python tests/test_requests_reviews.py` (132 checks, separate `_test` database)
+**Tests:** `python tests/test_requests_reviews.py` (separate `_test` database)
 
 ## Routes
 
