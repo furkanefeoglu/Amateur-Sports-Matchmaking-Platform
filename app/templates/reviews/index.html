@@ -42,7 +42,7 @@
   <tr><th>Player</th><th>Match</th><th>Rating</th><th>Comment</th><th>Date</th><th></th></tr>
   {% for r in mine %}
   <tr>
-    <td><a href="{{ url_for('reviews.player_reviews', user_id=r.user_id) }}">{{ r.username }}</a></td>
+    <td>{% if r.is_active %}<a href="{{ url_for('reviews.player_reviews', user_id=r.user_id) }}">{{ r.username }}</a>{% else %}{{ r.username }} <span class="badge warn">suspended</span>{% endif %}</td>
     <td><a href="{{ url_for('matches.detail', match_id=r.match_id) }}">{{ r.title }}</a></td><td>{{ r.rating }} / 5</td><td>{{ r.comment or "–" }}</td>
     <td>{{ r.created_at.strftime('%d.%m.%Y') }}</td>
     <td>

@@ -87,7 +87,7 @@ def index():
     page, pages, offset = paging(total)
     mine = query(
         f"""SELECT r.review_id, r.rating, r.comment, r.is_hidden, r.created_at,
-                   u.user_id, u.username, m.match_id, m.title,
+                   u.user_id, u.username, u.is_active, m.match_id, m.title,
                    ({REVIEWABLE}) AS editable
             FROM player_reviews r
             JOIN users u   ON u.user_id = r.reviewed_id

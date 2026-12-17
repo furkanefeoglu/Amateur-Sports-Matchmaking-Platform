@@ -32,8 +32,8 @@
   {% for r in captain %}
   <tr>
     <td><a href="{{ url_for('teams.detail', team_id=r.team_id) }}">{{ r.team }}</a></td>
-    <td><a href="{{ url_for('users.detail', user_id=r.user_id) }}">{{ r.username }}</a>
-        {% if not r.is_active %}<span class="badge warn">suspended</span>{% endif %}</td>
+    <td>{% if r.is_active %}<a href="{{ url_for('users.detail', user_id=r.user_id) }}">{{ r.username }}</a>
+        {% else %}{{ r.username }} <span class="badge warn">suspended</span>{% endif %}</td>
     <td>{{ r.city }}</td><td>{{ r.skill_level or "–" }}</td>
     <td>{% if r.request_type == 'join' %}<span class="badge">wants to join</span>{% else %}<span class="badge">my invitation</span>{% endif %}</td>
     <td>{{ r.message or "–" }}</td><td>{{ r.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
