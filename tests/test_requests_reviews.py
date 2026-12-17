@@ -509,12 +509,13 @@ reached, opened, dead, times = set(), set(), [], []
 def visit(who, c, path):
     """Open a page like a browser; returns the links on it. Dead links and load times are collected."""
     start = time.perf_counter()
-    resp = c.get(path)
+    resp = c.get(path, follow_redirects=True)  # /profile redirects to /users/<id>
     times.append((time.perf_counter() - start, who, path))
     if resp.status_code >= 400:
         dead.append((who, path, resp.status_code))
     elif resp.status_code == 200:
-        reached.add(adapter.match(path.split("?")[0], method="GET")[0])
+        for address in (path.split("?")[0], resp.request.path):
+            reached.add(adapter.match(address, method="GET")[0])
     return {unescape(h).split("#")[0] for h in re.findall(r'href="(/[^"]*)"', resp.get_data(as_text=True))
             if not h.startswith("/static/")} - {""}
 
