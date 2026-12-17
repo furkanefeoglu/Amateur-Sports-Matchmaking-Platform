@@ -9,7 +9,9 @@
 <body>
 <header><div class="bar">
   <a class="brand" href="{{ url_for('main.index') }}">Amateur Sports Matchmaking</a>
-  <nav>
+  <button class="menu-button" type="button" aria-controls="menu" aria-expanded="false"
+          onclick="this.setAttribute('aria-expanded', document.body.classList.toggle('menu-open'))">Menu</button>
+  <nav id="menu">
     {% for item in nav_items %}
       <a href="{{ url_for(item.endpoint) }}"
          {% if request.endpoint == item.endpoint %}class="active"{% endif %}>{{ item.label }}</a>
