@@ -134,6 +134,9 @@ def apply():
         except psycopg.errors.UniqueViolation:  # uq_team_requests_one_pending
             get_db().rollback()
             flash(_pending_text(team_id, uid, team["name"]), "error")
+        except psycopg.errors.ForeignKeyViolation:  # the team was deleted a moment ago
+            get_db().rollback()
+            flash("This team no longer exists.", "error")
     return back()
 
 
@@ -169,6 +172,9 @@ def invite():
         except psycopg.errors.UniqueViolation:  # uq_team_requests_one_pending
             get_db().rollback()
             flash(_pending_text(team_id, player["user_id"], team["name"], player["username"]), "error")
+        except psycopg.errors.ForeignKeyViolation:  # the team or the player's account was deleted a moment ago
+            get_db().rollback()
+            flash("This team or player no longer exists.", "error")
     return back()
 
 

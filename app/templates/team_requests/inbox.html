@@ -8,10 +8,10 @@
   <tr><th>Team</th><th>Sport</th><th>City</th><th>Captain</th><th>Type</th><th>Message</th><th>Sent</th><th></th></tr>
   {% for r in mine %}
   <tr>
-    <td>{{ r.team }}</td><td>{{ r.sport }}</td><td>{{ r.city }}</td><td>{{ r.captain }}</td>
+    <td><a href="{{ url_for('teams.detail', team_id=r.team_id) }}">{{ r.team }}</a></td><td>{{ r.sport }}</td><td>{{ r.city }}</td><td>{{ r.captain }}</td>
     <td>{% if r.request_type == 'invite' %}<span class="badge">invitation to me</span>{% else %}<span class="badge">my request</span>{% endif %}</td>
     <td>{{ r.message or "–" }}</td><td>{{ r.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
-    <td><div style="display:flex; gap:6px">
+    <td><div class="actions">
       {% if r.request_type == 'invite' %}
         <form method="post" action="{{ url_for('team_requests.accept', request_id=r.request_id) }}"><button>Accept</button></form>
         <form method="post" action="{{ url_for('team_requests.reject', request_id=r.request_id) }}"><button class="danger">Reject</button></form>
@@ -31,13 +31,13 @@
   <tr><th>Team</th><th>Player</th><th>City</th><th>Skill in this sport</th><th>Type</th><th>Message</th><th>Sent</th><th></th></tr>
   {% for r in captain %}
   <tr>
-    <td>{{ r.team }}</td>
-    <td><a href="{{ url_for('users.detail', user_id=r.user_id) }}">{{ r.username }}</a>
-        {% if not r.is_active %}<span class="badge warn">suspended</span>{% endif %}</td>
+    <td><a href="{{ url_for('teams.detail', team_id=r.team_id) }}">{{ r.team }}</a></td>
+    <td>{% if r.is_active %}<a href="{{ url_for('users.detail', user_id=r.user_id) }}">{{ r.username }}</a>
+        {% else %}{{ r.username }} <span class="badge warn">suspended</span>{% endif %}</td>
     <td>{{ r.city }}</td><td>{{ r.skill_level or "–" }}</td>
     <td>{% if r.request_type == 'join' %}<span class="badge">wants to join</span>{% else %}<span class="badge">my invitation</span>{% endif %}</td>
     <td>{{ r.message or "–" }}</td><td>{{ r.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
-    <td><div style="display:flex; gap:6px">
+    <td><div class="actions">
       {% if r.request_type == 'join' %}
         <form method="post" action="{{ url_for('team_requests.accept', request_id=r.request_id) }}"><button>Accept</button></form>
         <form method="post" action="{{ url_for('team_requests.reject', request_id=r.request_id) }}"><button class="danger">Reject</button></form>
@@ -82,7 +82,7 @@
 <table>
   <tr><th>Team</th><th>Player</th><th>Type</th><th>Status</th><th>Sent</th><th>Answered</th></tr>
   {% for r in history %}
-  <tr><td>{{ r.team }}</td><td>{{ r.username }}</td><td>{{ r.request_type }}</td>
+  <tr><td><a href="{{ url_for('teams.detail', team_id=r.team_id) }}">{{ r.team }}</a></td><td>{{ r.username }}</td><td>{{ r.request_type }}</td>
       <td><span class="badge {% if r.status != 'accepted' %}warn{% endif %}">{{ r.status }}</span></td>
       <td>{{ r.created_at.strftime('%d.%m.%Y') }}</td><td>{{ r.responded_at.strftime('%d.%m.%Y') }}</td></tr>
   {% else %}

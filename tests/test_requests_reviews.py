@@ -1,4 +1,4 @@
-"""Edge-case tests for team_requests, player_reviews, admin moderation (FR-21) and Q-05.
+"""Edge-case tests for team_requests, player_reviews, admin moderation (FR-21), Q-05, NFR-05 and NFR-07.
 Owner: Baturalp Taha Yılmaz
 
     python tests/test_requests_reviews.py
@@ -10,6 +10,8 @@ check fails.
 import os
 import re
 import sys
+import time
+from html import unescape
 from pathlib import Path
 
 import psycopg
@@ -450,6 +452,87 @@ check("the Q-05 page loads for guests", r.status_code == 200 and "Sport average"
 check("the sport filter works", guest.get("/reports/top-rated", query_string={"sport": sample[0]}).status_code == 200)
 check("an unknown sport shows all sports", guest.get("/reports/top-rated?sport=Curling").status_code == 200)
 check("captains see an Invite link", "Invite</a>" in cc.get("/reports/top-rated").get_data(as_text=True))
+
+# ---------------------------------------------------------------- deleted and suspended accounts
+print("\n== Deleted and suspended accounts")
+gone = one("""INSERT INTO users (username, email, password_hash, full_name, city)
+              VALUES ('t.gone', 't.gone@example.com', %s, 'T Gone', 'İstanbul') RETURNING user_id""", (PW,))
+sql("INSERT INTO messages (sender_id, recipient_id, body) VALUES (%s, %s, 'Silinen gönderici')", (gone, P1))
+sql("INSERT INTO messages (sender_id, recipient_id, body) VALUES (%s, %s, 'Silinen alıcı')", (P1, gone))
+sql("DELETE FROM users WHERE user_id = %s", (gone,))
+html = ac.get("/admin/messages", query_string={"q": "Silinen"}).get_data(as_text=True)
+check("admin sees the message of a deleted sender", "Silinen gönderici" in html and f"Deleted user #{gone}" in html)
+check("admin sees the message to a deleted recipient", "Silinen alıcı" in html and f"To deleted user #{gone}" in html)
+check("admin can search for deleted senders",
+      "Silinen gönderici" in ac.get("/admin/messages", query_string={"q": "deleted user"}).get_data(as_text=True))
+mid = one("SELECT message_id FROM messages WHERE body = 'Silinen gönderici'")
+ac.post(f"/admin/messages/{mid}/hidden", data={"hidden": "1"})
+check("admin can hide the message of a deleted sender",
+      one("SELECT is_hidden FROM messages WHERE message_id = %s", (mid,)) is True)
+
+top = sample[1]
+sport_avg = sample[6]
+sql("UPDATE users SET is_active = FALSE WHERE user_id = %s", (top,))
+check("a suspended player is not listed in Q-05",
+      f'/players/{top}/reviews"' not in guest.get("/reports/top-rated").get_data(as_text=True))
+after = [r[6] for r in sql(q5) if r[0] == sample[0]]
+check("suspending a player does not change the sport average", all(a == sport_avg for a in after), f"{after[:1]}")
+sql("UPDATE users SET is_active = TRUE WHERE user_id = %s", (top,))
+check("the player is listed again after the suspension ends",
+      f'/players/{top}/reviews"' in guest.get("/reports/top-rated").get_data(as_text=True))
+sql("UPDATE users SET is_active = FALSE WHERE user_id = %s", (CAP,))
+html = p2c.get("/reviews").get_data(as_text=True)
+check("my review of a suspended player has no dead link",
+      "suspended" in html and f'/players/{CAP}/reviews"' not in html)
+sql("UPDATE users SET is_active = TRUE WHERE user_id = %s", (CAP,))
+
+# ---------------------------------------------------------------- usability (NFR-05) and performance (NFR-07)
+print("\n== Usability (NFR-05) and performance (NFR-07)")
+for name, resp, code, text in (("unknown page", guest.get("/no-such-page"), 404, "Page not found"),
+                               ("admin page as a player", pc.get("/admin/reviews"), 403, "No permission"),
+                               ("form address opened as a page", pc.get("/requests/apply"), 405, "Action not allowed")):
+    html = resp.get_data(as_text=True)
+    check(f"{name}: {code} with an explanation and the menu",
+          resp.status_code == code and text in html and 'id="menu"' in html)
+RATE = "Rate the players of this match"
+check("the page of a recent match links to the reviews", RATE in pc.get(f"/matches/{RECENT}").get_data(as_text=True))
+check("no review link after 7 days, before the match or on a cancelled match",
+      all(RATE not in pc.get(f"/matches/{m}").get_data(as_text=True) for m in (OLD, FUTURE, CANCELLED)))
+check("no review link for guests and non-participants",
+      all(RATE not in c.get(f"/matches/{RECENT}").get_data(as_text=True) for c in (guest, p3c)))
+
+adapter = app.url_map.bind("localhost")
+pages = {r.endpoint for r in app.url_map.iter_rules() if "GET" in r.methods and not r.arguments}
+reached, opened, dead, times = set(), set(), [], []
+
+
+def visit(who, c, path):
+    """Open a page like a browser; returns the links on it. Dead links and load times are collected."""
+    start = time.perf_counter()
+    resp = c.get(path, follow_redirects=True)  # /profile redirects to /users/<id>
+    times.append((time.perf_counter() - start, who, path))
+    if resp.status_code >= 400:
+        dead.append((who, path, resp.status_code))
+    elif resp.status_code == 200:
+        for address in (path.split("?")[0], resp.request.path):
+            reached.add(adapter.match(address, method="GET")[0])
+    return {unescape(h).split("#")[0] for h in re.findall(r'href="(/[^"]*)"', resp.get_data(as_text=True))
+            if not h.startswith("/static/")} - {""}
+
+
+for who, c in (("guest", guest), ("demo", client("demo")), ("admin", ac)):
+    opened |= {e for e in pages if c.get(adapter.build(e)).status_code == 200}
+    first = visit(who, c, "/")
+    second = set().union(*(visit(who, c, path) for path in sorted(first))) - first - {"/"}
+    for path in sorted(second):
+        visit(who, c, path)
+check("every main page is at most two clicks from the home page", not opened - reached, f"{sorted(opened - reached)}")
+check(f"no dead links on these pages ({len(times)} page views)", not dead, f"{dead[:5]}")
+for path in ("/admin/reviews?q=a", "/admin/messages?q=a", "/users?q=a", "/reports/top-rated?sport=Football"):
+    visit("admin", ac, path)
+slowest = max(times)
+check("every page loads in under 2 seconds on the sample data", slowest[0] < 2, f"{slowest}")
+print(f"      slowest page: {slowest[2]} ({slowest[1]}), {slowest[0] * 1000:.0f} ms")
 
 # ---------------------------------------------------------------- cascade
 print("\n== ON DELETE CASCADE")

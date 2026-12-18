@@ -9,7 +9,7 @@
   <tr><th>Match</th><th>Sport</th><th>Ended</th><th>Player</th><th>Side</th><th>Your review</th></tr>
   {% for p in to_rate %}
   <tr>
-    <td>{{ p.title }}</td><td>{{ p.sport }}</td><td>{{ p.end_time.strftime('%d.%m.%Y %H:%M') }}</td>
+    <td><a href="{{ url_for('matches.detail', match_id=p.match_id) }}">{{ p.title }}</a></td><td>{{ p.sport }}</td><td>{{ p.end_time.strftime('%d.%m.%Y %H:%M') }}</td>
     <td><a href="{{ url_for('reviews.player_reviews', user_id=p.user_id) }}">{{ p.username }}</a></td>
     <td>{{ p.side }}</td>
     <td>
@@ -42,16 +42,17 @@
   <tr><th>Player</th><th>Match</th><th>Rating</th><th>Comment</th><th>Date</th><th></th></tr>
   {% for r in mine %}
   <tr>
-    <td><a href="{{ url_for('reviews.player_reviews', user_id=r.user_id) }}">{{ r.username }}</a></td>
-    <td>{{ r.title }}</td><td>{{ r.rating }} / 5</td><td>{{ r.comment or "–" }}</td>
+    <td>{% if r.is_active %}<a href="{{ url_for('reviews.player_reviews', user_id=r.user_id) }}">{{ r.username }}</a>{% else %}{{ r.username }} <span class="badge warn">suspended</span>{% endif %}</td>
+    <td><a href="{{ url_for('matches.detail', match_id=r.match_id) }}">{{ r.title }}</a></td><td>{{ r.rating }} / 5</td><td>{{ r.comment or "–" }}</td>
     <td>{{ r.created_at.strftime('%d.%m.%Y') }}</td>
     <td>
       {% if r.is_hidden %}
         <span class="badge warn">hidden by admin</span>
       {% else %}
-        <div style="display:flex; gap:6px">
+        <div class="actions">
           {% if r.editable %}<a class="button secondary" href="{{ url_for('reviews.edit', review_id=r.review_id) }}">Edit</a>{% endif %}
-          <form method="post" action="{{ url_for('reviews.delete', review_id=r.review_id) }}"><button class="danger">Delete</button></form>
+          <form method="post" action="{{ url_for('reviews.delete', review_id=r.review_id) }}"
+                onsubmit="return confirm('Delete this review?');"><button class="danger">Delete</button></form>
         </div>
       {% endif %}
     </td>

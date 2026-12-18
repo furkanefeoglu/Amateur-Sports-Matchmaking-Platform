@@ -3,7 +3,7 @@
 **Owner:** Baturalp Taha Yılmaz (150220302)
 **Requirements:** FR-13, FR-14, FR-15, FR-21, NFR-03, NFR-07, NFR-09
 **Code:** `app/routes/team_requests.py`, `app/routes/reviews.py`, `app/templates/team_requests/`, `app/templates/reviews/`
-**Tests:** `python tests/test_requests_reviews.py` (132 checks, separate `_test` database)
+**Tests:** `python tests/test_requests_reviews.py` (separate `_test` database)
 
 ## Routes
 
@@ -49,7 +49,7 @@
 | Unknown or huge IDs in the URL or the form | `<int:…>` routes, range check before SQL | 404 or message, never a server error |
 | Huge or negative page numbers; `%`, `_`, quotes in the search box | Page clamped to the last page; `ILIKE` with escaped wildcards and parameters | Page loads normally |
 
-## Remaining work for Milestone 4
+## Follow-up in Milestone 4
 
-- Link the "Apply" and "Invite" forms from the team pages and the review link from the profile page once those pages are merged.
-- The match and team boards (built by Nurhan) must filter `NOT is_hidden`, so messages hidden here disappear there.
+The team page links to "Apply to join" and "Invitations", the profile page shows the latest reviews, and the message
+boards leave out hidden messages. Later changes are listed in [../milestone4/requests_and_reviews.md](../milestone4/requests_and_reviews.md).

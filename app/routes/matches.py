@@ -410,4 +410,6 @@ def detail(match_id):
                            mine=g.user is not None and any(p["user_id"] == g.user["user_id"] for p in joined),
                            editable=match["status"] in ("open", "full") and match["start_time"] > current,
                            can_result=match["status"] in ("open", "full", "completed") and
-                           0 <= (current - match["end_time"]).total_seconds() <= 48 * 3600)
+                           0 <= (current - match["end_time"]).total_seconds() <= 48 * 3600,
+                           can_rate=match["status"] not in ("pending", "cancelled") and  # FR-15: 7 days
+                           0 < (current - match["end_time"]).total_seconds() <= 7 * 86400)

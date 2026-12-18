@@ -14,7 +14,8 @@
 <table>
   <tr><th>From</th><th>Match</th><th>Sport</th><th>Rating</th><th>Comment</th><th>Date</th></tr>
   {% for r in rows %}
-  <tr><td>{{ r.username }}</td><td>{{ r.title }}</td><td>{{ r.sport }}</td><td>{{ r.rating }} / 5</td>
+  <tr><td>{% if r.is_active %}<a href="{{ url_for('users.detail', user_id=r.reviewer_id) }}">{{ r.username }}</a>{% else %}{{ r.username }}{% endif %}</td>
+      <td><a href="{{ url_for('matches.detail', match_id=r.match_id) }}">{{ r.title }}</a></td><td>{{ r.sport }}</td><td>{{ r.rating }} / 5</td>
       <td>{{ r.comment or "–" }}</td><td>{{ r.created_at.strftime('%d.%m.%Y') }}</td></tr>
   {% else %}
   <tr><td colspan="6" class="muted">No reviews to show.</td></tr>
