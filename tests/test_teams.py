@@ -339,6 +339,36 @@ check("an accepted match cannot be withdrawn",
       and one("SELECT status FROM matches WHERE match_id = %s", (mid,)) == "open")
 check("unknown proposal is 404", c.post("/teams/matches/2147483646/withdraw").status_code == 404)
 
+with psycopg.connect(TEST_URL) as conn:
+    # own venue, so the running match cannot overlap a sample match (EXCLUDE constraint)
+    test_venue = conn.execute("""INSERT INTO venues (sport_id, name, address, city, district, hourly_price)
+                                 VALUES (%s, 'Eren Test Pitch', 'Test St. 1', 'İstanbul', 'Kadıköy', 100)
+                                 RETURNING venue_id""", (SPORT_A,)).fetchone()[0]
+    expired = conn.execute("""INSERT INTO matches
+                              (venue_id, organizer_id, home_team_id, away_team_id, title,
+                               start_time, end_time, capacity, min_skill, max_skill, status)
+                              VALUES (%s, %s, %s, %s, 'Eren expired proposal',
+                                      LOCALTIMESTAMP - INTERVAL '30 minutes', LOCALTIMESTAMP + INTERVAL '30 minutes',
+                                      10, 1, 5, 'pending') RETURNING match_id""",
+                           (test_venue, CAP, HOME, AWAY)).fetchone()[0]
+home_page = c.get(f"/teams/{HOME}").get_data(as_text=True)
+away_page = away.get(f"/teams/{AWAY}").get_data(as_text=True)
+check("expired proposal is not listed as sent or upcoming", f'href="/matches/{expired}"' not in home_page)
+check("expired proposal is not listed as incoming", f'href="/matches/{expired}"' not in away_page)
+r = away.post(f"/teams/matches/{expired}/accept", follow_redirects=True)
+check("expired proposal still cannot be accepted directly", "expired" in flashes(r).lower())
+
+with psycopg.connect(TEST_URL) as conn:
+    incoming = conn.execute("""INSERT INTO matches
+                               (venue_id, organizer_id, home_team_id, away_team_id, title,
+                                start_time, end_time, capacity, min_skill, max_skill, status)
+                               VALUES (%s, %s, %s, %s, 'Eren confirm reject',
+                                       '2030-06-01T22:10', '2030-06-01T23:10', 10, 1, 5, 'pending')
+                               RETURNING match_id""", (test_venue, CAP, HOME, AWAY)).fetchone()[0]
+away_page = away.get(f"/teams/{AWAY}").get_data(as_text=True)
+reject_form = re.search(rf'action="/teams/matches/{incoming}/reject"[^>]*>', away_page)
+check("reject asks for confirmation", reject_form is not None and "confirm(" in reject_form.group(0))
+
 r = other.post(f"/teams/{HOME}/delete", follow_redirects=True)
 check("non-captain cannot delete the team", r.status_code in (403, 405) or other.get(f"/teams/{HOME}/delete").status_code == 403)
 
