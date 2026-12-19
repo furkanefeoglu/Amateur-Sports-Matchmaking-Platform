@@ -64,7 +64,8 @@
       <form class="compact" method="post" action="{{ url_for('teams.accept_match', match_id=m.match_id) }}" style="display:inline">
         <button>Accept</button>
       </form>
-      <form class="compact" method="post" action="{{ url_for('teams.reject_match', match_id=m.match_id) }}" style="display:inline">
+      <form class="compact" method="post" action="{{ url_for('teams.reject_match', match_id=m.match_id) }}"
+            onsubmit="return confirm('Reject this proposal?');" style="display:inline">
         <button class="danger">Reject</button>
       </form>
     </td>
