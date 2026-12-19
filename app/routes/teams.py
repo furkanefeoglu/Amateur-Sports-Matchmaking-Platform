@@ -261,7 +261,7 @@ def detail(team_id):
            ORDER BY m.start_time""", (team_id,))
     pending_incoming = query(
         """SELECT m.match_id, m.title, m.start_time, m.end_time, m.capacity,
-                  ht.name AS home_name, v.name AS venue
+                  m.home_team_id, ht.name AS home_name, v.name AS venue
            FROM matches m
            JOIN teams ht ON ht.team_id = m.home_team_id
            JOIN venues v ON v.venue_id = m.venue_id
@@ -269,7 +269,7 @@ def detail(team_id):
            ORDER BY m.start_time""", (team_id,))
     pending_outgoing = query(
         """SELECT m.match_id, m.title, m.start_time, m.end_time, m.capacity,
-                  at.name AS away_name, v.name AS venue
+                  m.away_team_id, at.name AS away_name, v.name AS venue
            FROM matches m
            JOIN teams at ON at.team_id = m.away_team_id
            JOIN venues v ON v.venue_id = m.venue_id

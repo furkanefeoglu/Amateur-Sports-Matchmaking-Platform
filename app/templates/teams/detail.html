@@ -57,7 +57,7 @@
   <tr><th>From</th><th>When</th><th>Venue</th><th></th></tr>
   {% for m in pending_incoming %}
   <tr>
-    <td>{{ m.home_name }}</td>
+    <td><a href="{{ url_for('teams.detail', team_id=m.home_team_id) }}">{{ m.home_name }}</a></td>
     <td><a href="{{ url_for('matches.detail', match_id=m.match_id) }}">{{ m.start_time.strftime('%d.%m.%Y %H:%M') }} – {{ m.end_time.strftime('%H:%M') }}</a></td>
     <td>{{ m.venue }}</td>
     <td>
@@ -79,7 +79,7 @@
   <tr><th>To</th><th>When</th><th>Venue</th><th></th></tr>
   {% for m in pending_outgoing %}
   <tr>
-    <td>{{ m.away_name }}</td>
+    <td><a href="{{ url_for('teams.detail', team_id=m.away_team_id) }}">{{ m.away_name }}</a></td>
     <td><a href="{{ url_for('matches.detail', match_id=m.match_id) }}">{{ m.start_time.strftime('%d.%m.%Y %H:%M') }} – {{ m.end_time.strftime('%H:%M') }}</a></td>
     <td>{{ m.venue }}</td>
     <td>
