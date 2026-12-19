@@ -3,7 +3,7 @@
 **Owner:** Abdullah Eren Erentürk (150210327)
 **Requirements:** FR-07, FR-08, FR-09, FR-19, FR-20, NFR-03, NFR-05, NFR-07
 **Code:** `app/routes/teams.py`, `app/templates/teams/`, `sql/queries/q3_team_statistics.sql`
-**Tests:** `python tests/test_teams.py` (61 checks, separate `_test` database)
+**Tests:** `python tests/test_teams.py` (65 checks, separate `_test` database)
 
 Routes, Q-03 and the Milestone 3 edge cases are in [../milestone3/teams_and_team_members.md](../milestone3/teams_and_team_members.md).
 No table, column or constraint of `teams` and `team_members` changed in this milestone.
@@ -17,6 +17,8 @@ No table, column or constraint of `teams` and `team_members` changed in this mil
 | New route `POST /teams/matches/<id>/withdraw` | The home captain can take back a proposal the opponent has not answered yet (FR-20). Before, a wrong proposal stayed pending until the opponent rejected it or its start time passed |
 | "Sent match proposals" table with a Withdraw button on the team page | The captain sees which proposals are still waiting; before, only incoming proposals were listed |
 | Match titles, dates and results on the team page link to the match page; opponent names link to their team page | Pages of one workflow are connected (NFR-05), like the links between requests, reviews and matches |
+| Proposals whose start time has passed are no longer listed as incoming, sent or upcoming | They can no longer be accepted, so the Accept button only led to an "expired" message |
+| Rejecting a proposal asks for confirmation | Rejecting cannot be undone, like leaving, removing a member and withdrawing |
 
 ### New route
 
@@ -35,6 +37,7 @@ No table, column or constraint of `teams` and `team_members` changed in this mil
 | The opponent captain, another user or a guest withdraws | Only the home captain may withdraw; `@login_required` | HTTP 403 / redirect to login |
 | Withdrawing twice, withdrawing an accepted match, accepting a withdrawn proposal | Match row locked with `FOR UPDATE`, then status check | "This proposal is no longer pending"; the status does not change |
 | Unknown proposal ID | `<int:…>` route, row not found | HTTP 404 |
+| Proposal whose start time has passed | `start_time > LOCALTIMESTAMP` in the lists; time check in `accept_match` | Not listed; accepting it with a direct request shows "This proposal has expired" |
 
 A withdrawn proposal is not deleted. It stays as a `cancelled` match, like a rejected one, so the history of the two
 teams is complete.
@@ -45,7 +48,7 @@ teams is complete.
   opponent team is one more click away.
 - **Captain actions on one page:** edit, propose a match, answer incoming proposals, withdraw sent proposals, change
   positions, remove members, transfer captaincy and delete the team are all on the team page. Leaving, removing a
-  member and withdrawing a proposal ask for confirmation; deleting a team opens a confirmation page.
+  member, rejecting and withdrawing a proposal ask for confirmation; deleting a team opens a confirmation page.
 - **Clear errors:** form errors are shown as messages above the form, and the entered values are kept on the
   proposal form.
 
@@ -70,6 +73,5 @@ Measured with Flask's test client on PostgreSQL 16.16 and the sample data (30 te
 - The name search has no index; `ILIKE '%…%'` reads the whole `teams` table. This is fine for 30 sample teams; a
   trigram index (`pg_trgm`) would be the next step for a much larger table.
 - Q-03 counts only `completed` matches with a recorded result; a match whose result was never entered is not counted.
-- A proposal whose start time passed without an answer stays `pending` and is still listed under incoming and sent
-  proposals. Accepting it is refused ("This proposal has expired"); the home captain can still withdraw it.
-- Rejecting an incoming proposal does not ask for confirmation.
+- A proposal whose start time passed without an answer is hidden from the team page but stays `pending` in the
+  table; no scheduled job changes its status.
