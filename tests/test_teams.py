@@ -310,6 +310,14 @@ r = c.post(f"/teams/{HOME}/propose", data={
 mid3 = one("SELECT match_id FROM matches WHERE title = 'Eren withdraw me'")
 check("sent proposal is listed on the home team page",
       b"Sent match proposals" in c.get(f"/teams/{HOME}").data)
+home_page = c.get(f"/teams/{HOME}").get_data(as_text=True)
+away_page = away.get(f"/teams/{AWAY}").get_data(as_text=True)
+check("sent proposal links to its match and to the opponent team",
+      f'href="/matches/{mid3}"' in home_page and f'href="/teams/{AWAY}"' in home_page)
+check("incoming proposal links to its match and to the proposing team",
+      f'href="/matches/{mid3}"' in away_page and f'href="/teams/{HOME}"' in away_page)
+check("upcoming team match links to its match page", f'href="/matches/{mid}"' in home_page)
+check("match page of a pending proposal opens", c.get(f"/matches/{mid3}").status_code == 200)
 r = away.post(f"/teams/matches/{mid3}/withdraw", follow_redirects=True)
 check("opponent captain cannot withdraw the proposal", r.status_code == 403)
 r = guest.post(f"/teams/matches/{mid3}/withdraw", follow_redirects=True)
