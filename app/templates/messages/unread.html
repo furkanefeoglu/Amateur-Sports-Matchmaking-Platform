@@ -1,0 +1,41 @@
+{% if read_only %}
+  <p class="flash info">Read-only preview. Opening this page leaves unread counts unchanged.</p>
+{% endif %}
+{% if tracking_unavailable %}
+  <p class="flash info">Read status is temporarily unavailable. Reload the page to retry.</p>
+{% elif setup_needed %}
+  <p class="flash info">Read tracking is unavailable. Check the database with <code>python scripts/apply_message_reads.py --check</code>.</p>
+{% elif threads is defined %}
+  <section class="unread" id="unread" aria-labelledby="unread-title">
+    <h2 id="unread-title">Unread messages <span class="read-count">{{ total }}</span></h2>
+    {% for t in threads %}
+      <a class="unread-thread" href="{{ url_for('messages.conversation', kind=t.kind, target=t.target, page=t.first_page) }}">
+        <span>
+          <small>{{ {'team': 'Team', 'match': 'Match', 'direct': 'Direct', 'archived': 'Archive'}[t.kind] }}
+            · {{ t.latest.strftime('%d %b %Y, %H:%M') }}</small>
+          <strong>{{ t.title }}</strong>
+        </span>
+        <span class="read-count" aria-label="{{ t.unread }} unread">{{ t.unread }}</span>
+      </a>
+    {% else %}
+      <p class="muted">You’re up to date.</p>
+    {% endfor %}
+    {% if more or page > 1 %}
+    <div class="pager">
+      {% if page > 1 %}<a href="{{ url_for('messages.index', unread_page=page-1, _anchor='unread') }}">Previous</a>{% endif %}
+      <span>Unread · Page {{ page }}</span>
+      {% if more %}<a href="{{ url_for('messages.index', unread_page=page+1, _anchor='unread') }}">Next</a>{% endif %}
+    </div>
+    {% endif %}
+  </section>
+{% elif token %}
+  <form id="read-page" action="{{ url_for('message_reads.mark_read') }}" method="post"
+        data-positions="{{ positions|join(',') }}">
+    <input type="hidden" name="receipt" value="{{ token }}">
+    <span role="status">{{ positions|length }} unread on this page</span>
+    <button type="submit">Mark this page as read</button>
+  </form>
+{% endif %}
+{% if not (setup_needed or read_only or tracking_unavailable) %}
+  <script src="{{ url_for('static', filename='messages.js') }}" defer></script>
+{% endif %}
