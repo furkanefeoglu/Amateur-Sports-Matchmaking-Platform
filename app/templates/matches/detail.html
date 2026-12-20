@@ -9,6 +9,8 @@
   {% if match.home_team_id or match.away_team_id %}<p>Team match: choose the side of your team.</p>{% endif %}
   {% if score %}
   <p>Result: <b>{{ score.home_score }} : {{ score.away_score }}</b> (last updated {{ score.updated_at.strftime('%d.%m.%Y %H:%M') }})</p>
+  {% elif not_played %}
+  <p>Match not played — attendance recorded.</p>
   {% elif display_status == 'completed' %}
   <p>Result not recorded</p>
   {% endif %}
@@ -21,7 +23,10 @@
     <form method="post" action="{{ url_for('matches.leave', match_id=match.match_id) }}"><button>Leave match</button></form>
   {% elif editable and match.status == 'open' %}
     <form method="post" class="inline" action="{{ url_for('matches.join', match_id=match.match_id) }}">
-      <label>Side <select name="side"><option value="home">Home</option><option value="away">Away</option></select></label><button>Join match</button>
+      <label>Side <select name="side">
+        {% if match.capacity != 2 or not players or players[0].side != 'home' %}<option value="home">Home</option>{% endif %}
+        {% if match.capacity != 2 or not players or players[0].side != 'away' %}<option value="away">Away</option>{% endif %}
+      </select></label><button>Join match</button>
     </form>
   {% endif %}
   {% if can_result and g.user.user_id == match.organizer_id %}<p><a class="button" href="{{ url_for('matches.result', match_id=match.match_id) }}">Record / correct result and attendance</a></p>{% endif %}

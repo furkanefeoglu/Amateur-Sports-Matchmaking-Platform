@@ -45,7 +45,7 @@
     <td>{{ m.start_time.strftime('%d.%m.%Y %H:%M') }}</td><td>{{ m.participant_count }} / {{ m.capacity }}</td>
     <td>
       {% set shown_status = m.display_status|default(m.status|default('open')) %}
-      {{ shown_status|capitalize }}{% if m.home_score is defined and m.home_score is not none %} — {{ m.home_score }} : {{ m.away_score }}{% elif shown_status == 'completed' %} · Result not recorded{% endif %}
+      {{ shown_status|capitalize }}{% if m.home_score is defined and m.home_score is not none %} — {{ m.home_score }} : {{ m.away_score }}{% elif m.not_played %} · Match not played{% elif shown_status == 'completed' %} · Result not recorded{% endif %}
       {% if m.attendance is defined and m.attendance %} ({{ m.attendance }}){% endif %}
       {% if m.needs_report %}
         <br><strong>Report pending</strong><br>
