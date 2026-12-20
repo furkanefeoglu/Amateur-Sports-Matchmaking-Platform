@@ -236,6 +236,26 @@ class MatchesTest(unittest.TestCase):
         self.assertEqual(self.match(mid)["status"], "open")
         self.assertIn(b"not joined", self.post(f"/matches/{mid}/leave", uid=self.p1).data)
 
+    def test_two_player_match_requires_opposite_sides(self):
+        mid = self.create(capacity=2)
+        page = self.client(self.p1).get(f"/matches/{mid}").data
+        self.assertIn(b'<option value="away">Away</option>', page)
+        self.assertNotIn(b'<option value="home">Home</option>', page)
+        self.assertIn(b"one player on each side", self.post(f"/matches/{mid}/join", {"side": "home"}, self.p1).data)
+        self.assertEqual(self.count(mid), 1)
+        self.assertEqual(self.match(mid)["status"], "open")
+        self.assertIn(b"You joined the match", self.join(mid).data)
+        self.assertEqual(self.count(mid), 2)
+        self.assertEqual(self.match(mid)["status"], "full")
+
+    def test_two_player_capacity_cannot_create_single_sided_match(self):
+        mid = self.create(capacity=3)
+        self.assertIn(b"You joined the match", self.post(f"/matches/{mid}/join", {"side": "home"}, self.p1).data)
+        response = self.post(f"/matches/{mid}/edit", self.form(capacity=2))
+        self.assertIn(b"one player on each side", response.data)
+        self.assertEqual(self.match(mid)["capacity"], 3)
+        self.assertEqual(self.match(mid)["status"], "open")
+
     def test_capacity_edit_and_schedule_with_participants(self):
         mid = self.create(capacity=4)
         self.join(mid)
@@ -325,8 +345,9 @@ class MatchesTest(unittest.TestCase):
     def test_result_and_correction(self):
         mid = self.create()
         self.join(mid)
+        self.join(mid, self.p2)
         self.past(mid)
-        data = self.scores(**{f"attendance_{self.p1}": "no_show"})
+        data = self.scores(**{f"attendance_{self.p1}": "no_show", f"attendance_{self.p2}": "attended"})
         self.assertEqual(self.client(self.host).get(f"/matches/{mid}/result").status_code, 200)
         self.assertIn(b"Result and attendance saved", self.post(f"/matches/{mid}/result", data).data)
         first = self.one("SELECT * FROM match_results WHERE match_id = %s", (mid,))
@@ -341,6 +362,76 @@ class MatchesTest(unittest.TestCase):
         self.assertEqual(self.one("SELECT COUNT(*) AS n FROM match_results")["n"], 1)
         self.assertEqual(self.one("SELECT status FROM match_participants WHERE match_id = %s AND user_id = %s", (mid, self.p1))["status"], "attended")
         self.assertIn(b"4 : 1", self.client(self.p1).get("/matches/history").data)
+
+    def test_one_on_one_no_show_and_attendance_only_correction(self):
+        for uid in (self.host, self.p1):
+            self.db("INSERT INTO user_sport_profiles (user_id, sport_id, skill_level) VALUES (%s, %s, 3)",
+                    (uid, self.other_sport))
+        self.db("UPDATE venues SET sport_id = %s WHERE venue_id = %s", (self.other_sport, self.venues[0]))
+        mid = self.create(capacity=2)
+        self.join(mid)
+        self.past(mid)
+        path = f"/matches/{mid}/result"
+        invalid = self.scores(**{f"attendance_{self.host}": "no_show", f"attendance_{self.p1}": "attended"})
+        self.assertIn(b"A score requires at least one Attended player on each side", self.post(path, invalid).data)
+        self.assertEqual(self.db("SELECT * FROM match_results WHERE match_id = %s", (mid,)), [])
+        self.assertEqual({p["status"] for p in self.db("SELECT status FROM match_participants WHERE match_id = %s", (mid,))}, {"joined"})
+        played = self.scores(**{f"attendance_{self.p1}": "attended"})
+        self.assertIn(b"Result and attendance saved", self.post(path, played).data)
+        saved = self.one("SELECT * FROM match_results WHERE match_id = %s", (mid,))
+        invalid = self.scores(**{f"attendance_{self.p1}": "no_show"})
+        self.assertIn(b"A score requires at least one Attended player on each side", self.post(path, invalid).data)
+        self.assertEqual(self.one("SELECT * FROM match_results WHERE match_id = %s", (mid,)), saved)
+        self.assertEqual({p["status"] for p in self.db("SELECT status FROM match_participants WHERE match_id = %s", (mid,))}, {"attended"})
+
+        invalid.update(home_score="", away_score="")
+        self.assertIn(b"Attendance saved. No score was recorded.", self.post(path, invalid).data)
+        self.assertEqual(self.db("SELECT * FROM match_results WHERE match_id = %s", (mid,)), [])
+        self.assertEqual(self.match(mid)["status"], "completed")
+        self.assertEqual(self.one("SELECT status FROM match_participants WHERE match_id = %s AND user_id = %s", (mid, self.p1))["status"], "no_show")
+        self.assertIn(b"Match not played", self.client(self.host).get(f"/matches/{mid}").data)
+        history = self.client(self.host).get("/matches/history").data
+        self.assertIn(b"Match not played", history)
+        self.assertNotIn(b"Report pending", history)
+        self.assertNotIn(b"Result not recorded", history)
+
+        both_absent = self.scores(home_score="", away_score="", **{
+            f"attendance_{self.host}": "no_show", f"attendance_{self.p1}": "no_show"})
+        self.assertIn(b"Attendance saved. No score was recorded.", self.post(path, both_absent).data)
+        self.assertEqual({p["status"] for p in self.db("SELECT status FROM match_participants WHERE match_id = %s", (mid,))}, {"no_show"})
+        self.assertEqual(self.db("SELECT * FROM match_results WHERE match_id = %s", (mid,)), [])
+
+        self.assertIn(b"Result and attendance saved", self.post(path, played).data)
+        self.assertEqual(self.one("SELECT COUNT(*) AS n FROM match_results WHERE match_id = %s", (mid,))["n"], 1)
+        self.assertNotIn(b"Match not played", self.client(self.p1).get("/matches/history").data)
+        self.past(mid, 49)
+        self.assertIn(b"48 hours", self.post(path, invalid).data)
+        self.assertEqual(self.one("SELECT COUNT(*) AS n FROM match_results WHERE match_id = %s", (mid,))["n"], 1)
+
+    def test_result_without_opponent(self):
+        mid = self.create(capacity=2)
+        self.past(mid)
+        path = f"/matches/{mid}/result"
+        self.assertIn(b"A score requires at least one Attended player on each side", self.post(path, self.scores()).data)
+        self.assertEqual(self.db("SELECT * FROM match_results WHERE match_id = %s", (mid,)), [])
+        self.assertIn(b"Report pending", self.client(self.host).get("/matches/history").data)
+        data = self.scores(home_score="", away_score="")
+        self.assertIn(b"Attendance saved. No score was recorded.", self.post(path, data).data)
+        self.assertEqual(self.match(mid)["status"], "completed")
+        self.assertEqual(self.one("SELECT status FROM match_participants WHERE match_id = %s", (mid,))["status"], "attended")
+        self.assertNotIn(b"Report pending", self.client(self.host).get("/matches/history").data)
+
+    def test_result_with_players_on_only_one_side(self):
+        mid = self.create(capacity=3)
+        self.post(f"/matches/{mid}/join", {"side": "home"}, self.p1)
+        self.past(mid)
+        path = f"/matches/{mid}/result"
+        data = self.scores(**{f"attendance_{self.p1}": "attended"})
+        self.assertIn(b"A score requires at least one Attended player on each side", self.post(path, data).data)
+        self.assertEqual(self.db("SELECT * FROM match_results WHERE match_id = %s", (mid,)), [])
+        data.update(home_score="", away_score="")
+        self.assertIn(b"Attendance saved. No score was recorded.", self.post(path, data).data)
+        self.assertEqual(self.match(mid)["status"], "completed")
 
     def test_history_prioritizes_actionable_reports_for_organizer(self):
         mid = self.create(title="Finished practice")
@@ -393,19 +484,22 @@ class MatchesTest(unittest.TestCase):
 
     def test_result_rejections_are_atomic(self):
         mid = self.create()
-        self.assertIn(b"48 hours", self.post(f"/matches/{mid}/result", self.scores()).data)
+        self.join(mid)
+        valid = self.scores(**{f"attendance_{self.p1}": "attended"})
+        self.assertIn(b"48 hours", self.post(f"/matches/{mid}/result", valid).data)
         self.past(mid)
-        for data in (self.scores(home_score=-1), self.scores(away_score="bad"), self.scores(home_score=32768),
-                     self.scores(**{f"attendance_{self.p1}": "attended"}),
-                     self.scores(**{f"attendance_{self.host}": "joined"}), {"home_score": 1, "away_score": 1}):
+        for data in ({**valid, "home_score": -1}, {**valid, "away_score": "bad"}, {**valid, "home_score": 32768},
+                     {**valid, "home_score": ""}, {**valid, "away_score": ""},
+                     {**valid, f"attendance_{self.p2}": "attended"},
+                     {**valid, f"attendance_{self.host}": "joined"}, self.scores(), {"home_score": 1, "away_score": 1}):
             self.post(f"/matches/{mid}/result", data)
             self.assertEqual(self.one("SELECT COUNT(*) AS n FROM match_results")["n"], 0)
             self.assertEqual(self.match(mid)["status"], "open")
         self.past(mid, 49)
-        self.assertIn(b"48 hours", self.post(f"/matches/{mid}/result", self.scores()).data)
+        self.assertIn(b"48 hours", self.post(f"/matches/{mid}/result", valid).data)
         self.past(mid)
         self.db("UPDATE matches SET status = 'cancelled' WHERE match_id = %s", (mid,))
-        self.assertIn(b"48 hours", self.post(f"/matches/{mid}/result", self.scores()).data)
+        self.assertIn(b"48 hours", self.post(f"/matches/{mid}/result", valid).data)
 
     def test_database_constraints_and_cascade(self):
         mid = self.create()
@@ -422,8 +516,9 @@ class MatchesTest(unittest.TestCase):
         for error, statement, params in checks:
             with self.subTest(statement=statement):
                 self.assert_db_error(error, statement, params)
+        self.join(mid)
         self.past(mid)
-        self.post(f"/matches/{mid}/result", self.scores())
+        self.assertIn(b"Result and attendance saved", self.post(f"/matches/{mid}/result", self.scores(**{f"attendance_{self.p1}": "attended"})).data)
         self.assert_db_error(psycopg.errors.UniqueViolation,
                              "INSERT INTO match_results (match_id, home_score, away_score) VALUES (%s, 1, 1)", (mid,))
         self.db("DELETE FROM matches WHERE match_id = %s", (mid,))
@@ -531,26 +626,42 @@ class MatchesTest(unittest.TestCase):
 
     def test_result_rollback_after_database_error(self):
         mid = self.create()
+        self.join(mid)
         self.past(mid)
+        path = f"/matches/{mid}/result"
+        valid = self.scores(**{f"attendance_{self.p1}": "attended"})
+        trigger = """CREATE TRIGGER test_attendance_error BEFORE UPDATE ON match_participants
+                     FOR EACH ROW EXECUTE FUNCTION test_attendance_error()"""
         with psycopg.connect(self.url) as conn:
             conn.execute("""CREATE FUNCTION test_attendance_error() RETURNS trigger LANGUAGE plpgsql AS $$
-                            BEGIN RAISE check_violation USING MESSAGE = 'Test failure after score insert'; END $$""")
-            conn.execute("CREATE TRIGGER test_attendance_error BEFORE UPDATE ON match_participants FOR EACH ROW EXECUTE FUNCTION test_attendance_error()")
+                            BEGIN RAISE check_violation USING MESSAGE = 'Test failure during attendance update'; END $$""")
+            conn.execute(trigger)
         try:
-            self.post(f"/matches/{mid}/result", self.scores())
+            self.post(path, valid)
             self.assertEqual(self.one("SELECT COUNT(*) AS n FROM match_results")["n"], 0)
             self.assertEqual(self.match(mid)["status"], "open")
-            self.assertEqual(self.one("SELECT status FROM match_participants WHERE match_id = %s", (mid,))["status"], "joined")
-        finally:
+            self.assertEqual({p["status"] for p in self.db("SELECT status FROM match_participants WHERE match_id = %s", (mid,))}, {"joined"})
+
             self.db("DROP TRIGGER test_attendance_error ON match_participants")
+            self.assertIn(b"Result and attendance saved", self.post(path, valid).data)
+            saved = self.one("SELECT * FROM match_results WHERE match_id = %s", (mid,))
+            self.db(trigger)
+            attendance_only = self.scores(home_score="", away_score="", **{f"attendance_{self.p1}": "no_show"})
+            self.post(path, attendance_only)
+            self.assertEqual(self.one("SELECT * FROM match_results WHERE match_id = %s", (mid,)), saved)
+            self.assertEqual(self.match(mid)["status"], "completed")
+            self.assertEqual({p["status"] for p in self.db("SELECT status FROM match_participants WHERE match_id = %s", (mid,))}, {"attended"})
+        finally:
+            self.db("DROP TRIGGER IF EXISTS test_attendance_error ON match_participants")
             self.db("DROP FUNCTION test_attendance_error()")
 
     def test_result_uses_account_deletion_lock_order(self):
         mid = self.create()
+        self.join(mid)
         self.past(mid)
         with psycopg.connect(self.url) as blocker, ThreadPoolExecutor(max_workers=1) as pool:
             blocker.execute("SELECT 1 FROM users WHERE user_id = %s FOR UPDATE", (self.host,))
-            future = pool.submit(self.post, f"/matches/{mid}/result", self.scores())
+            future = pool.submit(self.post, f"/matches/{mid}/result", self.scores(**{f"attendance_{self.p1}": "attended"}))
             waiting = 0
             deadline = time.monotonic() + 10
             try:
