@@ -457,6 +457,43 @@ def seed(conn):
             (*row[:5], RNG.random() < 0.01, row[5]))
         sent += 1
 
+    # One report-ready demo match after all random data has been generated.
+    # Keep existing records and choose a free interval within the reporting window.
+    demo_id, demo_city = cur.execute("SELECT user_id, city FROM users WHERE username = 'demo'").fetchone()
+    demo_venues = [v for v in venues if v["city"] == demo_city and (demo_id, v["sport"]) in skill]
+    demo_venues.sort(key=lambda v: (v["sport"] != "Tennis", sport_info[v["sport"]][0] != 1, v["id"]))
+    for hours in range(1, 47):
+        end = NOW - timedelta(hours=hours)
+        start = end - timedelta(hours=1)
+        overlapping = [m for m in matches if m["status"] != "cancelled" and m["start"] < end and m["end"] > start]
+        busy_players = {p for m in overlapping for p in m["roster"]}
+        busy_venues = {m["venue"]["id"] for m in overlapping}
+        if demo_id in busy_players:
+            continue
+        for venue in demo_venues:
+            if venue["id"] in busy_venues:
+                continue
+            sport = venue["sport"]
+            opponents = [p for p in players(demo_city, sport) if p != demo_id and p not in busy_players]
+            if not opponents:
+                continue
+            opponent = opponents[0]
+            levels = (skill[(demo_id, sport)], skill[(opponent, sport)])
+            cur.execute(
+                """INSERT INTO matches (venue_id, organizer_id, title, start_time, end_time,
+                                         capacity, min_skill, max_skill, status)
+                   VALUES (%s, %s, 'Demo - Match awaiting report', %s, %s, 2, %s, %s, 'completed')
+                   RETURNING match_id""",
+                (venue["id"], demo_id, start, end, min(levels), max(levels)))
+            match_id = cur.fetchone()[0]
+            cur.executemany(
+                """INSERT INTO match_participants (match_id, user_id, side, status, joined_at)
+                   VALUES (%s, %s, %s, 'joined', %s)""",
+                [(match_id, demo_id, "home", start - timedelta(hours=1)),
+                 (match_id, opponent, "away", start - timedelta(hours=1))])
+            return
+    raise RuntimeError("No available demo match within the 48-hour reporting window.")
+
 
 def main():
     load_dotenv()

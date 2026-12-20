@@ -67,6 +67,16 @@ def now():
     return query("SELECT clock_timestamp()::timestamp AS t", one=True)["t"]
 
 
+@bp.before_app_request
+def complete_finished_matches():
+    if request.endpoint is None or request.endpoint == "static":
+        return
+    execute("""UPDATE matches SET status = 'completed'
+               WHERE status IN ('open', 'full') AND end_time <= LOCALTIMESTAMP""")
+    # Finish this maintenance transaction before routes acquire their user and match locks.
+    get_db().commit()
+
+
 def status_for_display(match, current):
     if match["status"] in ("open", "full") and match["end_time"] <= current:
         return "completed"
@@ -180,6 +190,8 @@ def edit(match_id):
             raise MatchError("Venue and times cannot change after another player has joined.")
         if values["capacity"] < len(joined):
             raise MatchError("Capacity cannot be less than the current participant count.")
+        if values["capacity"] == 2 and len(joined) == 2 and joined[0]["side"] == joined[1]["side"]:
+            raise MatchError("A two-player match requires one player on each side.")
         if (match["home_team_id"] is not None or match["away_team_id"] is not None) and values["venue_id"] != match["venue_id"]:
             old_sport = query("SELECT sport_id FROM venues WHERE venue_id = %s", (match["venue_id"],), one=True)
             new_sport = query("SELECT sport_id FROM venues WHERE venue_id = %s", (values["venue_id"],), one=True)
@@ -231,6 +243,8 @@ def join(match_id):
         side = request.form.get("side", "")
         if side not in ("home", "away"):
             raise MatchError("Choose the home or away side.")
+        if match["capacity"] == 2 and any(p["side"] == side for p in joined):
+            raise MatchError("A two-player match requires one player on each side.")
         if match["home_team_id"] is not None or match["away_team_id"] is not None:
             if match["home_team_id"] is None or match["away_team_id"] is None:
                 raise MatchError("This team match has a missing team and must be cancelled.")
@@ -287,23 +301,36 @@ def result(match_id):
         score = query("SELECT * FROM match_results WHERE match_id = %s", (match_id,), one=True)
         if request.method == "GET":
             return render_template("matches/result.html", match=match, players=joined, score=score)
-        home = number(request.form.get("home_score"), "Home score", 0, 32767)
-        away = number(request.form.get("away_score"), "Away score", 0, 32767)
         expected = {"attendance_" + str(p["user_id"]) for p in joined}
         supplied = {key for key in request.form if key.startswith("attendance_")}
         if supplied != expected or any(request.form[key] not in ("attended", "no_show") for key in expected):
             raise MatchError("Record attended or no_show for every participant, and only participants.")
-        # Repeated submission corrects the one existing result; recorded_at remains unchanged.
-        execute("""INSERT INTO match_results (match_id, home_score, away_score, recorded_by)
-                   VALUES (%s, %s, %s, %s) ON CONFLICT (match_id) DO UPDATE
-                   SET home_score = EXCLUDED.home_score, away_score = EXCLUDED.away_score,
-                       updated_at = clock_timestamp()::timestamp""", (match_id, home, away, g.user["user_id"]))
+        attended_sides = {p["side"] for p in joined if request.form[f"attendance_{p['user_id']}"] == "attended"}
+        played = attended_sides == {"home", "away"}
+        home = request.form.get("home_score", "").strip()
+        away = request.form.get("away_score", "").strip()
+        if played:
+            home = number(home, "Home score", 0, 32767)
+            away = number(away, "Away score", 0, 32767)
+            # Repeated submission corrects the one existing result; recorded_at remains unchanged.
+            execute("""INSERT INTO match_results (match_id, home_score, away_score, recorded_by)
+                       VALUES (%s, %s, %s, %s) ON CONFLICT (match_id) DO UPDATE
+                       SET home_score = EXCLUDED.home_score, away_score = EXCLUDED.away_score,
+                           updated_at = clock_timestamp()::timestamp""", (match_id, home, away, g.user["user_id"]))
+        elif home or away:
+            raise MatchError("A score requires at least one Attended player on each side. Leave scores blank to save attendance only.")
+        else:
+            # A correction can establish that an earlier reported score was never played.
+            execute("DELETE FROM match_results WHERE match_id = %s", (match_id,))
         for p in joined:
             execute("UPDATE match_participants SET status = %s WHERE match_id = %s AND user_id = %s",
                     (request.form["attendance_" + str(p["user_id"])], match_id, p["user_id"]))
         execute("UPDATE matches SET status = 'completed' WHERE match_id = %s", (match_id,))
     conn.commit()
-    flash("Result and attendance saved.", "success")
+    if played:
+        flash("Result and attendance saved.", "success")
+    else:
+        flash("Attendance saved. No score was recorded.", "success")
     return redirect(url_for("matches.detail", match_id=match_id))
 
 
@@ -366,24 +393,33 @@ def history():
     view = request.args.get("view", "all")
     if view not in ("all", "organized", "joined"):
         view = "all"
-    statement = """SELECT * FROM (
+    statement = """WITH history_matches AS (
                    SELECT m.*, v.name AS venue_name, v.city, s.name AS sport_name,
                           r.home_score, r.away_score, p.status AS attendance,
                           (m.organizer_id IS NOT DISTINCT FROM %(uid)s) AS is_organizer,
-                          (m.organizer_id IS NOT DISTINCT FROM %(uid)s
-                           AND m.status IN ('open', 'full', 'completed')
-                           AND CURRENT_TIMESTAMP::timestamp BETWEEN m.end_time AND m.end_time + INTERVAL '48 hours'
-                           AND (r.match_id IS NULL OR EXISTS (
-                                SELECT 1 FROM match_participants pending
-                                WHERE pending.match_id = m.match_id AND pending.status = 'joined'
-                           ))) AS needs_report,
-                          m.end_time + INTERVAL '48 hours' AS report_due_at,
-                          (SELECT COUNT(*) FROM match_participants x WHERE x.match_id = m.match_id) AS participant_count
+                          (m.status = 'completed' AND r.match_id IS NULL
+                           AND stats.participant_count > 0 AND stats.pending_count = 0
+                           AND (stats.home_attended = 0 OR stats.away_attended = 0)) AS not_played,
+                          stats.participant_count, stats.pending_count
                    FROM matches m JOIN venues v USING (venue_id) JOIN sports s USING (sport_id)
                    LEFT JOIN match_results r USING (match_id)
                    LEFT JOIN match_participants p ON p.match_id = m.match_id AND p.user_id = %(uid)s
+                   CROSS JOIN LATERAL (
+                       SELECT COUNT(*) AS participant_count,
+                              COUNT(*) FILTER (WHERE status = 'joined') AS pending_count,
+                              COUNT(*) FILTER (WHERE side = 'home' AND status = 'attended') AS home_attended,
+                              COUNT(*) FILTER (WHERE side = 'away' AND status = 'attended') AS away_attended
+                       FROM match_participants WHERE match_id = m.match_id
+                   ) stats
                    WHERE p.user_id IS NOT NULL OR m.organizer_id = %(uid)s
-                   ) AS history_matches
+                   ), report_matches AS (
+                   SELECT *, (is_organizer AND status IN ('open', 'full', 'completed')
+                              AND CURRENT_TIMESTAMP::timestamp BETWEEN end_time AND end_time + INTERVAL '48 hours'
+                              AND (pending_count > 0 OR (home_score IS NULL AND NOT not_played))) AS needs_report,
+                             end_time + INTERVAL '48 hours' AS report_due_at
+                   FROM history_matches
+                   )
+                   SELECT * FROM report_matches
                    WHERE %(view)s = 'all'
                       OR (%(view)s = 'organized' AND is_organizer)
                       OR (%(view)s = 'joined' AND NOT is_organizer)
@@ -405,7 +441,11 @@ def detail(match_id):
     joined = players(match_id)
     score = query("SELECT * FROM match_results WHERE match_id = %s", (match_id,), one=True)
     current = now()
+    not_played = (match["status"] == "completed" and score is None and bool(joined)
+                  and all(p["status"] != "joined" for p in joined)
+                  and {p["side"] for p in joined if p["status"] == "attended"} != {"home", "away"})
     return render_template("matches/detail.html", match=match, venue=venue, players=joined, score=score,
+                           not_played=not_played,
                            display_status=status_for_display(match, current),
                            mine=g.user is not None and any(p["user_id"] == g.user["user_id"] for p in joined),
                            editable=match["status"] in ("open", "full") and match["start_time"] > current,
