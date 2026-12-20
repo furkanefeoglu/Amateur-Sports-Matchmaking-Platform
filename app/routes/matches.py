@@ -67,6 +67,16 @@ def now():
     return query("SELECT clock_timestamp()::timestamp AS t", one=True)["t"]
 
 
+@bp.before_app_request
+def complete_finished_matches():
+    if request.endpoint is None or request.endpoint == "static":
+        return
+    execute("""UPDATE matches SET status = 'completed'
+               WHERE status IN ('open', 'full') AND end_time <= LOCALTIMESTAMP""")
+    # Finish this maintenance transaction before routes acquire their user and match locks.
+    get_db().commit()
+
+
 def status_for_display(match, current):
     if match["status"] in ("open", "full") and match["end_time"] <= current:
         return "completed"

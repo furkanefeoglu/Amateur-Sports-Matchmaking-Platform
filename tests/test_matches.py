@@ -456,7 +456,7 @@ class MatchesTest(unittest.TestCase):
         self.assertIn(b"2 : 1", history)
         self.assertNotIn(b"Report pending", history)
 
-    def test_finished_match_display_does_not_require_a_result(self):
+    def test_finished_match_is_completed_without_a_result(self):
         mid = self.create(capacity=2)
         self.join(mid)
         host = self.client(self.host)
@@ -469,7 +469,7 @@ class MatchesTest(unittest.TestCase):
             self.assertIn(b"Status: <b>Completed</b>", details)
             self.assertIn(b"Result not recorded", details)
             self.assertIn("Completed · Result not recorded".encode(), client.get("/matches/history").data)
-        self.assertEqual(self.match(mid)["status"], "full")
+        self.assertEqual(self.match(mid)["status"], "completed")
         self.assertEqual(self.one("SELECT COUNT(*) AS n FROM match_results")["n"], 0)
 
         self.teams(mid)
@@ -477,10 +477,33 @@ class MatchesTest(unittest.TestCase):
             self.db("UPDATE matches SET status = %s WHERE match_id = %s", (status, mid))
             details = host.get(detail_path).data
             self.assertIn(f"Status: <b>{status.capitalize()}</b>".encode(), details)
+            self.assertEqual(self.match(mid)["status"], status)
             self.assertNotIn(b"Result not recorded", details)
             history = host.get("/matches/history").data
             self.assertIn(status.capitalize().encode(), history)
             self.assertNotIn(b"Result not recorded", history)
+
+    def test_finished_matches_complete_before_non_match_pages(self):
+        first = self.create(title="Ended open match")
+        second = self.create(uid=self.p1, venue_id=self.venues[1], capacity=2, title="Ended full match")
+        self.join(second, self.p2)
+        future = self.create(uid=self.p3, venue_id=self.venues[2], title="Future match")
+        self.past(first, 2)
+        self.past(second)
+        self.assertEqual(self.match(first)["status"], "open")
+        self.assertEqual(self.match(second)["status"], "full")
+
+        # Opening the home page also persists the elapsed match statuses.
+        self.assertEqual(self.client().get("/").status_code, 200)
+        self.assertEqual(self.match(first)["status"], "completed")
+        self.assertEqual(self.match(second)["status"], "completed")
+        self.assertEqual(self.match(future)["status"], "open")
+        self.assertEqual(self.one("SELECT COUNT(*) AS n FROM match_results")["n"], 0)
+        self.assertEqual({p["status"] for p in self.db("SELECT status FROM match_participants WHERE match_id IN (%s, %s)", (first, second))}, {"joined"})
+        history = self.client(self.host).get("/matches/history").data
+        self.assertIn(b"Report pending", history)
+        self.assertIn(f'/matches/{first}/result'.encode(), history)
+        self.assertEqual(self.match(first)["status"], "completed")
 
     def test_result_rejections_are_atomic(self):
         mid = self.create()
@@ -494,7 +517,8 @@ class MatchesTest(unittest.TestCase):
                      {**valid, f"attendance_{self.host}": "joined"}, self.scores(), {"home_score": 1, "away_score": 1}):
             self.post(f"/matches/{mid}/result", data)
             self.assertEqual(self.one("SELECT COUNT(*) AS n FROM match_results")["n"], 0)
-            self.assertEqual(self.match(mid)["status"], "open")
+            self.assertEqual(self.match(mid)["status"], "completed")
+            self.assertEqual({p["status"] for p in self.db("SELECT status FROM match_participants WHERE match_id = %s", (mid,))}, {"joined"})
         self.past(mid, 49)
         self.assertIn(b"48 hours", self.post(f"/matches/{mid}/result", valid).data)
         self.past(mid)
@@ -639,7 +663,7 @@ class MatchesTest(unittest.TestCase):
         try:
             self.post(path, valid)
             self.assertEqual(self.one("SELECT COUNT(*) AS n FROM match_results")["n"], 0)
-            self.assertEqual(self.match(mid)["status"], "open")
+            self.assertEqual(self.match(mid)["status"], "completed")
             self.assertEqual({p["status"] for p in self.db("SELECT status FROM match_participants WHERE match_id = %s", (mid,))}, {"joined"})
 
             self.db("DROP TRIGGER test_attendance_error ON match_participants")

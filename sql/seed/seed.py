@@ -482,7 +482,7 @@ def seed(conn):
             cur.execute(
                 """INSERT INTO matches (venue_id, organizer_id, title, start_time, end_time,
                                          capacity, min_skill, max_skill, status)
-                   VALUES (%s, %s, 'Demo - Match awaiting report', %s, %s, 2, %s, %s, 'full')
+                   VALUES (%s, %s, 'Demo - Match awaiting report', %s, %s, 2, %s, %s, 'completed')
                    RETURNING match_id""",
                 (venue["id"], demo_id, start, end, min(levels), max(levels)))
             match_id = cur.fetchone()[0]
