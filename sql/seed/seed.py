@@ -302,6 +302,16 @@ def seed(conn):
         m = {"id": mid, "sport": sport, "status": status, "start": start, "end": start + duration,
              "organizer": organizer, "roster": [p for p, _ in roster], "venue": venue}
         if status == "completed" and RNG.random() < 0.9:
+            # A score means the match was played: at least one player attended on each side
+            # (the same rule the result form uses).
+            cur.execute(
+                """UPDATE match_participants mp SET status = 'attended'
+                   WHERE mp.match_id = %s
+                     AND mp.user_id = (SELECT MIN(x.user_id) FROM match_participants x
+                                       WHERE x.match_id = mp.match_id AND x.side = mp.side)
+                     AND NOT EXISTS (SELECT 1 FROM match_participants y
+                                     WHERE y.match_id = mp.match_id AND y.side = mp.side
+                                       AND y.status = 'attended')""", (mid,))
             h, a = score(sport)
             recorded = m["end"] + timedelta(minutes=RNG.randint(10, 600))
             updated = recorded + timedelta(hours=RNG.randint(1, 20)) if RNG.random() < 0.1 else recorded
@@ -309,6 +319,11 @@ def seed(conn):
                 """INSERT INTO match_results (match_id, home_score, away_score, recorded_by, recorded_at, updated_at)
                    VALUES (%s, %s, %s, %s, %s, %s)""",
                 (mid, h, a, organizer, recorded, updated))
+        elif status == "completed":
+            # The other completed matches were not played: the away side did not show up,
+            # so attendance is recorded without a score.
+            cur.execute("""UPDATE match_participants SET status = 'no_show'
+                           WHERE match_id = %s AND side = 'away'""", (mid,))
         matches.append(m)
         return m
 

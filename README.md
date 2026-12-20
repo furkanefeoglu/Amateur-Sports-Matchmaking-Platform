@@ -23,7 +23,7 @@ Requirements: Python 3.10+ and PostgreSQL 16 running locally.
 1. Clone the repository and open a terminal in its folder.
 2. Install the packages: `pip install -r requirements.txt`
 3. Copy `.env.example` to `.env` and write your PostgreSQL password in `DATABASE_URL`.
-4. Create the database, the 13 tables and the sample data: `python scripts/setup_db.py`
+4. Create the database, the 15 tables and the sample data: `python scripts/setup_db.py`
 5. Start the app: `python run.py` and open http://127.0.0.1:5000
 
 Running step 4 again rebuilds the database from scratch. Demo accounts: **admin** (administrator) and **demo**
