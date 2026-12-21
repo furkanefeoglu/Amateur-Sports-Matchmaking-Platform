@@ -1,5 +1,5 @@
 """Match management and Q-04 (Ege Küçük; FR-10, FR-11, FR-12)."""
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 import psycopg
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
@@ -11,6 +11,10 @@ bp = Blueprint("matches", __name__, url_prefix="/matches")
 NAV = [{"label": "Matches", "endpoint": "matches.index", "show": "all", "order": 40},
        {"label": "Match finder (Q-04)", "endpoint": "matches.finder", "show": "user", "order": 64},
        {"label": "My matches", "endpoint": "matches.history", "show": "user", "order": 41}]
+
+
+MAX_MATCH_HOURS = 4            # a booking longer than this would block a venue for too long (audit D-4)
+ANSWER_HOURS_BEFORE_START = 24  # team match proposals not answered by then are cancelled (audit D-4)
 
 
 class MatchError(Exception):
@@ -71,10 +75,29 @@ def now():
 def complete_finished_matches():
     if request.endpoint is None or request.endpoint == "static":
         return
+    # Audit D-5: a cheap indexed check first; the UPDATE (a write and a commit) only runs when a
+    # match has really ended, not on every request.
+    due = query("""SELECT EXISTS (SELECT 1 FROM matches
+                                  WHERE status IN ('open', 'full') AND end_time <= LOCALTIMESTAMP) AS due""",
+                one=True)["due"]
+    if not due:
+        get_db().commit()  # ends the read-only transaction (writes nothing) before the route starts its own
+        return
     execute("""UPDATE matches SET status = 'completed'
                WHERE status IN ('open', 'full') AND end_time <= LOCALTIMESTAMP""")
     # Finish this maintenance transaction before routes acquire their user and match locks.
     get_db().commit()
+
+
+def release_expired_proposals(venue_id, start_time, end_time):
+    """Audit D-4: a team proposal that was not answered 24 hours before its start can no longer be
+    accepted, so it must not keep holding the venue. Cancel such proposals for this slot before
+    a new match or proposal is inserted (called inside the creating transaction)."""
+    execute("""UPDATE matches SET status = 'cancelled'
+               WHERE status = 'pending' AND venue_id = %s
+                 AND start_time <= LOCALTIMESTAMP + %s
+                 AND start_time < %s AND end_time > %s""",
+            (venue_id, timedelta(hours=ANSWER_HOURS_BEFORE_START), end_time, start_time))
 
 
 def status_for_display(match, current):
@@ -133,6 +156,8 @@ def read_form():
         raise MatchError("Enter valid local start and end times without a timezone offset.")
     if values["end_time"] <= values["start_time"]:
         raise MatchError("End time must be after start time.")
+    if values["end_time"] - values["start_time"] > timedelta(hours=MAX_MATCH_HOURS):
+        raise MatchError(f"A match can last at most {MAX_MATCH_HOURS} hours.")
     if values["start_time"] <= now():
         raise MatchError("The match must start in the future.")
     if values["min_skill"] > values["max_skill"]:
@@ -160,6 +185,7 @@ def create():
         uid = g.user["user_id"]
         eligible(uid, values["venue_id"], values["min_skill"], values["max_skill"])
         available(uid, values["start_time"], values["end_time"])
+        release_expired_proposals(values["venue_id"], values["start_time"], values["end_time"])
         values["organizer_id"] = uid
         mid = execute("""INSERT INTO matches
                          (venue_id, organizer_id, title, start_time, end_time, capacity, min_skill, max_skill)

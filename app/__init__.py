@@ -9,21 +9,62 @@ where show is "all", "guest" (logged out), "user" (logged in) or "admin".
 import importlib
 import os
 import pkgutil
+from urllib.parse import urlsplit
 
 from dotenv import load_dotenv
-from flask import Flask, g
+from flask import Flask, abort, g, request
+
+# values that were published in this repository or are too easy to guess
+WEAK_SECRET_KEYS = {"change-me", "dev-only-secret", "dev", "secret", "changeme"}
+
+# sent with every response (browser-side protection, see docs/milestone4/security_fixes.md)
+SECURITY_HEADERS = {
+    "Content-Security-Policy": ("default-src 'self'; script-src 'self' 'unsafe-inline'; "
+                                "style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; "
+                                "base-uri 'self'; form-action 'self'; frame-ancestors 'none'"),
+    "X-Frame-Options": "DENY",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "same-origin",
+}
 
 
-def create_app():
+def create_app(database_url=None):
+    """database_url: the connection of the web application (run.py passes APP_DATABASE_URL);
+    without it DATABASE_URL is used (tests and scripts)."""
     load_dotenv()
     app = Flask(__name__)
-    app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-only-secret")
-    app.config["DATABASE_URL"] = os.environ.get("DATABASE_URL")
+    secret = os.environ.get("SECRET_KEY", "").strip()
+    if len(secret) < 16 or secret.lower() in WEAK_SECRET_KEYS:
+        # a known key lets anyone sign a session cookie for any user
+        raise RuntimeError(
+            "SECRET_KEY is missing or too weak. Put a random value in .env, for example the output of:\n"
+            "    python -c \"import secrets; print(secrets.token_hex(32))\"")
+    app.config["SECRET_KEY"] = secret
+    app.config["DATABASE_URL"] = database_url or os.environ.get("DATABASE_URL")
     # the session cookie is not sent with POST requests coming from other sites (CSRF protection)
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
     app.config["SESSION_COOKIE_HTTPONLY"] = True
+    app.config["SESSION_COOKIE_SECURE"] = os.environ.get("SESSION_COOKIE_SECURE") == "1"
+    # no mail server: the reset link is shown on the page only when this is switched on explicitly
+    app.config["SHOW_RESET_LINK"] = os.environ.get("SHOW_RESET_LINK") == "1"
     if not app.config["DATABASE_URL"]:
         raise RuntimeError("DATABASE_URL is not set. Copy .env.example to .env and fill it in.")
+
+    @app.before_request
+    def same_origin_only():
+        """CSRF protection: a state-changing request must come from a page of this site.
+        Browsers send Origin (or at least Referer) with form posts; a different host is refused."""
+        if request.method in ("POST", "PUT", "PATCH", "DELETE"):
+            source = request.headers.get("Origin") or request.headers.get("Referer")
+            if source and (source == "null" or urlsplit(source).netloc != request.host):
+                g.user = None  # runs before the login hook; the error page is shown as to a guest
+                abort(403)
+
+    @app.after_request
+    def security_headers(response):
+        for name, value in SECURITY_HEADERS.items():
+            response.headers.setdefault(name, value)
+        return response
 
     from . import auth, db
     db.init_app(app)

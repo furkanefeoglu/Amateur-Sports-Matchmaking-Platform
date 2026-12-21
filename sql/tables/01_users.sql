@@ -2,6 +2,7 @@
 -- Owner: Furkan Efeoğlu
 -- Registered accounts of players, organizers, team captains and admins.
 -- Requirements: FR-01, FR-02, FR-16, NFR-01, NFR-06
+-- Failed logins are counted per account and IP address in login_attempts (16_login_attempts.sql).
 
 CREATE TABLE users (
     user_id             SERIAL       PRIMARY KEY,
@@ -17,9 +18,8 @@ CREATE TABLE users (
     role                VARCHAR(10)  NOT NULL DEFAULT 'user'
                         CHECK (role IN ('user', 'admin')),
     is_active           BOOLEAN      NOT NULL DEFAULT TRUE,     -- FALSE = suspended by an admin (FR-16)
-    failed_login_count  SMALLINT     NOT NULL DEFAULT 0
-                        CHECK (failed_login_count >= 0),        -- consecutive failed logins (NFR-06)
-    locked_until        TIMESTAMP,                              -- set for 15 minutes after 5 failed logins
+    session_version     INTEGER      NOT NULL DEFAULT 0
+                        CHECK (session_version >= 0),           -- +1 on a password change: older sessions end
     created_at          TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     -- a birth date cannot be in the future (before the registration date) or unrealistically old
     CHECK (birth_date IS NULL OR (birth_date >= DATE '1900-01-01' AND birth_date < created_at::date))

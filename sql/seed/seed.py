@@ -113,20 +113,21 @@ def seed(conn):
         created = NOW - timedelta(days=RNG.randint(90, 420), minutes=RNG.randint(0, 1440))
         role = "admin" if i < 2 else "user"
         is_active = not (5 <= i < 9)  # 4 suspended users
-        failed = 0
-        locked_until = None
-        if i in (20, 21):  # one locked right now, one with a few failed attempts
-            failed = 5 if i == 20 else 2
-            locked_until = NOW + timedelta(minutes=10) if i == 20 else None
         birth = fake.date_of_birth(minimum_age=18, maximum_age=45) if RNG.random() < 0.8 else None
         bio = fake.sentence(nb_words=10) if RNG.random() < 0.4 else None
         cur.execute(
             """INSERT INTO users (username, email, password_hash, full_name, city, birth_date, bio, role,
-                                  is_active, failed_login_count, locked_until, created_at)
-               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING user_id""",
+                                  is_active, created_at)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING user_id""",
             (username, f"{username}@example.com", pw_hash, f"{first} {last}", city, birth, bio, role,
-             is_active, failed, locked_until, created))
+             is_active, created))
         users.append({"id": cur.fetchone()[0], "city": city, "created": created, "active": is_active})
+        if i in (20, 21):  # one account locked for one IP address right now, one with a few failed attempts
+            cur.execute(
+                """INSERT INTO login_attempts (account_key, ip_address, failed_count, locked_until, last_failed_at)
+                   VALUES (%s, '203.0.113.7', %s, %s, %s)""",
+                (f"user:{users[-1]['id']}", 0 if i == 20 else 2,
+                 NOW + timedelta(minutes=10) if i == 20 else None, NOW - timedelta(minutes=2)))
     user_by_id = {u["id"]: u for u in users}
 
     # ---------- user_sport_profiles ----------
@@ -527,7 +528,10 @@ def main():
                UNION ALL SELECT 'match_results', COUNT(*) FROM match_results
                UNION ALL SELECT 'team_requests', COUNT(*) FROM team_requests
                UNION ALL SELECT 'player_reviews', COUNT(*) FROM player_reviews
-               UNION ALL SELECT 'messages', COUNT(*) FROM messages""")
+               UNION ALL SELECT 'messages', COUNT(*) FROM messages
+               UNION ALL SELECT 'venue_booking_prices', COUNT(*) FROM venue_booking_prices
+               UNION ALL SELECT 'message_reads', COUNT(*) FROM message_reads
+               UNION ALL SELECT 'login_attempts', COUNT(*) FROM login_attempts""")
         for table, n in cur.fetchall():
             print(f"  {table:<22} {n:>6}")
     print(f"Sample data inserted. Every demo account's password is '{DEMO_PASSWORD}'.")

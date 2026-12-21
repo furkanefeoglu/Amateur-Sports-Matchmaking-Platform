@@ -5,7 +5,7 @@ FR-19 (transfer captaincy), FR-20 (propose / accept / reject a team match), NFR-
 Tables: teams, team_members, matches, match_participants, match_results, player_reviews, sports, venues.
 Raw, parameterized SQL only.
 """
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import psycopg
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
@@ -13,6 +13,7 @@ from flask import Blueprint, abort, flash, g, redirect, render_template, request
 from ..auth import login_required
 from ..cities import CITIES
 from ..db import execute, get_db, load_query, query
+from .matches import ANSWER_HOURS_BEFORE_START, MAX_MATCH_HOURS, MatchError, available, eligible, release_expired_proposals
 
 bp = Blueprint("teams", __name__, url_prefix="/teams")
 NAV = [
@@ -137,6 +138,10 @@ def member_count(team_id):
 def like_pattern(text):
     """ILIKE pattern that matches the text anywhere; % and _ typed by the user are literal."""
     return "%" + text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+
+
+# limits so that unanswered proposals cannot keep a venue booked (security audit D-4)
+MAX_PENDING_PROPOSALS = 3     # pending proposals per home team at the same time
 
 
 def parse_dt(name):
@@ -572,6 +577,16 @@ def propose(team_id):
             flash("The match must end after it starts.", "error")
         elif start <= query("SELECT LOCALTIMESTAMP AS t", one=True)["t"]:
             flash("A team match must start in the future.", "error")
+        elif start <= query("SELECT LOCALTIMESTAMP + %s AS t", (timedelta(hours=ANSWER_HOURS_BEFORE_START),), one=True)["t"]:
+            flash(f"A team match must start at least {ANSWER_HOURS_BEFORE_START} hours later, "
+                  "so the other captain has time to answer.", "error")
+        elif end - start > timedelta(hours=MAX_MATCH_HOURS):
+            flash(f"A match can last at most {MAX_MATCH_HOURS} hours.", "error")
+        elif query("""SELECT COUNT(*) AS n FROM matches
+                      WHERE home_team_id = %s AND status = 'pending' AND start_time > LOCALTIMESTAMP + %s""",
+                   (team_id, timedelta(hours=ANSWER_HOURS_BEFORE_START)), one=True)["n"] >= MAX_PENDING_PROPOSALS:
+            flash(f"Your team already has {MAX_PENDING_PROPOSALS} unanswered proposals. "
+                  "Wait for an answer or withdraw one first.", "error")
         elif capacity is None or capacity < 2:
             flash("Capacity must be an integer of at least 2.", "error")
         elif min_skill is None or max_skill is None or not (1 <= min_skill <= max_skill <= 5):
@@ -582,6 +597,10 @@ def propose(team_id):
             conn = get_db()
             try:
                 with conn.transaction():
+                    # the proposing captain plays too: same skill and time rules as for any match (D-7)
+                    eligible(g.user["user_id"], venue_id, min_skill, max_skill)
+                    available(g.user["user_id"], start, end)
+                    release_expired_proposals(venue_id, start, end)
                     match_id = execute(
                         """INSERT INTO matches (venue_id, organizer_id, home_team_id, away_team_id,
                                                 title, start_time, end_time, capacity, min_skill, max_skill, status)
@@ -595,6 +614,9 @@ def propose(team_id):
                 conn.commit()
                 flash(f"Match proposed to {away['name']}. It stays pending until their captain answers.", "success")
                 return redirect(url_for("teams.detail", team_id=team_id))
+            except MatchError as error:  # captain's skill level or an overlapping match of the captain
+                conn.rollback()
+                flash(str(error), "error")
             except psycopg.errors.ExclusionViolation:
                 conn.rollback()
                 flash("That venue is already booked for an overlapping time.", "error")
@@ -609,7 +631,8 @@ def propose(team_id):
 
 def _pending_match(match_id):
     row = execute(
-        """SELECT m.match_id, m.status, m.start_time, m.home_team_id, m.away_team_id, m.title, m.organizer_id,
+        """SELECT m.match_id, m.status, m.start_time, m.end_time, m.venue_id, m.min_skill, m.max_skill,
+                  m.home_team_id, m.away_team_id, m.title, m.organizer_id,
                   ht.name AS home_name, at.name AS away_name,
                   ht.captain_id AS home_captain, at.captain_id AS away_captain
            FROM matches m
@@ -633,8 +656,16 @@ def accept_match(match_id):
         if match["status"] != "pending":
             flash("This proposal is no longer pending.", "error")
             return redirect(url_for("teams.detail", team_id=match["away_team_id"]))
-        if match["start_time"] <= query("SELECT LOCALTIMESTAMP AS t", one=True)["t"]:
-            flash("This proposal has expired because its start time has passed.", "error")
+        if match["start_time"] <= query("SELECT LOCALTIMESTAMP + %s AS t",
+                                        (timedelta(hours=ANSWER_HOURS_BEFORE_START),), one=True)["t"]:
+            flash(f"This proposal has expired: it had to be answered {ANSWER_HOURS_BEFORE_START} hours "
+                  "before the start.", "error")
+            return redirect(url_for("teams.detail", team_id=match["away_team_id"]))
+        try:  # the accepting captain plays too: same skill and time rules as for any match (D-7)
+            eligible(g.user["user_id"], match["venue_id"], match["min_skill"], match["max_skill"])
+            available(g.user["user_id"], match["start_time"], match["end_time"], match_id)
+        except MatchError as error:
+            flash(str(error), "error")
             return redirect(url_for("teams.detail", team_id=match["away_team_id"]))
         execute("""INSERT INTO match_participants (match_id, user_id, side, status)
                    VALUES (%s, %s, 'away', 'joined')

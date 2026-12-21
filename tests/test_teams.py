@@ -121,6 +121,10 @@ with psycopg.connect(TEST_URL) as conn:
                                   VALUES (%s, %s, 'Eren Open Delete', 'İstanbul') RETURNING team_id""",
                                (SPORT_A, CAP)).fetchone()[0]
     conn.execute("INSERT INTO team_members (team_id, user_id) VALUES (%s, %s)", (OPEN_DELETE, CAP))
+    # captains play in their team matches, so they need a profile for the sport (same rule as joining)
+    for uid in (CAP, MEM, OTH, STR):
+        conn.execute("""INSERT INTO user_sport_profiles (user_id, sport_id, skill_level) VALUES (%s, %s, 3)
+                        ON CONFLICT DO NOTHING""", (uid, SPORT_A))
 
 
 print("\n== Database constraints (teams, team_members)")

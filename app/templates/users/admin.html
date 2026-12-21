@@ -17,7 +17,7 @@
   <tr>
     <td><a href="{{ url_for('users.detail', user_id=u.user_id) }}">{{ u.username }}</a></td>
     <td>{{ u.full_name }}</td><td>{{ u.email }}</td><td>{{ u.city }}</td><td>{{ u.role }}</td>
-    <td>{% if not u.is_active %}<span class="badge warn">suspended</span>{% elif u.is_locked %}<span class="badge">locked</span>{% else %}active{% endif %}</td>
+    <td>{% if not u.is_active %}<span class="badge warn">suspended</span>{% elif u.is_locked %}<span class="badge">locked for one IP address</span>{% else %}active{% endif %}</td>
     <td>{% if u.role != 'admin' %}
       <form method="post" action="{{ url_for('users.set_status', user_id=u.user_id) }}">
         <input type="hidden" name="active" value="{{ '0' if u.is_active else '1' }}">

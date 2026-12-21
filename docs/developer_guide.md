@@ -7,7 +7,8 @@ This guide shows how to add your own routes without touching anyone else's files
 ```
 git checkout main
 git pull
-python scripts/setup_db.py      # rebuild the database with the latest sample data
+python scripts/setup_db.py      # rebuild the database with the latest sample data (needs DATABASE_URL,
+                                # APP_DATABASE_URL and SECRET_KEY in .env, see README step 3)
 git checkout -b m3/<your-name>-routes
 ```
 
@@ -164,5 +165,6 @@ At the TA meeting we were asked many "what happens if…" questions. Handle thes
 - Invalid IDs in the URL → 404, not a server error. Non-numeric form values → a message, not a crash.
 - Every list is paginated (20 rows); search terms with `%` or `_` do not break the query.
 
-Example test file: `tests/test_users_auth.py` (109 checks for Furkan's part; run `python tests/test_users_auth.py`).
+Example test file: `tests/test_users_auth.py` (116 checks for Furkan's part; run `python tests/test_users_auth.py`).
+Security tests for the whole site: `python tests/test_security.py` (see `docs/milestone4/security_fixes.md`).
 It builds a separate `_test` database, so your own data is not changed. You can copy its helpers for your own tests.

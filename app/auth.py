@@ -18,9 +18,11 @@ def load_logged_in_user():
         return
     if user_id is not None:
         user = query(
-            "SELECT user_id, username, full_name, city, role, is_active FROM users WHERE user_id = %s",
+            """SELECT user_id, username, full_name, city, role, is_active, session_version
+               FROM users WHERE user_id = %s""",
             (user_id,), one=True)
-        if user is None or not user["is_active"]:  # deleted or suspended since logging in
+        # deleted or suspended since logging in, or the password changed after this session started
+        if user is None or not user["is_active"] or session.get("sv", 0) != user["session_version"]:
             session.clear()
         else:
             g.user = user

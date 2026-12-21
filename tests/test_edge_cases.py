@@ -54,6 +54,7 @@ for r in rules:
             if resp.status_code >= 500: bad.append(f"{m} {url} -> {resp.status_code}")
 check("all", "no route returns 500 for huge / zero ids in the URL", not bad, "; ".join(bad[:8]))
 bad = []
+admin = client("admin")  # the sweep above also posted /logout; log in again so the form posts below really run
 for path, data in [("/profile/sports", {"sport_id": "99999999999", "skill_level": "3"}),
                    ("/profile/sports", {"sport_id": "-1", "skill_level": "3"}),
                    ("/requests/apply", {"team_id": "99999999999"}),

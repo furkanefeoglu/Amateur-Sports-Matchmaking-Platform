@@ -48,12 +48,27 @@ SET skill_level = 4, preferred_position = 'forward', updated_at = CURRENT_TIMEST
 WHERE user_id = (SELECT user_id FROM users WHERE username = 'demo.player')
   AND sport_id = (SELECT sport_id FROM sports WHERE name = 'Football');
 
--- UPDATE: failed login (the 5th failure locks the account for 15 minutes, NFR-06)
-UPDATE users
-SET failed_login_count = failed_login_count + 1,
-    locked_until = CASE WHEN failed_login_count + 1 >= 5 THEN NOW() + INTERVAL '15 minutes' ELSE locked_until END
-WHERE username = 'demo.player'
-RETURNING failed_login_count, locked_until;
+-- UPSERT: failed login for one account and IP address (NFR-06; audit O-2).
+-- The 5th failure within 15 minutes locks only this account + IP pair for 15 minutes.
+INSERT INTO login_attempts AS a (account_key, ip_address, failed_count, last_failed_at)
+SELECT 'user:' || user_id, '203.0.113.7', 1, LOCALTIMESTAMP FROM users WHERE username = 'demo.player'
+ON CONFLICT (account_key, ip_address) DO UPDATE
+SET failed_count = CASE WHEN a.last_failed_at < LOCALTIMESTAMP - INTERVAL '15 minutes' THEN 1
+                        WHEN a.failed_count + 1 >= 5 THEN 0
+                        ELSE a.failed_count + 1 END,
+    locked_until = CASE WHEN a.last_failed_at >= LOCALTIMESTAMP - INTERVAL '15 minutes' AND a.failed_count + 1 >= 5
+                        THEN LOCALTIMESTAMP + INTERVAL '15 minutes' ELSE a.locked_until END,
+    last_failed_at = LOCALTIMESTAMP
+RETURNING failed_count, locked_until;
+
+-- DELETE: successful login clears the counter for this account + IP pair
+DELETE FROM login_attempts
+WHERE account_key = (SELECT 'user:' || user_id FROM users WHERE username = 'demo.player')
+  AND ip_address = '203.0.113.7';
+
+-- UPDATE: password change or reset ends all old sessions (audit O-3)
+UPDATE users SET session_version = session_version + 1 WHERE username = 'demo.player'
+RETURNING session_version;
 
 -- UPDATE: admin suspends a user (FR-16)
 UPDATE users SET is_active = FALSE WHERE username = 'demo.player';

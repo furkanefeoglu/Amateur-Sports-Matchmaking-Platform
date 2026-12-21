@@ -63,7 +63,8 @@ def list_users():
 @bp.route("/users/<int:user_id>")
 def detail(user_id):
     user = query(
-        """SELECT user_id, username, email, full_name, city, birth_date, bio, role, is_active, created_at
+        """SELECT user_id, username, email, full_name, city, birth_date, bio, role, is_active, created_at,
+                  EXTRACT(YEAR FROM AGE(CURRENT_DATE, birth_date))::int AS age
            FROM users WHERE user_id = %s""", (user_id,), one=True)
     if user is None or (not user["is_active"] and not _is_admin()):
         abort(404)
@@ -240,6 +241,8 @@ def _read_profile_form():
 def add_sport():
     skill, position, error = _read_profile_form()
     sport_id = request.form.get("sport_id", type=int)
+    if sport_id is not None and not 1 <= sport_id <= 2_147_483_647:  # outside INTEGER: unknown sport, not a 500
+        sport_id = None
     if error or sport_id is None:
         flash(error or "Choose a sport.", "error")
     else:
@@ -363,8 +366,11 @@ def admin_users():
                  AND (%(status)s = '' OR (%(status)s = 'active') = is_active)"""
     total = query(f"SELECT COUNT(*) AS n FROM users {where}", params, one=True)["n"]
     rows = query(
-        f"""SELECT user_id, username, full_name, email, city, role, is_active, failed_login_count,
-                   locked_until > NOW() AS is_locked, created_at
+        f"""SELECT user_id, username, full_name, email, city, role, is_active,
+                   EXISTS (SELECT 1 FROM login_attempts a
+                           WHERE a.account_key = 'user:' || users.user_id
+                             AND a.locked_until > LOCALTIMESTAMP) AS is_locked,
+                   created_at
             FROM users {where}
             ORDER BY is_active, username
             LIMIT %(limit)s OFFSET %(offset)s""", params)

@@ -5,7 +5,11 @@
 <div class="card">
   <p><b>City:</b> {{ user.city }} &nbsp; <b>Role:</b> {{ user.role }}
      {% if not user.is_active %}&nbsp; <span class="badge warn">suspended</span>{% endif %}</p>
-  {% if user.birth_date %}<p><b>Birth date:</b> {{ user.birth_date.strftime('%d.%m.%Y') }}</p>{% endif %}
+  {% if user.birth_date %}
+    {# personal data: the full date only for the owner and admins, others see the age (KVKK) #}
+    {% if is_me or (g.user and g.user.role == 'admin') %}<p><b>Birth date:</b> {{ user.birth_date.strftime('%d.%m.%Y') }}</p>
+    {% elif user.age is not none %}<p><b>Age:</b> {{ user.age }}</p>{% endif %}
+  {% endif %}
   {% if user.bio %}<p>{{ user.bio }}</p>{% endif %}
   <p><b>Rating:</b> {% if rating.n %}{{ rating.avg }} / 5 from {{ rating.n }} reviews{% else %}no reviews yet{% endif %}</p>
   <p class="muted">Member since {{ user.created_at.strftime('%d.%m.%Y') }}</p>

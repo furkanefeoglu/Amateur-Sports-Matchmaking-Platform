@@ -7,13 +7,14 @@ bp = Blueprint("main", __name__)
 NAV = [{"label": "Home", "endpoint": "main.index", "show": "all", "order": 0}]
 
 TABLES = ["users", "user_sport_profiles", "password_reset_tokens", "sports", "venues", "messages", "teams",
-          "team_members", "matches", "match_participants", "match_results", "team_requests", "player_reviews"]
+          "team_members", "matches", "match_participants", "match_results", "team_requests", "player_reviews",
+          "venue_booking_prices", "message_reads", "login_attempts"]
 
 
 @bp.route("/")
 def index():
     version = query("SELECT version() AS v", one=True)["v"]
-    # one raw SQL statement that counts the rows of all 13 tables
+    # one raw SQL statement that counts the rows of all 16 tables
     counts = query(" UNION ALL ".join(
         f"SELECT '{t}' AS table_name, COUNT(*) AS row_count FROM {t}" for t in TABLES))
     upcoming = query(

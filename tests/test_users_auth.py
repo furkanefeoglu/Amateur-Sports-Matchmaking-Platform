@@ -100,8 +100,10 @@ check("invalid role is rejected", sql_error(
 check("birth date in the future is rejected", sql_error(
     "INSERT INTO users (username, email, password_hash, full_name, city, birth_date) VALUES ('f1', 'f1@example.com', 'h', 'X', 'Ankara', '2090-01-01')")
       == "CheckViolation")
-check("negative failed_login_count is rejected", sql_error(
-    "UPDATE users SET failed_login_count = -1 WHERE user_id = %s", (uid,)) == "CheckViolation")
+check("negative failed_count in login_attempts is rejected", sql_error(
+    "INSERT INTO login_attempts (account_key, ip_address, failed_count) VALUES ('user:1', '1.2.3.4', -1)") == "CheckViolation")
+check("negative session_version is rejected", sql_error(
+    "UPDATE users SET session_version = -1 WHERE user_id = %s", (uid,)) == "CheckViolation")
 check("skill level 0 and 6 are rejected",
       sql_error("UPDATE user_sport_profiles SET skill_level = 0 WHERE user_id = %s", (uid,)) == "CheckViolation"
       and sql_error("UPDATE user_sport_profiles SET skill_level = 6 WHERE user_id = %s", (uid,)) == "CheckViolation")
@@ -170,22 +172,44 @@ check("unknown user shows the same message",
       "Wrong username or password." in flashes(login(c, "nobody", "bad")))
 check("login works with e-mail in any case", "Welcome back!" in flashes(login(app.test_client(), "DEMO@example.com")))
 check("login works with username in other case", "Welcome back!" in flashes(login(app.test_client(), "Demo")))
-sql("UPDATE users SET failed_login_count = 0, locked_until = NULL WHERE username = 'demo'")
+DEMO_KEY = "user:" + str(one("SELECT user_id FROM users WHERE username = 'demo'"))
+LOCK = "SELECT locked_until FROM login_attempts WHERE account_key = %s AND ip_address = '127.0.0.1'"
+sql("DELETE FROM login_attempts")
 for _ in range(4):
     login(c, "demo", "bad")
-check("4 failures do not lock the account", one("SELECT locked_until FROM users WHERE username = 'demo'") is None)
+check("4 failures do not lock the account", one(LOCK, (DEMO_KEY,)) is None)
 r = login(c, "demo", "bad")
-check("5th failure locks the account for 15 minutes",
-      one("SELECT locked_until BETWEEN NOW() + INTERVAL '14 minutes' AND NOW() + INTERVAL '15 minutes' FROM users WHERE username = 'demo'"))
+check("5th failure locks the account for 15 minutes (for this IP address)",
+      one("SELECT locked_until BETWEEN LOCALTIMESTAMP + INTERVAL '14 minutes' AND LOCALTIMESTAMP + INTERVAL '15 minutes' "
+          "FROM login_attempts WHERE account_key = %s AND ip_address = '127.0.0.1'", (DEMO_KEY,)))
 r = login(c, "demo")
 check("correct password is refused while locked", any("Try again" in f for f in flashes(r)))
+other_ip = app.test_client()
+other_ip.environ_base["REMOTE_ADDR"] = "198.51.100.20"
+check("the owner can still log in from another IP address (no lock-out by strangers)",
+      "Welcome back!" in flashes(login(other_ip, "demo")))
 login(c, "demo", "bad")
 check("failures while locked do not extend the lock",
-      one("SELECT locked_until < NOW() + INTERVAL '15 minutes' AND failed_login_count = 0 FROM users WHERE username = 'demo'"))
-sql("UPDATE users SET locked_until = NOW() - INTERVAL '1 second' WHERE username = 'demo'")
+      one("SELECT locked_until < LOCALTIMESTAMP + INTERVAL '15 minutes' AND failed_count = 0 FROM login_attempts "
+          "WHERE account_key = %s AND ip_address = '127.0.0.1'", (DEMO_KEY,)))
+sql("UPDATE login_attempts SET locked_until = LOCALTIMESTAMP - INTERVAL '1 second' WHERE account_key = %s", (DEMO_KEY,))
 check("login works again after the lock expires", "Welcome back!" in flashes(login(c, "demo")))
-check("successful login resets the counter",
-      one("SELECT failed_login_count = 0 AND locked_until IS NULL FROM users WHERE username = 'demo'"))
+check("successful login resets the counter", one("SELECT COUNT(*) FROM login_attempts WHERE account_key = %s", (DEMO_KEY,)) == 0)
+c = app.test_client()
+for _ in range(5):
+    login(c, "nobody.here", "bad")
+check("unknown names are locked the same way (no hint that the account does not exist)",
+      any("Try again" in f for f in flashes(login(c, "nobody.here", "bad"))))
+import time as _time
+def _login_ms(name):
+    client = app.test_client(); client.environ_base["REMOTE_ADDR"] = "192.0.2.50"
+    t = _time.perf_counter(); login(client, name, "bad")
+    return (_time.perf_counter() - t) * 1000
+known = sorted(_login_ms("demo") for _ in range(3))[1]
+unknown = sorted(_login_ms("no.such.user") for _ in range(3))[1]
+check("an unknown name takes about as long as a wrong password (dummy hash check)", unknown > known * 0.5,
+      f"known {known:.0f} ms, unknown {unknown:.0f} ms")
+sql("DELETE FROM login_attempts")
 susp = one("SELECT username FROM users WHERE NOT is_active LIMIT 1")
 check("suspended user cannot log in", any("suspended" in f for f in flashes(login(app.test_client(), susp))))
 r = app.test_client().post("/login?next=//evil.com", data={"username": "demo", "password": "password123"})
@@ -290,6 +314,11 @@ def request_link(client, address):
     return m.group(1) if m else None
 
 
+app.config["SHOW_RESET_LINK"] = False
+check("the reset link is not shown on the page by default (it would let anyone take over an account)",
+      request_link(app.test_client(), email) is None)
+sql("DELETE FROM password_reset_tokens WHERE user_id = %s", (uid,))
+app.config["SHOW_RESET_LINK"] = True  # local demo mode (SHOW_RESET_LINK=1): the rest of the flow
 before = one("SELECT COUNT(*) FROM password_reset_tokens WHERE user_id = %s", (uid,))
 link1 = request_link(app.test_client(), email.upper())
 check("reset link is created for an e-mail in any case", link1 is not None)
@@ -307,7 +336,12 @@ r = cl.post(link1, data={"password": "short", "confirm": "short"}, follow_redire
 check("reset rejects a short password", any("8 characters" in f for f in flashes(r)))
 r = cl.post(link1, data={"password": "newpass123", "confirm": "other1234"}, follow_redirects=True)
 check("reset rejects different passwords", any("do not match" in f for f in flashes(r)))
+old_session = app.test_client()
+login(old_session, "demo")
+check("a session is open before the reset", "/login" not in old_session.get("/profile").headers["Location"])
 r = cl.post(link1, data={"password": "newpass123", "confirm": "newpass123"}, follow_redirects=True)
+check("sessions opened with the old password end after the reset",
+      "/login" in old_session.get("/profile").headers["Location"])
 check("valid reset changes the password", "Welcome back!" in flashes(login(app.test_client(), "demo", "newpass123")))
 r = cl.post(link1, data={"password": "again12345", "confirm": "again12345"}, follow_redirects=True)
 check("a used link cannot be used again", any("invalid, expired or already used" in f for f in flashes(r)))

@@ -1,14 +1,18 @@
 """Log in, log out and password reset (owner: Furkan Efeoğlu; FR-01, FR-16, NFR-01, NFR-06).
 
-Tables: users, password_reset_tokens. All SQL is raw and parameterized.
-- 5 failed logins in a row lock the account for 15 minutes.
+Tables: users, password_reset_tokens, login_attempts. All SQL is raw and parameterized.
+- 5 failed logins in a row from one IP address lock that account for 15 minutes for that IP address
+  (login_attempts), so a stranger cannot lock the owner out. Unknown names are counted the same way
+  and their password is checked against a dummy hash, so neither the message nor the response time
+  shows whether an account exists.
 - Suspended users (is_active = FALSE) cannot log in.
 - Reset links are random tokens; only their SHA-256 hash is stored. A link expires after
-  30 minutes and works once. Without a mail server, the link is shown on screen in debug mode
-  and written to the server log.
+  30 minutes and works once. Without a mail server, the link is shown on the page and logged only
+  when SHOW_RESET_LINK=1 (local demo). A new password ends all older sessions (session_version).
 """
 import hashlib
 import secrets
+from datetime import timedelta
 from urllib.parse import urlsplit
 
 from flask import Blueprint, current_app, flash, g, redirect, render_template, request, session, url_for
@@ -22,6 +26,9 @@ NAV = [
     {"label": "Register", "endpoint": "users.register", "show": "guest", "order": 91},
 ]
 MAX_FAILED_LOGINS = 5
+LOCK_MINUTES = 15
+# compared when the login name does not exist, so that answer takes as long as a wrong password
+DUMMY_HASH = generate_password_hash("not-a-real-password")
 
 
 def _hash_token(token):
@@ -36,46 +43,67 @@ def _safe_next(target):
     return target if not parts.scheme and not parts.netloc and not target.startswith("//") else None
 
 
+def _client_ip():
+    return (request.remote_addr or "unknown")[:45]
+
+
 @bp.route("/login", methods=["GET", "POST"])
 def login():
     if g.user:
         return redirect(url_for("users.my_profile"))
     if request.method == "POST":
-        login_name = request.form.get("username", "").strip()
+        login_name = request.form.get("username", "").strip()[:100]
         password = request.form.get("password", "")
         user = query(
-            """SELECT user_id, password_hash, is_active, locked_until,
-                      locked_until > NOW() AS is_locked,
-                      CEIL(EXTRACT(EPOCH FROM (locked_until - NOW())) / 60) AS minutes_left
+            """SELECT user_id, password_hash, is_active, session_version
                FROM users
                WHERE LOWER(username) = LOWER(%s) OR email = LOWER(%s)""", (login_name, login_name), one=True)
-        if user and user["is_locked"]:
-            flash(f"Too many failed attempts. Try again in {int(user['minutes_left'])} minute(s).", "error")
-        elif user and check_password_hash(user["password_hash"], password):
-            if not user["is_active"]:
-                flash("This account has been suspended by an administrator.", "error")
-            else:
-                execute("UPDATE users SET failed_login_count = 0, locked_until = NULL WHERE user_id = %s",
-                        (user["user_id"],))
-                session.clear()
-                session["user_id"] = user["user_id"]
-                flash("Welcome back!", "success")
-                return redirect(_safe_next(request.args.get("next")) or url_for("users.my_profile"))
+        key = f"user:{user['user_id']}" if user else f"name:{login_name.lower()}"
+        ip = _client_ip()
+        lock = query(
+            """SELECT CEIL(EXTRACT(EPOCH FROM (locked_until - LOCALTIMESTAMP)) / 60) AS minutes_left
+               FROM login_attempts
+               WHERE account_key = %s AND ip_address = %s AND locked_until > LOCALTIMESTAMP""",
+            (key, ip), one=True)
+        if lock:
+            flash(f"Too many failed attempts. Try again in {int(lock['minutes_left'])} minute(s).", "error")
+            return render_template("auth/login.html", username=login_name)
+        # always run one hash check, also for unknown names (same response time)
+        password_ok = check_password_hash(user["password_hash"] if user else DUMMY_HASH, password) and user is not None
+        if password_ok and not user["is_active"]:
+            flash("This account has been suspended by an administrator.", "error")
+        elif password_ok:
+            execute("DELETE FROM login_attempts WHERE account_key = %s AND ip_address = %s", (key, ip))
+            session.clear()
+            session["user_id"] = user["user_id"]
+            session["sv"] = user["session_version"]
+            flash("Welcome back!", "success")
+            return redirect(_safe_next(request.args.get("next")) or url_for("users.my_profile"))
         else:
-            if user:
-                # count the failure; the 5th one locks the account for 15 minutes and resets the counter
-                row = execute(
-                    """UPDATE users
-                       SET failed_login_count = CASE WHEN failed_login_count + 1 >= %(max)s
-                                                     THEN 0 ELSE failed_login_count + 1 END,
-                           locked_until = CASE WHEN failed_login_count + 1 >= %(max)s
-                                               THEN NOW() + INTERVAL '15 minutes' ELSE locked_until END
-                       WHERE user_id = %(id)s
-                       RETURNING locked_until > NOW() AS now_locked""",
-                    {"max": MAX_FAILED_LOGINS, "id": user["user_id"]}).fetchone()
-                if row["now_locked"]:
-                    flash("Too many failed attempts. The account is locked for 15 minutes.", "error")
-                    return render_template("auth/login.html", username=login_name)
+            # count the failure for this account and IP address; the 5th one locks them for 15 minutes.
+            # A failure more than 15 minutes after the previous one starts counting again.
+            row = execute(
+                """INSERT INTO login_attempts AS a (account_key, ip_address, failed_count, last_failed_at)
+                   VALUES (%(key)s, %(ip)s, 1, LOCALTIMESTAMP)
+                   ON CONFLICT (account_key, ip_address) DO UPDATE
+                   SET failed_count = CASE
+                           WHEN a.last_failed_at < LOCALTIMESTAMP - %(window)s THEN 1
+                           WHEN a.failed_count + 1 >= %(max)s THEN 0
+                           ELSE a.failed_count + 1 END,
+                       locked_until = CASE
+                           WHEN a.last_failed_at >= LOCALTIMESTAMP - %(window)s AND a.failed_count + 1 >= %(max)s
+                           THEN LOCALTIMESTAMP + %(window)s ELSE a.locked_until END,
+                       last_failed_at = LOCALTIMESTAMP
+                   RETURNING locked_until > LOCALTIMESTAMP AS now_locked""",
+                {"key": key, "ip": ip, "max": MAX_FAILED_LOGINS,
+                 "window": timedelta(minutes=LOCK_MINUTES)}).fetchone()
+            # forget old failures so the table stays small
+            execute("""DELETE FROM login_attempts
+                       WHERE last_failed_at < LOCALTIMESTAMP - INTERVAL '1 day'
+                         AND (locked_until IS NULL OR locked_until < LOCALTIMESTAMP)""")
+            if row["now_locked"]:
+                flash(f"Too many failed attempts. Try again in {LOCK_MINUTES} minute(s).", "error")
+                return render_template("auth/login.html", username=login_name)
             flash("Wrong username or password.", "error")
         return render_template("auth/login.html", username=login_name)
     return render_template("auth/login.html", username="")
@@ -105,10 +133,13 @@ def forgot_password():
                 """INSERT INTO password_reset_tokens (user_id, token_hash, expires_at)
                    VALUES (%s, %s, NOW() + INTERVAL '30 minutes')""",
                 (user["user_id"], _hash_token(token)))
-            link = url_for("auth.reset_password", token=token, _external=True)
-            current_app.logger.info("Password reset link for %s: %s", email, link)
-            if current_app.debug:  # no mail server in development: show the link instead of e-mailing it
-                flash(f"Development mode – reset link: {link}", "info")
+            if current_app.config["SHOW_RESET_LINK"]:
+                # local demo without a mail server: show the link instead of e-mailing it
+                link = url_for("auth.reset_password", token=token, _external=True)
+                current_app.logger.info("Password reset link for user %s: %s", user["user_id"], link)
+                flash(f"Demo mode – reset link: {link}", "info")
+            else:
+                current_app.logger.info("Password reset link created for user %s", user["user_id"])
         # same answer whether or not the e-mail exists, so accounts cannot be discovered
         flash("If this e-mail is registered, a reset link valid for 30 minutes has been sent.", "success")
         return redirect(url_for("auth.login"))
@@ -138,8 +169,10 @@ def reset_password(token):
                        WHERE token_hash = %s AND used_at IS NULL AND expires_at > NOW()
                        FOR UPDATE""", (token_hash,)).fetchone()
                 if row:
-                    execute("""UPDATE users SET password_hash = %s, failed_login_count = 0, locked_until = NULL
+                    # session_version + 1 logs out every session that was started with the old password
+                    execute("""UPDATE users SET password_hash = %s, session_version = session_version + 1
                                WHERE user_id = %s""", (generate_password_hash(password), row["user_id"]))
+                    execute("DELETE FROM login_attempts WHERE account_key = %s", (f"user:{row['user_id']}",))
                     execute("UPDATE password_reset_tokens SET used_at = NOW() WHERE token_id = %s",
                             (row["token_id"],))
                     # any other unused link of this user stops working too
