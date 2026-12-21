@@ -52,19 +52,18 @@
 <path d="M 2617 3050 L 1170 3050" stroke="#000" stroke-width="3" fill="none"/>
 <path d="M 1100 3160 L 1100 3702" stroke="#000" stroke-width="3" fill="none"/>
 <path d="M 2617 3056 L 2183 3086" stroke="#000" stroke-width="3" fill="none"/>
-<path d="M 2617 3065 L 1669 3235" stroke="#000" stroke-width="3" fill="none"/>
-<path d="M 2617 3074 L 2183 3201" stroke="#000" stroke-width="3" fill="none"/>
-<path d="M 2617 3084 L 1725 3453" stroke="#000" stroke-width="3" fill="none"/>
-<path d="M 2617 3095 L 2217 3314" stroke="#000" stroke-width="3" fill="none"/>
-<path d="M 2631 3098 L 1816 3664" stroke="#000" stroke-width="3" fill="none"/>
-<path d="M 2645 3098 L 2278 3416" stroke="#000" stroke-width="3" fill="none"/>
-<path d="M 2655 3098 L 1961 3845" stroke="#000" stroke-width="3" fill="none"/>
-<path d="M 2664 3098 L 2364 3500" stroke="#000" stroke-width="3" fill="none"/>
-<path d="M 2672 3098 L 2073 4109" stroke="#000" stroke-width="3" fill="none"/>
-<path d="M 2678 3098 L 2467 3563" stroke="#000" stroke-width="3" fill="none"/>
-<path d="M 2684 3098 L 2356 4089" stroke="#000" stroke-width="3" fill="none"/>
+<path d="M 2617 3066 L 1670 3244" stroke="#000" stroke-width="3" fill="none"/>
+<path d="M 2617 3076 L 2185 3211" stroke="#000" stroke-width="3" fill="none"/>
+<path d="M 2617 3087 L 1733 3480" stroke="#000" stroke-width="3" fill="none"/>
+<path d="M 2619 3098 L 2225 3331" stroke="#000" stroke-width="3" fill="none"/>
+<path d="M 2637 3098 L 1842 3704" stroke="#000" stroke-width="3" fill="none"/>
+<path d="M 2650 3098 L 2298 3439" stroke="#000" stroke-width="3" fill="none"/>
+<path d="M 2661 3098 L 2011 3891" stroke="#000" stroke-width="3" fill="none"/>
+<path d="M 2669 3098 L 2396 3524" stroke="#000" stroke-width="3" fill="none"/>
+<path d="M 2677 3098 L 2160 4158" stroke="#000" stroke-width="3" fill="none"/>
+<path d="M 2683 3098 L 2513 3583" stroke="#000" stroke-width="3" fill="none"/>
 <path d="M 2693 3098 L 2635 3511" stroke="#000" stroke-width="3" fill="none"/>
-<path d="M 2705 3098 L 2815 4140" stroke="#000" stroke-width="3" fill="none"/>
+<path d="M 2705 3098 L 2759 3613" stroke="#000" stroke-width="3" fill="none"/>
 <path d="M 704 859 L 530 785" stroke="#000" stroke-width="3" fill="none"/>
 <path d="M 800 852 L 800 744" stroke="#000" stroke-width="3" fill="none"/>
 <path d="M 896 859 L 1059 790" stroke="#000" stroke-width="3" fill="none"/>
@@ -128,6 +127,11 @@
 <path d="M 4054 2816 L 4176 2738" stroke="#000" stroke-width="3" fill="none"/>
 <path d="M 4073 2874 L 4229 2926" stroke="#000" stroke-width="3" fill="none"/>
 <path d="M 4529 1949 L 4503 1884" stroke="#000" stroke-width="3" fill="none"/>
+<path d="M 6622 4912 L 6421 4837" stroke="#000" stroke-width="3" fill="none"/>
+<path d="M 6760 4912 L 6783 4804" stroke="#000" stroke-width="3" fill="none"/>
+<path d="M 6924 4912 L 7134 4854" stroke="#000" stroke-width="3" fill="none"/>
+<path d="M 6952 4983 L 7158 5007" stroke="#000" stroke-width="3" fill="none"/>
+<path d="M 6548 4999 L 6388 5029" stroke="#000" stroke-width="3" fill="none"/>
 <rect x="704" y="852" width="192" height="96" fill="#fff" stroke="#000" stroke-width="4"/>
 <text x="800" y="900" font-size="40" font-weight="bold" text-anchor="middle" dominant-baseline="central">SPORT</text>
 <rect x="3117" y="902" width="166" height="96" fill="#fff" stroke="#000" stroke-width="4"/>
@@ -154,6 +158,8 @@
 <text x="3950" y="4400" font-size="40" font-weight="bold" text-anchor="middle" dominant-baseline="central">PLAYER_REVIEW</text>
 <rect x="1004" y="3702" width="192" height="96" fill="#fff" stroke="#000" stroke-width="4"/>
 <text x="1100" y="3750" font-size="40" font-weight="bold" text-anchor="middle" dominant-baseline="central">ADMIN</text>
+<rect x="6548" y="4912" width="403" height="96" fill="#fff" stroke="#000" stroke-width="4"/>
+<text x="6750" y="4960" font-size="40" font-weight="bold" text-anchor="middle" dominant-baseline="central">LOGIN_ATTEMPT</text>
 <polygon points="2000,858.0 2137.28,920 2000,982.0 1862.72,920" fill="#fff" stroke="#000" stroke-width="3"/>
 <text x="2000" y="920" font-size="30" font-weight="bold" text-anchor="middle" dominant-baseline="central">OF_SPORT</text>
 <polygon points="1550,2088.0 1670.0,2150 1550,2212.0 1430.0,2150" fill="#fff" stroke="#000" stroke-width="3"/>
@@ -257,32 +263,30 @@
 <text x="770" y="3118" font-size="26" font-weight="normal" fill="#333" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="9" paint-order="stroke">(role = &#x27;admin&#x27;)</text>
 <ellipse cx="2101" cy="3092" rx="83" ry="34" fill="#fff" stroke="#000" stroke-width="3" />
 <text x="2101" y="3092" font-size="27" text-anchor="middle" dominant-baseline="central" text-decoration="underline">user_id</text>
-<ellipse cx="1588" cy="3249" rx="90" ry="34" fill="#fff" stroke="#000" stroke-width="3" />
-<text x="1588" y="3249" font-size="27" text-anchor="middle" dominant-baseline="central" >username</text>
-<ellipse cx="2124" cy="3218" rx="68" ry="34" fill="#fff" stroke="#000" stroke-width="3" />
-<text x="2124" y="3218" font-size="27" text-anchor="middle" dominant-baseline="central" >email</text>
-<ellipse cx="1656" cy="3482" rx="128" ry="34" fill="#fff" stroke="#000" stroke-width="3" />
-<text x="1656" y="3482" font-size="27" text-anchor="middle" dominant-baseline="central" >password_hash</text>
-<ellipse cx="2173" cy="3337" rx="60" ry="34" fill="#fff" stroke="#000" stroke-width="3" />
-<text x="2173" y="3337" font-size="27" text-anchor="middle" dominant-baseline="central" >city</text>
-<ellipse cx="1772" cy="3694" rx="98" ry="34" fill="#fff" stroke="#000" stroke-width="3" />
-<text x="1772" y="3694" font-size="27" text-anchor="middle" dominant-baseline="central" >full_name</text>
-<ellipse cx="2247" cy="3443" rx="53" ry="34" fill="#fff" stroke="#000" stroke-width="3" />
-<text x="2247" y="3443" font-size="27" text-anchor="middle" dominant-baseline="central" >bio</text>
-<ellipse cx="1930" cy="3877" rx="106" ry="34" fill="#fff" stroke="#000" stroke-width="3" />
-<text x="1930" y="3877" font-size="27" text-anchor="middle" dominant-baseline="central" >birth_date</text>
-<ellipse cx="2341" cy="3531" rx="53" ry="34" fill="#fff" stroke="#000" stroke-width="3" stroke-dasharray="12 7"/>
-<text x="2341" y="3531" font-size="27" text-anchor="middle" dominant-baseline="central" >age</text>
-<ellipse cx="2053" cy="4143" rx="166" ry="34" fill="#fff" stroke="#000" stroke-width="3" />
-<text x="2053" y="4143" font-size="27" text-anchor="middle" dominant-baseline="central" >failed_login_count</text>
-<ellipse cx="2452" cy="3596" rx="60" ry="34" fill="#fff" stroke="#000" stroke-width="3" />
-<text x="2452" y="3596" font-size="27" text-anchor="middle" dominant-baseline="central" >role</text>
-<ellipse cx="2345" cy="4123" rx="121" ry="34" fill="#fff" stroke="#000" stroke-width="3" />
-<text x="2345" y="4123" font-size="27" text-anchor="middle" dominant-baseline="central" >locked_until</text>
+<ellipse cx="1590" cy="3259" rx="90" ry="34" fill="#fff" stroke="#000" stroke-width="3" />
+<text x="1590" y="3259" font-size="27" text-anchor="middle" dominant-baseline="central" >username</text>
+<ellipse cx="2127" cy="3229" rx="68" ry="34" fill="#fff" stroke="#000" stroke-width="3" />
+<text x="2127" y="3229" font-size="27" text-anchor="middle" dominant-baseline="central" >email</text>
+<ellipse cx="1668" cy="3510" rx="128" ry="34" fill="#fff" stroke="#000" stroke-width="3" />
+<text x="1668" y="3510" font-size="27" text-anchor="middle" dominant-baseline="central" >password_hash</text>
+<ellipse cx="2184" cy="3356" rx="60" ry="34" fill="#fff" stroke="#000" stroke-width="3" />
+<text x="2184" y="3356" font-size="27" text-anchor="middle" dominant-baseline="central" >city</text>
+<ellipse cx="1802" cy="3735" rx="98" ry="34" fill="#fff" stroke="#000" stroke-width="3" />
+<text x="1802" y="3735" font-size="27" text-anchor="middle" dominant-baseline="central" >full_name</text>
+<ellipse cx="2268" cy="3467" rx="53" ry="34" fill="#fff" stroke="#000" stroke-width="3" />
+<text x="2268" y="3467" font-size="27" text-anchor="middle" dominant-baseline="central" >bio</text>
+<ellipse cx="1984" cy="3924" rx="106" ry="34" fill="#fff" stroke="#000" stroke-width="3" />
+<text x="1984" y="3924" font-size="27" text-anchor="middle" dominant-baseline="central" >birth_date</text>
+<ellipse cx="2376" cy="3555" rx="53" ry="34" fill="#fff" stroke="#000" stroke-width="3" stroke-dasharray="12 7"/>
+<text x="2376" y="3555" font-size="27" text-anchor="middle" dominant-baseline="central" >age</text>
+<ellipse cx="2143" cy="4191" rx="143" ry="34" fill="#fff" stroke="#000" stroke-width="3" />
+<text x="2143" y="4191" font-size="27" text-anchor="middle" dominant-baseline="central" >session_version</text>
+<ellipse cx="2501" cy="3616" rx="60" ry="34" fill="#fff" stroke="#000" stroke-width="3" />
+<text x="2501" y="3616" font-size="27" text-anchor="middle" dominant-baseline="central" >role</text>
 <ellipse cx="2630" cy="3545" rx="98" ry="34" fill="#fff" stroke="#000" stroke-width="3" />
 <text x="2630" y="3545" font-size="27" text-anchor="middle" dominant-baseline="central" >is_active</text>
-<ellipse cx="2818" cy="4174" rx="106" ry="34" fill="#fff" stroke="#000" stroke-width="3" />
-<text x="2818" y="4174" font-size="27" text-anchor="middle" dominant-baseline="central" >created_at</text>
+<ellipse cx="2763" cy="3647" rx="106" ry="34" fill="#fff" stroke="#000" stroke-width="3" />
+<text x="2763" y="3647" font-size="27" text-anchor="middle" dominant-baseline="central" >created_at</text>
 <ellipse cx="470" cy="760" rx="90" ry="34" fill="#fff" stroke="#000" stroke-width="3" />
 <text x="470" y="760" font-size="27" text-anchor="middle" dominant-baseline="central" text-decoration="underline">sport_id</text>
 <ellipse cx="800" cy="710" rx="60" ry="34" fill="#fff" stroke="#000" stroke-width="3" />
@@ -409,6 +413,18 @@
 <text x="4300" y="2950" font-size="27" text-anchor="middle" dominant-baseline="central" >joined_at</text>
 <ellipse cx="4490" cy="1850" rx="83" ry="34" fill="#fff" stroke="#000" stroke-width="3" />
 <text x="4490" y="1850" font-size="27" text-anchor="middle" dominant-baseline="central" >read_at</text>
+<ellipse cx="6350" cy="4810" rx="113" ry="34" fill="#fff" stroke="#000" stroke-width="3" />
+<text x="6350" y="4810" font-size="27" text-anchor="middle" dominant-baseline="central" text-decoration="underline">account_key</text>
+<ellipse cx="6790" cy="4770" rx="106" ry="34" fill="#fff" stroke="#000" stroke-width="3" />
+<text x="6790" y="4770" font-size="27" text-anchor="middle" dominant-baseline="central" text-decoration="underline">ip_address</text>
+<ellipse cx="7220" cy="4830" rx="121" ry="34" fill="#fff" stroke="#000" stroke-width="3" />
+<text x="7220" y="4830" font-size="27" text-anchor="middle" dominant-baseline="central" >failed_count</text>
+<ellipse cx="7270" cy="5020" rx="121" ry="34" fill="#fff" stroke="#000" stroke-width="3" />
+<text x="7270" y="5020" font-size="27" text-anchor="middle" dominant-baseline="central" >locked_until</text>
+<ellipse cx="6280" cy="5050" rx="136" ry="34" fill="#fff" stroke="#000" stroke-width="3" />
+<text x="6280" y="5050" font-size="27" text-anchor="middle" dominant-baseline="central" >last_failed_at</text>
+<text x="6700" y="5190" font-size="24" font-weight="normal" fill="#333" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="9" paint-order="stroke">no relationship: (account_key, ip_address) also counts login names</text>
+<text x="6700" y="5225" font-size="24" font-weight="normal" fill="#333" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="9" paint-order="stroke">that have no account, so account_key is not a foreign key to USER</text>
 <g transform="translate(500,4330)" font-size="26">
 <rect x="0" y="0" width="1240" height="640" fill="#fafafa" stroke="#555" stroke-width="2"/>
 <text x="30" y="50" font-weight="bold" font-size="30">Notation (Chen)</text>
