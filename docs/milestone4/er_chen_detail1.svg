@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1600" viewBox="0 0 2400 1600" font-family="DejaVu Sans, Arial, sans-serif">
+<rect width="2400" height="1600" fill="#fff"/>
+<text x="40" y="52" font-size="30" font-weight="bold" fill="#12324F">Chen detail 1 – users and accounts</text>
+<text x="40" y="86" font-size="18" fill="#5A6478">USER with all attributes, ISA ADMIN, PASSWORD_RESET_TOKEN, LOGIN_ATTEMPT and the sport profiles (PLAYS)</text>
+<line x1="1191.8" y1="780.0" x2="1612.3" y2="652.3" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1139.7" y1="780.0" x2="1372.0" y2="663.4" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1111.5" y1="780.0" x2="1470.1" y2="501.4" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1092.4" y1="780.0" x2="1254.8" y2="579.5" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1077.4" y1="780.0" x2="1239.0" y2="409.1" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1064.3" y1="780.0" x2="1089.5" y2="544.9" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1051.6" y1="780.0" x2="970.5" y2="395.6" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1038.0" y1="780.0" x2="918.6" y2="562.7" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1022.0" y1="780.0" x2="721.0" y2="462.8" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1000.8" y1="780.0" x2="776.5" y2="628.6" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="967.4" y1="780.0" x2="541.2" y2="595.8" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="910.0" y1="782.8" x2="698.5" y2="730.3" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="972.0" y1="860.0" x2="758.5" y2="957.0" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1982.9" y1="780.0" x2="1903.7" y2="694.6" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="2039.1" y1="780.0" x2="2093.4" y2="666.0" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="2090.0" y1="816.3" x2="2126.8" y2="814.4" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="2045.5" y1="860.0" x2="2111.7" y2="963.7" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1529.2" y1="844.6" x2="1437.3" y2="918.2" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1560.0" y1="860.0" x2="1560.0" y2="1016.4" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1590.8" y1="844.6" x2="1682.9" y2="918.3" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="240.0" y1="1356.4" x2="213.6" y2="1361.2" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="384.0" y1="1360.0" x2="295.4" y2="1423.3" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="440.0" y1="1360.0" x2="440.0" y2="1448.9" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="496.0" y1="1360.0" x2="584.6" y2="1423.3" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="640.0" y1="1356.4" x2="670.2" y2="1361.9" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1744.5" y1="1290.0" x2="1648.5" y2="1256.7" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1821.5" y1="1290.0" x2="1729.6" y2="1194.5" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1860.0" y1="1290.0" x2="1860.0" y2="1171.1" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1898.5" y1="1290.0" x2="1990.3" y2="1194.6" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1975.5" y1="1290.0" x2="2068.4" y2="1257.8" stroke="#8A93A3" stroke-width="1.6"/>
+<path d="M 1210.0 820.0 L 1480.0 820.0" fill="none" stroke="#2E3A4C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1950.0 820.0 L 1640.0 820.0" fill="none" stroke="#2E3A4C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 910.0 840.0 L 440.0 840.0 L 440.0 1020.0" fill="none" stroke="#2E3A4C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 440.0 1280.0 L 440.0 1100.0" fill="none" stroke="#2E3A4C" stroke-width="7" stroke-linejoin="miter"/><path d="M 440.0 1280.0 L 440.0 1100.0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="miter"/>
+<path d="M 1060 860 V 1050 M 1060 1134 V 1300.0" stroke="#2E3A4C" stroke-width="2"/>
+<ellipse cx="1662.9" cy="637.0" rx="74.0" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1662.9" y="638.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">created_at</text>
+<ellipse cx="1410.8" cy="643.9" rx="101.0" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1410.8" y="644.9" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">session_version</text>
+<ellipse cx="1495.4" cy="481.8" rx="68.6" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1495.4" y="482.8" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">is_active</text>
+<ellipse cx="1270.6" cy="560.0" rx="41.6" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1270.6" y="561.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">role</text>
+<ellipse cx="1248.0" cy="388.6" rx="36.2" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1248.0" y="389.6" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">bio</text>
+<ellipse cx="1091.8" cy="523.8" rx="74.0" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1091.8" y="524.8" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">birth_date</text>
+<ellipse cx="966.1" cy="374.6" rx="41.6" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="966.1" y="375.6" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">city</text>
+<ellipse cx="907.1" cy="541.9" rx="68.6" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="907.1" y="542.9" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">full_name</text>
+<ellipse cx="701.4" cy="442.2" rx="90.2" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="701.4" y="443.2" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">password_hash</text>
+<ellipse cx="750.5" cy="611.0" rx="47.0" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="750.5" y="612.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">email</text>
+<ellipse cx="502.5" cy="579.1" rx="63.2" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="502.5" y="580.1" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">username</text>
+<ellipse cx="650.7" cy="718.4" rx="57.8" ry="21.1" fill="#FFF1C2" stroke="#7A8496" stroke-width="1.6"/>
+<text x="650.7" y="719.4" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A" text-decoration="underline" font-weight="bold">user_id</text>
+<ellipse cx="730.0" cy="970.0" rx="36.2" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="730.0" y="971.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">age</text>
+<ellipse cx="1885.0" cy="674.5" rx="63.2" ry="21.1" fill="#FFF1C2" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1885.0" y="675.5" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A" text-decoration="underline" font-weight="bold">sport_id</text>
+<ellipse cx="2103.2" cy="645.5" rx="41.6" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="2103.2" y="646.5" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">name</text>
+<ellipse cx="2229.6" cy="809.0" rx="106.4" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="2229.6" y="810.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">players_per_side</text>
+<ellipse cx="2125.0" cy="984.5" rx="90.2" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="2125.0" y="985.5" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">is_team_sport</text>
+<ellipse cx="1412.2" cy="938.2" rx="79.4" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1412.2" y="939.2" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">skill_level</text>
+<ellipse cx="1560.0" cy="1037.5" rx="117.2" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1560.0" y="1038.5" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">preferred_position</text>
+<ellipse cx="1707.8" cy="938.2" rx="74.0" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1707.8" y="939.2" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">updated_at</text>
+<ellipse cx="158.1" cy="1371.3" rx="63.2" ry="21.1" fill="#FFF1C2" stroke="#7A8496" stroke-width="1.6"/>
+<text x="158.1" y="1372.3" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A" text-decoration="underline" font-weight="bold">token_id</text>
+<ellipse cx="267.9" cy="1442.9" rx="74.0" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="267.9" y="1443.9" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">token_hash</text>
+<ellipse cx="440.0" cy="1470.0" rx="74.0" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="440.0" y="1471.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">created_at</text>
+<ellipse cx="612.1" cy="1442.9" rx="74.0" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="612.1" y="1443.9" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">expires_at</text>
+<ellipse cx="721.9" cy="1371.3" rx="57.8" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="721.9" y="1372.3" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">used_at</text>
+<ellipse cx="1600.2" cy="1240.0" rx="79.4" ry="21.1" fill="#FFF1C2" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1600.2" y="1241.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A" text-decoration="underline" font-weight="bold">account_key</text>
+<ellipse cx="1710.0" cy="1174.1" rx="74.0" ry="21.1" fill="#FFF1C2" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1710.0" y="1175.1" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A" text-decoration="underline" font-weight="bold">ip_address</text>
+<ellipse cx="1860.0" cy="1150.0" rx="84.8" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1860.0" y="1151.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">failed_count</text>
+<ellipse cx="2010.0" cy="1174.1" rx="84.8" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="2010.0" y="1175.1" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">locked_until</text>
+<ellipse cx="2119.8" cy="1240.0" rx="95.6" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="2119.8" y="1241.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">last_failed_at</text>
+<polygon points="1560,780.0 1640.0,820 1560,860.0 1480.0,820" fill="#FCEBD3" stroke="#A35412" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="1560" y="821" font-size="19" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#5A2E08">PLAYS</text>
+<polygon points="440,1020.0 540.0,1060 440,1100.0 340.0,1060" fill="#FCEBD3" stroke="#A35412" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="440" y="1061" font-size="19" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#5A2E08">REQUESTS</text>
+<rect x="913.0" y="784.0" width="300.0" height="80.0" rx="4" fill="#000" opacity="0.07"/>
+<rect x="910.0" y="780.0" width="300.0" height="80.0" rx="4" fill="#DDE8F4" stroke="#1F4E79" stroke-width="2.6"/>
+<text x="1060" y="821.0" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#12324F">USER</text>
+<rect x="1953.0" y="784.0" width="140.0" height="80.0" rx="4" fill="#000" opacity="0.07"/>
+<rect x="1950.0" y="780.0" width="140.0" height="80.0" rx="4" fill="#DDE8F4" stroke="#1F4E79" stroke-width="2.6"/>
+<text x="2020" y="821.0" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#12324F">SPORT</text>
+<rect x="243.0" y="1284.0" width="400.0" height="80.0" rx="4" fill="#000" opacity="0.07"/>
+<rect x="240.0" y="1280.0" width="400.0" height="80.0" rx="4" fill="#DDE8F4" stroke="#1F4E79" stroke-width="2.6"/>
+<text x="440" y="1321.0" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#12324F">PASSWORD_RESET_TOKEN</text>
+<rect x="993.0" y="1304.0" width="140.0" height="80.0" rx="4" fill="#000" opacity="0.07"/>
+<rect x="990.0" y="1300.0" width="140.0" height="80.0" rx="4" fill="#DDE8F4" stroke="#1F4E79" stroke-width="2.6"/>
+<text x="1060" y="1341.0" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#12324F">ADMIN</text>
+<rect x="1723.0" y="1294.0" width="280.0" height="80.0" rx="4" fill="#000" opacity="0.07"/>
+<rect x="1720.0" y="1290.0" width="280.0" height="80.0" rx="4" fill="#DDE8F4" stroke="#1F4E79" stroke-width="2.6"/>
+<text x="1860" y="1331.0" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#12324F">LOGIN_ATTEMPT</text>
+<text x="1240.0" y="839.0" font-size="21" font-weight="bold" fill="#C0392B" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="5" paint-order="stroke">N</text>
+<text x="1920.0" y="803.0" font-size="21" font-weight="bold" fill="#C0392B" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="5" paint-order="stroke">M</text>
+<text x="880.0" y="823.0" font-size="21" font-weight="bold" fill="#C0392B" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="5" paint-order="stroke">1</text>
+<text x="458.0" y="1251.0" font-size="21" font-weight="bold" fill="#C0392B" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="5" paint-order="stroke">N</text>
+<polygon points="1008,1050 1112,1050 1060,1134" fill="#EFE9F7" stroke="#5E3A8C" stroke-width="2.2"/><text x="1060" y="1078" font-size="17" font-weight="bold" fill="#5E3A8C" text-anchor="middle" dominant-baseline="central">ISA</text><text x="1130" y="1082" font-size="16" fill="#5E3A8C">partial, disjoint: an ADMIN is a USER</text><text x="1130" y="1104" font-size="16" fill="#5E3A8C">with role = admin (no own attributes)</text>
+<text x="1860" y="1400" font-size="16" fill="#5A6478" text-anchor="middle">no relationship: the key also counts login names without an account</text>
+<g transform="translate(40,1560)" font-size="16" fill="#1F2A3A"><g transform="translate(0,0)"><rect x="0" y="-14" width="48" height="28" rx="3" fill="#DDE8F4" stroke="#1F4E79" stroke-width="2"/><text x="62" y="1" dominant-baseline="central">entity</text></g><g transform="translate(145.76,0)"><polygon points="24,-16 50,0 24,16 -2,0" fill="#FCEBD3" stroke="#A35412" stroke-width="1.8"/><text x="62" y="1" dominant-baseline="central">relationship</text></g><g transform="translate(345.28,0)"><ellipse cx="24" cy="0" rx="26" ry="13" fill="#FFF1C2" stroke="#7A8496" stroke-width="1.4"/><text x="24" y="1" font-size="12" font-weight="bold" text-decoration="underline" text-anchor="middle" dominant-baseline="central">key</text><text x="62" y="1" dominant-baseline="central">key attribute</text></g><g transform="translate(553.76,0)"><ellipse cx="24" cy="0" rx="26" ry="13" fill="#fff" stroke="#7A8496" stroke-width="1.4" stroke-dasharray="5 3"/><text x="62" y="1" dominant-baseline="central">derived attribute</text></g><g transform="translate(798.08,0)"><path d="M -2 0 H 50" stroke="#2E3A4C" stroke-width="7"/><path d="M -2 0 H 50" stroke="#fff" stroke-width="2.6"/><text x="62" y="1" dominant-baseline="central">total participation</text></g><g transform="translate(1060.3200000000002,0)"><path d="M -2 0 H 50" stroke="#2E3A4C" stroke-width="2"/><text x="24" y="-10" font-size="14" font-weight="bold" fill="#C0392B" text-anchor="middle">1 · N</text><text x="62" y="1" dominant-baseline="central">partial participation</text></g></g></svg>

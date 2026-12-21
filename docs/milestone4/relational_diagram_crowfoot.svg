@@ -1,0 +1,481 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2860" height="1720" viewBox="0 0 2860 1720" font-family="DejaVu Sans, Arial, sans-serif">
+<rect width="2860" height="1720" fill="#FFFFFF"/>
+<path d="M 640.0 194.0 L 610.0 194.0 L 600.0 190.0 L 600.0 520.0 L 610.0 517.0 L 640.0 517.0" fill="none" stroke="#3D4A5C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1020.0 222.0 L 1050.0 222.0 L 1060.0 220.0 L 1160.0 220.0 L 1160.0 530.0 L 1760.0 530.0 L 1760.0 830.0 L 1770.0 827.0 L 1800.0 827.0" fill="none" stroke="#3D4A5C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 440.0 614.0 L 470.0 614.0 L 480.0 610.0 L 580.0 610.0 L 580.0 520.0 L 600.0 520.0 L 610.0 517.0 L 640.0 517.0" fill="none" stroke="#3D4A5C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 440.0 698.0 L 470.0 698.0 L 480.0 700.0 L 560.0 700.0 L 560.0 880.0 L 1740.0 880.0 L 1740.0 840.0 L 1760.0 840.0 L 1770.0 841.0 L 1800.0 841.0" fill="none" stroke="#3D4A5C" stroke-width="2" stroke-dasharray="7 5" stroke-linejoin="round"/>
+<path d="M 1020.0 636.0 L 1050.0 636.0 L 1060.0 640.0 L 1180.0 640.0 L 1190.0 641.0 L 1220.0 641.0" fill="none" stroke="#3D4A5C" stroke-width="2" stroke-dasharray="7 5" stroke-linejoin="round"/>
+<path d="M 1020.0 608.0 L 1050.0 608.0 L 1060.0 610.0 L 1160.0 610.0 L 1160.0 640.0 L 1180.0 640.0 L 1190.0 641.0 L 1220.0 641.0" fill="none" stroke="#3D4A5C" stroke-width="2" stroke-dasharray="7 5" stroke-linejoin="round"/>
+<path d="M 1020.0 580.0 L 1140.0 580.0 L 1140.0 850.0 L 1740.0 850.0 L 1740.0 840.0 L 1760.0 840.0 L 1770.0 841.0 L 1800.0 841.0" fill="none" stroke="#3D4A5C" stroke-width="2" stroke-dasharray="7 5" stroke-linejoin="round"/>
+<path d="M 1020.0 552.0 L 1050.0 552.0 L 1060.0 550.0 L 1180.0 550.0 L 1180.0 190.0 L 1190.0 194.0 L 1220.0 194.0" fill="none" stroke="#3D4A5C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 440.0 1222.0 L 470.0 1222.0 L 480.0 1220.0 L 580.0 1220.0 L 580.0 1130.0 L 600.0 1130.0 L 610.0 1134.0 L 640.0 1134.0" fill="none" stroke="#3D4A5C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 440.0 1194.0 L 470.0 1194.0 L 480.0 1190.0 L 560.0 1190.0 L 560.0 950.0 L 1760.0 950.0 L 1760.0 830.0 L 1770.0 827.0 L 1800.0 827.0" fill="none" stroke="#3D4A5C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 640.0 1190.0 L 600.0 1190.0 L 600.0 530.0 L 610.0 531.0 L 640.0 531.0" fill="none" stroke="#3D4A5C" stroke-width="2" stroke-dasharray="7 5" stroke-linejoin="round"/>
+<path d="M 1020.0 1246.0 L 1050.0 1246.0 L 1060.0 1250.0 L 1140.0 1250.0 L 1140.0 850.0 L 1740.0 850.0 L 1740.0 840.0 L 1760.0 840.0 L 1770.0 841.0 L 1800.0 841.0" fill="none" stroke="#3D4A5C" stroke-width="2" stroke-dasharray="7 5" stroke-linejoin="round"/>
+<path d="M 1020.0 1162.0 L 1050.0 1162.0 L 1060.0 1160.0 L 1140.0 1160.0 L 1140.0 850.0 L 1740.0 850.0 L 1740.0 840.0 L 1760.0 840.0 L 1770.0 841.0 L 1800.0 841.0" fill="none" stroke="#3D4A5C" stroke-width="2" stroke-dasharray="7 5" stroke-linejoin="round"/>
+<path d="M 1020.0 1218.0 L 1050.0 1218.0 L 1060.0 1220.0 L 1160.0 1220.0 L 1160.0 640.0 L 1180.0 640.0 L 1190.0 641.0 L 1220.0 641.0" fill="none" stroke="#3D4A5C" stroke-width="2" stroke-dasharray="7 5" stroke-linejoin="round"/>
+<path d="M 2380.0 862.0 L 2350.0 862.0 L 2340.0 860.0 L 2220.0 860.0 L 2220.0 830.0 L 2210.0 827.0 L 2180.0 827.0" fill="none" stroke="#3D4A5C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 440.0 278.0 L 470.0 278.0 L 480.0 280.0 L 580.0 280.0 L 580.0 220.0 L 600.0 220.0 L 610.0 222.0 L 640.0 222.0" fill="none" stroke="#3D4A5C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 440.0 250.0 L 580.0 250.0 L 580.0 220.0 L 600.0 220.0 L 610.0 222.0 L 640.0 222.0" fill="none" stroke="#3D4A5C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1800.0 484.0 L 1770.0 484.0 L 1760.0 480.0 L 1640.0 480.0 L 1640.0 630.0 L 1630.0 627.0 L 1600.0 627.0" fill="none" stroke="#3D4A5C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1800.0 512.0 L 1770.0 512.0 L 1760.0 510.0 L 1760.0 830.0 L 1770.0 827.0 L 1800.0 827.0" fill="none" stroke="#3D4A5C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1220.0 1162.0 L 1190.0 1162.0 L 1180.0 1160.0 L 1180.0 630.0 L 1190.0 627.0 L 1220.0 627.0" fill="none" stroke="#3D4A5C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1600.0 1190.0 L 1760.0 1190.0 L 1760.0 830.0 L 1770.0 827.0 L 1800.0 827.0" fill="none" stroke="#3D4A5C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1600.0 690.0 L 1640.0 690.0 L 1640.0 640.0 L 2220.0 640.0 L 2220.0 510.0 L 2210.0 512.0 L 2180.0 512.0" fill="none" stroke="#3D4A5C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1600.0 690.0 L 1760.0 690.0 L 1760.0 830.0 L 1770.0 827.0 L 1800.0 827.0" fill="none" stroke="#3D4A5C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1600.0 662.0 L 1630.0 662.0 L 1640.0 660.0 L 1740.0 660.0 L 1740.0 190.0 L 1760.0 190.0 L 1770.0 194.0 L 1800.0 194.0" fill="none" stroke="#3D4A5C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 2380.0 222.0 L 2350.0 222.0 L 2340.0 220.0 L 2220.0 220.0 L 2220.0 190.0 L 2210.0 194.0 L 2180.0 194.0" fill="none" stroke="#3D4A5C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 2380.0 194.0 L 2350.0 194.0 L 2340.0 190.0 L 2240.0 190.0 L 2240.0 830.0 L 2220.0 830.0 L 2210.0 827.0 L 2180.0 827.0" fill="none" stroke="#3D4A5C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 440.0 934.0 L 470.0 934.0 L 480.0 930.0 L 580.0 930.0 L 580.0 520.0 L 600.0 520.0 L 610.0 517.0 L 640.0 517.0" fill="none" stroke="#3D4A5C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1600.0 222.0 L 1630.0 222.0 L 1640.0 220.0 L 1760.0 220.0 L 1760.0 190.0 L 1770.0 194.0 L 1800.0 194.0" fill="none" stroke="#3D4A5C" stroke-width="2" stroke-linejoin="round"/>
+<rect x="64" y="1425" width="380" height="180" rx="9" fill="#000" opacity="0.07"/>
+<rect x="60" y="1420" width="380" height="180" rx="9" fill="#fff" stroke="#1F4E79" stroke-width="2"/>
+<path d="M 60 1460 V 1429 Q 60 1420 69 1420 H 431 Q 440 1420 440 1429 V 1460 Z" fill="#1F4E79"/>
+<text x="74" y="1441.0" font-size="18" font-weight="bold" fill="#fff" dominant-baseline="central">login_attempts</text>
+<rect x="61" y="1460" width="378" height="28" fill="#EEF3F9"/>
+<text x="72" y="1474.0" font-size="13" font-weight="bold" fill="#B7791F" dominant-baseline="central">PK</text>
+<text x="130" y="1474.0" font-size="15" font-weight="bold" fill="#1F2A3A" dominant-baseline="central">account_key</text>
+<text x="428" y="1474.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">varchar(160)</text>
+<text x="72" y="1502.0" font-size="13" font-weight="bold" fill="#B7791F" dominant-baseline="central">PK</text>
+<text x="130" y="1502.0" font-size="15" font-weight="bold" fill="#1F2A3A" dominant-baseline="central">ip_address</text>
+<text x="428" y="1502.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">varchar(45)</text>
+<rect x="61" y="1516" width="378" height="28" fill="#EEF3F9"/>
+<text x="130" y="1530.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">failed_count</text>
+<text x="428" y="1530.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">smallint</text>
+<text x="130" y="1558.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">locked_until</text>
+<text x="428" y="1558.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">timestamp <tspan fill="#A0A8B8">null</tspan></text>
+<rect x="61" y="1572" width="378" height="26" fill="#EEF3F9"/>
+<text x="130" y="1586.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">last_failed_at</text>
+<text x="428" y="1586.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">timestamp</text>
+<rect x="644" y="145" width="380" height="180" rx="9" fill="#000" opacity="0.07"/>
+<rect x="640" y="140" width="380" height="180" rx="9" fill="#fff" stroke="#5E3A8C" stroke-width="2"/>
+<path d="M 640 180 V 149 Q 640 140 649 140 H 1011 Q 1020 140 1020 149 V 180 Z" fill="#5E3A8C"/>
+<text x="654" y="161.0" font-size="18" font-weight="bold" fill="#fff" dominant-baseline="central">match_participants</text>
+<rect x="641" y="180" width="378" height="28" fill="#F2EDF8"/>
+<text x="652" y="194.0" font-size="13" font-weight="bold" fill="#B7791F" dominant-baseline="central">PK</text>
+<text x="680" y="194.0" font-size="13" font-weight="bold" fill="#5E3A8C" dominant-baseline="central">FK</text>
+<text x="710" y="194.0" font-size="15" font-weight="bold" fill="#1F2A3A" dominant-baseline="central">match_id</text>
+<text x="1008" y="194.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer</text>
+<text x="652" y="222.0" font-size="13" font-weight="bold" fill="#B7791F" dominant-baseline="central">PK</text>
+<text x="680" y="222.0" font-size="13" font-weight="bold" fill="#5E3A8C" dominant-baseline="central">FK</text>
+<text x="710" y="222.0" font-size="15" font-weight="bold" fill="#1F2A3A" dominant-baseline="central">user_id</text>
+<text x="1008" y="222.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer</text>
+<rect x="641" y="236" width="378" height="28" fill="#F2EDF8"/>
+<text x="710" y="250.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">side</text>
+<text x="1008" y="250.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">varchar(4)</text>
+<text x="710" y="278.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">status</text>
+<text x="1008" y="278.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">varchar(10)</text>
+<rect x="641" y="292" width="378" height="26" fill="#F2EDF8"/>
+<text x="710" y="306.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">joined_at</text>
+<text x="1008" y="306.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">timestamp</text>
+<rect x="64" y="565" width="380" height="208" rx="9" fill="#000" opacity="0.07"/>
+<rect x="60" y="560" width="380" height="208" rx="9" fill="#fff" stroke="#5E3A8C" stroke-width="2"/>
+<path d="M 60 600 V 569 Q 60 560 69 560 H 431 Q 440 560 440 569 V 600 Z" fill="#5E3A8C"/>
+<text x="74" y="581.0" font-size="18" font-weight="bold" fill="#fff" dominant-baseline="central">match_results</text>
+<rect x="61" y="600" width="378" height="28" fill="#F2EDF8"/>
+<text x="72" y="614.0" font-size="13" font-weight="bold" fill="#B7791F" dominant-baseline="central">PK</text>
+<text x="100" y="614.0" font-size="13" font-weight="bold" fill="#5E3A8C" dominant-baseline="central">FK</text>
+<text x="130" y="614.0" font-size="15" font-weight="bold" fill="#1F2A3A" dominant-baseline="central">match_id</text>
+<text x="428" y="614.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer</text>
+<text x="130" y="642.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">home_score</text>
+<text x="428" y="642.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">smallint</text>
+<rect x="61" y="656" width="378" height="28" fill="#F2EDF8"/>
+<text x="130" y="670.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">away_score</text>
+<text x="428" y="670.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">smallint</text>
+<text x="72" y="698.0" font-size="13" font-weight="bold" fill="#5E3A8C" dominant-baseline="central">FK</text>
+<text x="130" y="698.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">recorded_by</text>
+<text x="428" y="698.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer <tspan fill="#A0A8B8">null</tspan></text>
+<rect x="61" y="712" width="378" height="28" fill="#F2EDF8"/>
+<text x="130" y="726.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">recorded_at</text>
+<text x="428" y="726.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">timestamp</text>
+<text x="130" y="754.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">updated_at</text>
+<text x="428" y="754.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">timestamp</text>
+<rect x="644" y="475" width="380" height="376" rx="9" fill="#000" opacity="0.07"/>
+<rect x="640" y="470" width="380" height="376" rx="9" fill="#fff" stroke="#5E3A8C" stroke-width="2"/>
+<path d="M 640 510 V 479 Q 640 470 649 470 H 1011 Q 1020 470 1020 479 V 510 Z" fill="#5E3A8C"/>
+<text x="654" y="491.0" font-size="18" font-weight="bold" fill="#fff" dominant-baseline="central">matches</text>
+<rect x="641" y="510" width="378" height="28" fill="#F2EDF8"/>
+<text x="652" y="524.0" font-size="13" font-weight="bold" fill="#B7791F" dominant-baseline="central">PK</text>
+<text x="710" y="524.0" font-size="15" font-weight="bold" fill="#1F2A3A" dominant-baseline="central">match_id</text>
+<text x="1008" y="524.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer</text>
+<text x="652" y="552.0" font-size="13" font-weight="bold" fill="#5E3A8C" dominant-baseline="central">FK</text>
+<text x="710" y="552.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">venue_id</text>
+<text x="1008" y="552.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer</text>
+<rect x="641" y="566" width="378" height="28" fill="#F2EDF8"/>
+<text x="652" y="580.0" font-size="13" font-weight="bold" fill="#5E3A8C" dominant-baseline="central">FK</text>
+<text x="710" y="580.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">organizer_id</text>
+<text x="1008" y="580.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer <tspan fill="#A0A8B8">null</tspan></text>
+<text x="652" y="608.0" font-size="13" font-weight="bold" fill="#5E3A8C" dominant-baseline="central">FK</text>
+<text x="710" y="608.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">home_team_id</text>
+<text x="1008" y="608.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer <tspan fill="#A0A8B8">null</tspan></text>
+<rect x="641" y="622" width="378" height="28" fill="#F2EDF8"/>
+<text x="652" y="636.0" font-size="13" font-weight="bold" fill="#5E3A8C" dominant-baseline="central">FK</text>
+<text x="710" y="636.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">away_team_id</text>
+<text x="1008" y="636.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer <tspan fill="#A0A8B8">null</tspan></text>
+<text x="710" y="664.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">title</text>
+<text x="1008" y="664.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">varchar(120)</text>
+<rect x="641" y="678" width="378" height="28" fill="#F2EDF8"/>
+<text x="710" y="692.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">start_time</text>
+<text x="1008" y="692.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">timestamp</text>
+<text x="710" y="720.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">end_time</text>
+<text x="1008" y="720.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">timestamp</text>
+<rect x="641" y="734" width="378" height="28" fill="#F2EDF8"/>
+<text x="710" y="748.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">capacity</text>
+<text x="1008" y="748.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">smallint</text>
+<text x="710" y="776.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">min_skill</text>
+<text x="1008" y="776.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">smallint</text>
+<rect x="641" y="790" width="378" height="28" fill="#F2EDF8"/>
+<text x="710" y="804.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">max_skill</text>
+<text x="1008" y="804.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">smallint</text>
+<text x="710" y="832.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">status</text>
+<text x="1008" y="832.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">varchar(10)</text>
+<rect x="64" y="1145" width="380" height="124" rx="9" fill="#000" opacity="0.07"/>
+<rect x="60" y="1140" width="380" height="124" rx="9" fill="#fff" stroke="#2B7A57" stroke-width="2"/>
+<path d="M 60 1180 V 1149 Q 60 1140 69 1140 H 431 Q 440 1140 440 1149 V 1180 Z" fill="#2B7A57"/>
+<text x="74" y="1161.0" font-size="18" font-weight="bold" fill="#fff" dominant-baseline="central">message_reads</text>
+<rect x="61" y="1180" width="378" height="28" fill="#ECF6F0"/>
+<text x="72" y="1194.0" font-size="13" font-weight="bold" fill="#B7791F" dominant-baseline="central">PK</text>
+<text x="100" y="1194.0" font-size="13" font-weight="bold" fill="#2B7A57" dominant-baseline="central">FK</text>
+<text x="130" y="1194.0" font-size="15" font-weight="bold" fill="#1F2A3A" dominant-baseline="central">user_id</text>
+<text x="428" y="1194.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer</text>
+<text x="72" y="1222.0" font-size="13" font-weight="bold" fill="#B7791F" dominant-baseline="central">PK</text>
+<text x="100" y="1222.0" font-size="13" font-weight="bold" fill="#2B7A57" dominant-baseline="central">FK</text>
+<text x="130" y="1222.0" font-size="15" font-weight="bold" fill="#1F2A3A" dominant-baseline="central">message_id</text>
+<text x="428" y="1222.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer</text>
+<rect x="61" y="1236" width="378" height="26" fill="#ECF6F0"/>
+<text x="130" y="1250.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">read_at</text>
+<text x="428" y="1250.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">timestamptz</text>
+<rect x="644" y="1085" width="380" height="320" rx="9" fill="#000" opacity="0.07"/>
+<rect x="640" y="1080" width="380" height="320" rx="9" fill="#fff" stroke="#2B7A57" stroke-width="2"/>
+<path d="M 640 1120 V 1089 Q 640 1080 649 1080 H 1011 Q 1020 1080 1020 1089 V 1120 Z" fill="#2B7A57"/>
+<text x="654" y="1101.0" font-size="18" font-weight="bold" fill="#fff" dominant-baseline="central">messages</text>
+<rect x="641" y="1120" width="378" height="28" fill="#ECF6F0"/>
+<text x="652" y="1134.0" font-size="13" font-weight="bold" fill="#B7791F" dominant-baseline="central">PK</text>
+<text x="710" y="1134.0" font-size="15" font-weight="bold" fill="#1F2A3A" dominant-baseline="central">message_id</text>
+<text x="1008" y="1134.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer</text>
+<text x="652" y="1162.0" font-size="13" font-weight="bold" fill="#2B7A57" dominant-baseline="central">FK</text>
+<text x="710" y="1162.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">sender_id</text>
+<text x="1008" y="1162.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer <tspan fill="#A0A8B8">null</tspan></text>
+<rect x="641" y="1176" width="378" height="28" fill="#ECF6F0"/>
+<text x="652" y="1190.0" font-size="13" font-weight="bold" fill="#2B7A57" dominant-baseline="central">FK</text>
+<text x="710" y="1190.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">match_id</text>
+<text x="1008" y="1190.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer <tspan fill="#A0A8B8">null</tspan></text>
+<text x="652" y="1218.0" font-size="13" font-weight="bold" fill="#2B7A57" dominant-baseline="central">FK</text>
+<text x="710" y="1218.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">team_id</text>
+<text x="1008" y="1218.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer <tspan fill="#A0A8B8">null</tspan></text>
+<rect x="641" y="1232" width="378" height="28" fill="#ECF6F0"/>
+<text x="652" y="1246.0" font-size="13" font-weight="bold" fill="#2B7A57" dominant-baseline="central">FK</text>
+<text x="710" y="1246.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">recipient_id</text>
+<text x="1008" y="1246.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer <tspan fill="#A0A8B8">null</tspan></text>
+<text x="710" y="1274.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">body</text>
+<text x="1008" y="1274.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">varchar(2000)</text>
+<rect x="641" y="1288" width="378" height="28" fill="#ECF6F0"/>
+<text x="710" y="1302.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">is_hidden</text>
+<text x="1008" y="1302.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">boolean</text>
+<text x="710" y="1330.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">sent_at</text>
+<text x="1008" y="1330.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">timestamp</text>
+<rect x="641" y="1344" width="378" height="28" fill="#ECF6F0"/>
+<text x="710" y="1358.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">original_sender_id</text>
+<text x="1008" y="1358.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer</text>
+<text x="710" y="1386.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">original_recipient_id</text>
+<text x="1008" y="1386.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer <tspan fill="#A0A8B8">null</tspan></text>
+<rect x="2384" y="785" width="380" height="208" rx="9" fill="#000" opacity="0.07"/>
+<rect x="2380" y="780" width="380" height="208" rx="9" fill="#fff" stroke="#1F4E79" stroke-width="2"/>
+<path d="M 2380 820 V 789 Q 2380 780 2389 780 H 2751 Q 2760 780 2760 789 V 820 Z" fill="#1F4E79"/>
+<text x="2394" y="801.0" font-size="18" font-weight="bold" fill="#fff" dominant-baseline="central">password_reset_tokens</text>
+<rect x="2381" y="820" width="378" height="28" fill="#EEF3F9"/>
+<text x="2392" y="834.0" font-size="13" font-weight="bold" fill="#B7791F" dominant-baseline="central">PK</text>
+<text x="2450" y="834.0" font-size="15" font-weight="bold" fill="#1F2A3A" dominant-baseline="central">token_id</text>
+<text x="2748" y="834.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer</text>
+<text x="2392" y="862.0" font-size="13" font-weight="bold" fill="#1F4E79" dominant-baseline="central">FK</text>
+<text x="2450" y="862.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">user_id</text>
+<text x="2748" y="862.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer</text>
+<rect x="2381" y="876" width="378" height="28" fill="#EEF3F9"/>
+<text x="2450" y="890.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">token_hash</text>
+<text x="2748" y="890.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">varchar(255)</text>
+<text x="2450" y="918.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">created_at</text>
+<text x="2748" y="918.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">timestamp</text>
+<rect x="2381" y="932" width="378" height="28" fill="#EEF3F9"/>
+<text x="2450" y="946.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">expires_at</text>
+<text x="2748" y="946.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">timestamp</text>
+<text x="2450" y="974.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">used_at</text>
+<text x="2748" y="974.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">timestamp <tspan fill="#A0A8B8">null</tspan></text>
+<rect x="64" y="145" width="380" height="264" rx="9" fill="#000" opacity="0.07"/>
+<rect x="60" y="140" width="380" height="264" rx="9" fill="#fff" stroke="#A33A49" stroke-width="2"/>
+<path d="M 60 180 V 149 Q 60 140 69 140 H 431 Q 440 140 440 149 V 180 Z" fill="#A33A49"/>
+<text x="74" y="161.0" font-size="18" font-weight="bold" fill="#fff" dominant-baseline="central">player_reviews</text>
+<rect x="61" y="180" width="378" height="28" fill="#FAEDEF"/>
+<text x="72" y="194.0" font-size="13" font-weight="bold" fill="#B7791F" dominant-baseline="central">PK</text>
+<text x="130" y="194.0" font-size="15" font-weight="bold" fill="#1F2A3A" dominant-baseline="central">review_id</text>
+<text x="428" y="194.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer</text>
+<text x="72" y="222.0" font-size="13" font-weight="bold" fill="#A33A49" dominant-baseline="central">FK</text>
+<text x="130" y="222.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">match_id</text>
+<text x="428" y="222.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer</text>
+<rect x="61" y="236" width="378" height="28" fill="#FAEDEF"/>
+<text x="72" y="250.0" font-size="13" font-weight="bold" fill="#A33A49" dominant-baseline="central">FK</text>
+<text x="130" y="250.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">reviewer_id</text>
+<text x="428" y="250.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer</text>
+<text x="72" y="278.0" font-size="13" font-weight="bold" fill="#A33A49" dominant-baseline="central">FK</text>
+<text x="130" y="278.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">reviewed_id</text>
+<text x="428" y="278.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer</text>
+<rect x="61" y="292" width="378" height="28" fill="#FAEDEF"/>
+<text x="130" y="306.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">rating</text>
+<text x="428" y="306.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">smallint</text>
+<text x="130" y="334.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">comment</text>
+<text x="428" y="334.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">varchar(500) <tspan fill="#A0A8B8">null</tspan></text>
+<rect x="61" y="348" width="378" height="28" fill="#FAEDEF"/>
+<text x="130" y="362.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">is_hidden</text>
+<text x="428" y="362.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">boolean</text>
+<text x="130" y="390.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">created_at</text>
+<text x="428" y="390.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">timestamp</text>
+<rect x="1804" y="145" width="380" height="152" rx="9" fill="#000" opacity="0.07"/>
+<rect x="1800" y="140" width="380" height="152" rx="9" fill="#fff" stroke="#2B7A57" stroke-width="2"/>
+<path d="M 1800 180 V 149 Q 1800 140 1809 140 H 2171 Q 2180 140 2180 149 V 180 Z" fill="#2B7A57"/>
+<text x="1814" y="161.0" font-size="18" font-weight="bold" fill="#fff" dominant-baseline="central">sports</text>
+<rect x="1801" y="180" width="378" height="28" fill="#ECF6F0"/>
+<text x="1812" y="194.0" font-size="13" font-weight="bold" fill="#B7791F" dominant-baseline="central">PK</text>
+<text x="1870" y="194.0" font-size="15" font-weight="bold" fill="#1F2A3A" dominant-baseline="central">sport_id</text>
+<text x="2168" y="194.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer</text>
+<text x="1870" y="222.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">name</text>
+<text x="2168" y="222.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">varchar(50)</text>
+<rect x="1801" y="236" width="378" height="28" fill="#ECF6F0"/>
+<text x="1870" y="250.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">players_per_side</text>
+<text x="2168" y="250.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">smallint</text>
+<text x="1870" y="278.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">is_team_sport</text>
+<text x="2168" y="278.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">boolean</text>
+<rect x="1804" y="435" width="380" height="152" rx="9" fill="#000" opacity="0.07"/>
+<rect x="1800" y="430" width="380" height="152" rx="9" fill="#fff" stroke="#B0601C" stroke-width="2"/>
+<path d="M 1800 470 V 439 Q 1800 430 1809 430 H 2171 Q 2180 430 2180 439 V 470 Z" fill="#B0601C"/>
+<text x="1814" y="451.0" font-size="18" font-weight="bold" fill="#fff" dominant-baseline="central">team_members</text>
+<rect x="1801" y="470" width="378" height="28" fill="#FCF2E8"/>
+<text x="1812" y="484.0" font-size="13" font-weight="bold" fill="#B7791F" dominant-baseline="central">PK</text>
+<text x="1840" y="484.0" font-size="13" font-weight="bold" fill="#B0601C" dominant-baseline="central">FK</text>
+<text x="1870" y="484.0" font-size="15" font-weight="bold" fill="#1F2A3A" dominant-baseline="central">team_id</text>
+<text x="2168" y="484.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer</text>
+<text x="1812" y="512.0" font-size="13" font-weight="bold" fill="#B7791F" dominant-baseline="central">PK</text>
+<text x="1840" y="512.0" font-size="13" font-weight="bold" fill="#B0601C" dominant-baseline="central">FK</text>
+<text x="1870" y="512.0" font-size="15" font-weight="bold" fill="#1F2A3A" dominant-baseline="central">user_id</text>
+<text x="2168" y="512.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer</text>
+<rect x="1801" y="526" width="378" height="28" fill="#FCF2E8"/>
+<text x="1870" y="540.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">position</text>
+<text x="2168" y="540.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">varchar(30) <tspan fill="#A0A8B8">null</tspan></text>
+<text x="1870" y="568.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">joined_at</text>
+<text x="2168" y="568.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">timestamp</text>
+<rect x="1224" y="1085" width="380" height="264" rx="9" fill="#000" opacity="0.07"/>
+<rect x="1220" y="1080" width="380" height="264" rx="9" fill="#fff" stroke="#A33A49" stroke-width="2"/>
+<path d="M 1220 1120 V 1089 Q 1220 1080 1229 1080 H 1591 Q 1600 1080 1600 1089 V 1120 Z" fill="#A33A49"/>
+<text x="1234" y="1101.0" font-size="18" font-weight="bold" fill="#fff" dominant-baseline="central">team_requests</text>
+<rect x="1221" y="1120" width="378" height="28" fill="#FAEDEF"/>
+<text x="1232" y="1134.0" font-size="13" font-weight="bold" fill="#B7791F" dominant-baseline="central">PK</text>
+<text x="1290" y="1134.0" font-size="15" font-weight="bold" fill="#1F2A3A" dominant-baseline="central">request_id</text>
+<text x="1588" y="1134.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer</text>
+<text x="1232" y="1162.0" font-size="13" font-weight="bold" fill="#A33A49" dominant-baseline="central">FK</text>
+<text x="1290" y="1162.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">team_id</text>
+<text x="1588" y="1162.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer</text>
+<rect x="1221" y="1176" width="378" height="28" fill="#FAEDEF"/>
+<text x="1232" y="1190.0" font-size="13" font-weight="bold" fill="#A33A49" dominant-baseline="central">FK</text>
+<text x="1290" y="1190.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">user_id</text>
+<text x="1588" y="1190.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer</text>
+<text x="1290" y="1218.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">request_type</text>
+<text x="1588" y="1218.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">varchar(10)</text>
+<rect x="1221" y="1232" width="378" height="28" fill="#FAEDEF"/>
+<text x="1290" y="1246.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">status</text>
+<text x="1588" y="1246.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">varchar(10)</text>
+<text x="1290" y="1274.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">message</text>
+<text x="1588" y="1274.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">varchar(300) <tspan fill="#A0A8B8">null</tspan></text>
+<rect x="1221" y="1288" width="378" height="28" fill="#FAEDEF"/>
+<text x="1290" y="1302.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">created_at</text>
+<text x="1588" y="1302.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">timestamp</text>
+<text x="1290" y="1330.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">responded_at</text>
+<text x="1588" y="1330.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">timestamp <tspan fill="#A0A8B8">null</tspan></text>
+<rect x="1224" y="585" width="380" height="236" rx="9" fill="#000" opacity="0.07"/>
+<rect x="1220" y="580" width="380" height="236" rx="9" fill="#fff" stroke="#B0601C" stroke-width="2"/>
+<path d="M 1220 620 V 589 Q 1220 580 1229 580 H 1591 Q 1600 580 1600 589 V 620 Z" fill="#B0601C"/>
+<text x="1234" y="601.0" font-size="18" font-weight="bold" fill="#fff" dominant-baseline="central">teams</text>
+<rect x="1221" y="620" width="378" height="28" fill="#FCF2E8"/>
+<text x="1232" y="634.0" font-size="13" font-weight="bold" fill="#B7791F" dominant-baseline="central">PK</text>
+<text x="1260" y="634.0" font-size="13" font-weight="bold" fill="#B0601C" dominant-baseline="central">FK</text>
+<text x="1290" y="634.0" font-size="15" font-weight="bold" fill="#1F2A3A" dominant-baseline="central">team_id</text>
+<text x="1588" y="634.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer</text>
+<text x="1232" y="662.0" font-size="13" font-weight="bold" fill="#B0601C" dominant-baseline="central">FK</text>
+<text x="1290" y="662.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">sport_id</text>
+<text x="1588" y="662.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer</text>
+<rect x="1221" y="676" width="378" height="28" fill="#FCF2E8"/>
+<text x="1232" y="690.0" font-size="13" font-weight="bold" fill="#B0601C" dominant-baseline="central">FK</text>
+<text x="1290" y="690.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">captain_id</text>
+<text x="1588" y="690.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer</text>
+<text x="1290" y="718.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">name</text>
+<text x="1588" y="718.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">varchar(80)</text>
+<rect x="1221" y="732" width="378" height="28" fill="#FCF2E8"/>
+<text x="1290" y="746.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">city</text>
+<text x="1588" y="746.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">varchar(50)</text>
+<text x="1290" y="774.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">description</text>
+<text x="1588" y="774.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">text <tspan fill="#A0A8B8">null</tspan></text>
+<rect x="1221" y="788" width="378" height="26" fill="#FCF2E8"/>
+<text x="1290" y="802.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">created_at</text>
+<text x="1588" y="802.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">timestamp</text>
+<rect x="2384" y="145" width="380" height="180" rx="9" fill="#000" opacity="0.07"/>
+<rect x="2380" y="140" width="380" height="180" rx="9" fill="#fff" stroke="#1F4E79" stroke-width="2"/>
+<path d="M 2380 180 V 149 Q 2380 140 2389 140 H 2751 Q 2760 140 2760 149 V 180 Z" fill="#1F4E79"/>
+<text x="2394" y="161.0" font-size="18" font-weight="bold" fill="#fff" dominant-baseline="central">user_sport_profiles</text>
+<rect x="2381" y="180" width="378" height="28" fill="#EEF3F9"/>
+<text x="2392" y="194.0" font-size="13" font-weight="bold" fill="#B7791F" dominant-baseline="central">PK</text>
+<text x="2420" y="194.0" font-size="13" font-weight="bold" fill="#1F4E79" dominant-baseline="central">FK</text>
+<text x="2450" y="194.0" font-size="15" font-weight="bold" fill="#1F2A3A" dominant-baseline="central">user_id</text>
+<text x="2748" y="194.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer</text>
+<text x="2392" y="222.0" font-size="13" font-weight="bold" fill="#B7791F" dominant-baseline="central">PK</text>
+<text x="2420" y="222.0" font-size="13" font-weight="bold" fill="#1F4E79" dominant-baseline="central">FK</text>
+<text x="2450" y="222.0" font-size="15" font-weight="bold" fill="#1F2A3A" dominant-baseline="central">sport_id</text>
+<text x="2748" y="222.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer</text>
+<rect x="2381" y="236" width="378" height="28" fill="#EEF3F9"/>
+<text x="2450" y="250.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">skill_level</text>
+<text x="2748" y="250.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">smallint</text>
+<text x="2450" y="278.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">preferred_position</text>
+<text x="2748" y="278.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">varchar(30) <tspan fill="#A0A8B8">null</tspan></text>
+<rect x="2381" y="292" width="378" height="26" fill="#EEF3F9"/>
+<text x="2450" y="306.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">updated_at</text>
+<text x="2748" y="306.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">timestamp</text>
+<rect x="1804" y="785" width="380" height="376" rx="9" fill="#000" opacity="0.07"/>
+<rect x="1800" y="780" width="380" height="376" rx="9" fill="#fff" stroke="#1F4E79" stroke-width="2"/>
+<path d="M 1800 820 V 789 Q 1800 780 1809 780 H 2171 Q 2180 780 2180 789 V 820 Z" fill="#1F4E79"/>
+<text x="1814" y="801.0" font-size="18" font-weight="bold" fill="#fff" dominant-baseline="central">users</text>
+<rect x="1801" y="820" width="378" height="28" fill="#EEF3F9"/>
+<text x="1812" y="834.0" font-size="13" font-weight="bold" fill="#B7791F" dominant-baseline="central">PK</text>
+<text x="1870" y="834.0" font-size="15" font-weight="bold" fill="#1F2A3A" dominant-baseline="central">user_id</text>
+<text x="2168" y="834.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer</text>
+<text x="1870" y="862.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">username</text>
+<text x="2168" y="862.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">varchar(30)</text>
+<rect x="1801" y="876" width="378" height="28" fill="#EEF3F9"/>
+<text x="1870" y="890.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">email</text>
+<text x="2168" y="890.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">varchar(100)</text>
+<text x="1870" y="918.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">password_hash</text>
+<text x="2168" y="918.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">varchar(255)</text>
+<rect x="1801" y="932" width="378" height="28" fill="#EEF3F9"/>
+<text x="1870" y="946.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">full_name</text>
+<text x="2168" y="946.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">varchar(100)</text>
+<text x="1870" y="974.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">city</text>
+<text x="2168" y="974.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">varchar(50)</text>
+<rect x="1801" y="988" width="378" height="28" fill="#EEF3F9"/>
+<text x="1870" y="1002.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">birth_date</text>
+<text x="2168" y="1002.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">date <tspan fill="#A0A8B8">null</tspan></text>
+<text x="1870" y="1030.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">bio</text>
+<text x="2168" y="1030.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">text <tspan fill="#A0A8B8">null</tspan></text>
+<rect x="1801" y="1044" width="378" height="28" fill="#EEF3F9"/>
+<text x="1870" y="1058.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">role</text>
+<text x="2168" y="1058.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">varchar(10)</text>
+<text x="1870" y="1086.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">is_active</text>
+<text x="2168" y="1086.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">boolean</text>
+<rect x="1801" y="1100" width="378" height="28" fill="#EEF3F9"/>
+<text x="1870" y="1114.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">session_version</text>
+<text x="2168" y="1114.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer</text>
+<text x="1870" y="1142.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">created_at</text>
+<text x="2168" y="1142.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">timestamp</text>
+<rect x="64" y="885" width="380" height="124" rx="9" fill="#000" opacity="0.07"/>
+<rect x="60" y="880" width="380" height="124" rx="9" fill="#fff" stroke="#2B7A57" stroke-width="2"/>
+<path d="M 60 920 V 889 Q 60 880 69 880 H 431 Q 440 880 440 889 V 920 Z" fill="#2B7A57"/>
+<text x="74" y="901.0" font-size="18" font-weight="bold" fill="#fff" dominant-baseline="central">venue_booking_prices</text>
+<rect x="61" y="920" width="378" height="28" fill="#ECF6F0"/>
+<text x="72" y="934.0" font-size="13" font-weight="bold" fill="#B7791F" dominant-baseline="central">PK</text>
+<text x="100" y="934.0" font-size="13" font-weight="bold" fill="#2B7A57" dominant-baseline="central">FK</text>
+<text x="130" y="934.0" font-size="15" font-weight="bold" fill="#1F2A3A" dominant-baseline="central">match_id</text>
+<text x="428" y="934.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer</text>
+<text x="130" y="962.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">booked_hourly_price</text>
+<text x="428" y="962.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">numeric(10,2)</text>
+<rect x="61" y="976" width="378" height="26" fill="#ECF6F0"/>
+<text x="130" y="990.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">booked_price_is_estimated</text>
+<text x="428" y="990.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">boolean</text>
+<rect x="1224" y="145" width="380" height="264" rx="9" fill="#000" opacity="0.07"/>
+<rect x="1220" y="140" width="380" height="264" rx="9" fill="#fff" stroke="#2B7A57" stroke-width="2"/>
+<path d="M 1220 180 V 149 Q 1220 140 1229 140 H 1591 Q 1600 140 1600 149 V 180 Z" fill="#2B7A57"/>
+<text x="1234" y="161.0" font-size="18" font-weight="bold" fill="#fff" dominant-baseline="central">venues</text>
+<rect x="1221" y="180" width="378" height="28" fill="#ECF6F0"/>
+<text x="1232" y="194.0" font-size="13" font-weight="bold" fill="#B7791F" dominant-baseline="central">PK</text>
+<text x="1290" y="194.0" font-size="15" font-weight="bold" fill="#1F2A3A" dominant-baseline="central">venue_id</text>
+<text x="1588" y="194.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer</text>
+<text x="1232" y="222.0" font-size="13" font-weight="bold" fill="#2B7A57" dominant-baseline="central">FK</text>
+<text x="1290" y="222.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">sport_id</text>
+<text x="1588" y="222.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">integer</text>
+<rect x="1221" y="236" width="378" height="28" fill="#ECF6F0"/>
+<text x="1290" y="250.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">name</text>
+<text x="1588" y="250.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">varchar(150)</text>
+<text x="1290" y="278.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">address</text>
+<text x="1588" y="278.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">text</text>
+<rect x="1221" y="292" width="378" height="28" fill="#ECF6F0"/>
+<text x="1290" y="306.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">city</text>
+<text x="1588" y="306.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">varchar(50)</text>
+<text x="1290" y="334.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">district</text>
+<text x="1588" y="334.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">varchar(50)</text>
+<rect x="1221" y="348" width="378" height="28" fill="#ECF6F0"/>
+<text x="1290" y="362.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">hourly_price</text>
+<text x="1588" y="362.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">numeric(10,2)</text>
+<text x="1290" y="390.0" font-size="15"  fill="#1F2A3A" dominant-baseline="central">is_indoor</text>
+<text x="1588" y="390.0" font-size="13.5" fill="#6B7588" text-anchor="end" dominant-baseline="central">boolean</text>
+<path d="M 640 184.0 L 624 194.0 L 640 204.0 M 640 194.0 H 624" fill="none" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="615" cy="194.0" r="6" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 628 511.0 V 523.0 M 620 511.0 V 523.0" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 1020 212.0 L 1036 222.0 L 1020 232.0 M 1020 222.0 H 1036" fill="none" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="1045" cy="222.0" r="6" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 1788 821.0 V 833.0 M 1780 821.0 V 833.0" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 452 605.0 V 623.0 M 460 605.0 V 623.0" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 628 511.0 V 523.0 M 620 511.0 V 523.0" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 440 688.0 L 456 698.0 L 440 708.0 M 440 698.0 H 456" fill="none" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="465" cy="698.0" r="6" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 1788 835.0 V 847.0" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="1777.5" cy="841.0" r="4.5" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 1020 626.0 L 1036 636.0 L 1020 646.0 M 1020 636.0 H 1036" fill="none" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="1045" cy="636.0" r="6" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 1208 635.0 V 647.0" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="1197.5" cy="641.0" r="4.5" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 1020 598.0 L 1036 608.0 L 1020 618.0 M 1020 608.0 H 1036" fill="none" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="1045" cy="608.0" r="6" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 1208 635.0 V 647.0" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="1197.5" cy="641.0" r="4.5" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 1020 570.0 L 1036 580.0 L 1020 590.0 M 1020 580.0 H 1036" fill="none" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="1045" cy="580.0" r="6" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 1788 835.0 V 847.0" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="1777.5" cy="841.0" r="4.5" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 1020 542.0 L 1036 552.0 L 1020 562.0 M 1020 552.0 H 1036" fill="none" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="1045" cy="552.0" r="6" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 1208 185.0 V 203.0 M 1200 185.0 V 203.0" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 440 1212.0 L 456 1222.0 L 440 1232.0 M 440 1222.0 H 456" fill="none" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="465" cy="1222.0" r="6" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 628 1125.0 V 1143.0 M 620 1125.0 V 1143.0" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 440 1184.0 L 456 1194.0 L 440 1204.0 M 440 1194.0 H 456" fill="none" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="465" cy="1194.0" r="6" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 1788 821.0 V 833.0 M 1780 821.0 V 833.0" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 640 1180.0 L 624 1190.0 L 640 1200.0 M 640 1190.0 H 624" fill="none" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="615" cy="1190.0" r="6" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 628 525.0 V 537.0" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="617.5" cy="531.0" r="4.5" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 1020 1236.0 L 1036 1246.0 L 1020 1256.0 M 1020 1246.0 H 1036" fill="none" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="1045" cy="1246.0" r="6" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 1788 835.0 V 847.0" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="1777.5" cy="841.0" r="4.5" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 1020 1152.0 L 1036 1162.0 L 1020 1172.0 M 1020 1162.0 H 1036" fill="none" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="1045" cy="1162.0" r="6" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 1788 835.0 V 847.0" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="1777.5" cy="841.0" r="4.5" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 1020 1208.0 L 1036 1218.0 L 1020 1228.0 M 1020 1218.0 H 1036" fill="none" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="1045" cy="1218.0" r="6" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 1208 635.0 V 647.0" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="1197.5" cy="641.0" r="4.5" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 2380 852.0 L 2364 862.0 L 2380 872.0 M 2380 862.0 H 2364" fill="none" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="2355" cy="862.0" r="6" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 2192 821.0 V 833.0 M 2200 821.0 V 833.0" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 440 268.0 L 456 278.0 L 440 288.0 M 440 278.0 H 456" fill="none" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="465" cy="278.0" r="6" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 628 213.0 V 231.0 M 620 213.0 V 231.0" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 440 240.0 L 456 250.0 L 440 260.0 M 440 250.0 H 456" fill="none" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="465" cy="250.0" r="6" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 628 213.0 V 231.0 M 620 213.0 V 231.0" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 1800 474.0 L 1784 484.0 L 1800 494.0 M 1800 484.0 H 1784" fill="none" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="1775" cy="484.0" r="6" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 1612 621.0 V 633.0 M 1620 621.0 V 633.0" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 1800 502.0 L 1784 512.0 L 1800 522.0 M 1800 512.0 H 1784" fill="none" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="1775" cy="512.0" r="6" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 1788 821.0 V 833.0 M 1780 821.0 V 833.0" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 1220 1152.0 L 1204 1162.0 L 1220 1172.0 M 1220 1162.0 H 1204" fill="none" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="1195" cy="1162.0" r="6" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 1208 621.0 V 633.0 M 1200 621.0 V 633.0" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 1600 1180.0 L 1616 1190.0 L 1600 1200.0 M 1600 1190.0 H 1616" fill="none" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="1625" cy="1190.0" r="6" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 1788 821.0 V 833.0 M 1780 821.0 V 833.0" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 1600 680.0 L 1616 690.0 L 1600 700.0 M 1600 690.0 H 1616" fill="none" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="1625" cy="690.0" r="6" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 2192 503.0 V 521.0 M 2200 503.0 V 521.0" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 1600 680.0 L 1616 690.0 L 1600 700.0 M 1600 690.0 H 1616" fill="none" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="1625" cy="690.0" r="6" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 1788 821.0 V 833.0 M 1780 821.0 V 833.0" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 1600 652.0 L 1616 662.0 L 1600 672.0 M 1600 662.0 H 1616" fill="none" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="1625" cy="662.0" r="6" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 1788 185.0 V 203.0 M 1780 185.0 V 203.0" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 2380 212.0 L 2364 222.0 L 2380 232.0 M 2380 222.0 H 2364" fill="none" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="2355" cy="222.0" r="6" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 2192 185.0 V 203.0 M 2200 185.0 V 203.0" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 2380 184.0 L 2364 194.0 L 2380 204.0 M 2380 194.0 H 2364" fill="none" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="2355" cy="194.0" r="6" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 2192 821.0 V 833.0 M 2200 821.0 V 833.0" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 452 925.0 V 943.0 M 460 925.0 V 943.0" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 628 511.0 V 523.0 M 620 511.0 V 523.0" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 1600 212.0 L 1616 222.0 L 1600 232.0 M 1600 222.0 H 1616" fill="none" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="1625" cy="222.0" r="6" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/>
+<path d="M 1788 185.0 V 203.0 M 1780 185.0 V 203.0" stroke="#3D4A5C" stroke-width="2.2"/>
+<g transform="translate(2240,1420)"><rect width="560" height="240" rx="10" fill="#FAFBFC" stroke="#C8CFDA"/><text x="20" y="34" font-size="18" font-weight="bold" fill="#1F2A3A">Notation</text>
+<path d="M 30 70 H 120" stroke="#3D4A5C" stroke-width="2"/><path d="M 30 60 L 46 70 L 30 80" fill="none" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="55" cy="70" r="6" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/><path d="M 100 61 V 79 M 108 61 V 79" stroke="#3D4A5C" stroke-width="2.2"/><text x="140" y="70" font-size="15" fill="#1F2A3A" dominant-baseline="central">zero or many  →  exactly one (FK NOT NULL)</text>
+<path d="M 30 110 H 120" stroke="#3D4A5C" stroke-width="2" stroke-dasharray="7 5"/><path d="M 30 100 L 46 110 L 30 120" fill="none" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="55" cy="110" r="6" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/><path d="M 108 101 V 119" stroke="#3D4A5C" stroke-width="2.2"/><circle cx="96" cy="110" r="6" fill="#fff" stroke="#3D4A5C" stroke-width="2.2"/><text x="140" y="110" font-size="15" fill="#1F2A3A" dominant-baseline="central">zero or many  →  zero or one (FK may be NULL)</text>
+<path d="M 30 150 H 120" stroke="#3D4A5C" stroke-width="2"/><path d="M 42 141 V 159 M 50 141 V 159 M 100 141 V 159 M 108 141 V 159" stroke="#3D4A5C" stroke-width="2.2"/><text x="140" y="150" font-size="15" fill="#1F2A3A" dominant-baseline="central">one to one (weak entity: PK = FK)</text>
+<rect x="20" y="178" width="16" height="16" rx="3" fill="#1F4E79"/><text x="42" y="186" font-size="13" fill="#1F2A3A" dominant-baseline="central">Furkan Efeoğlu</text>
+<rect x="200" y="178" width="16" height="16" rx="3" fill="#2B7A57"/><text x="222" y="186" font-size="13" fill="#1F2A3A" dominant-baseline="central">Nurhan Aliyev</text>
+<rect x="380" y="178" width="16" height="16" rx="3" fill="#B0601C"/><text x="402" y="186" font-size="13" fill="#1F2A3A" dominant-baseline="central">Abdullah Eren Erentürk</text>
+<rect x="20" y="206" width="16" height="16" rx="3" fill="#5E3A8C"/><text x="42" y="214" font-size="13" fill="#1F2A3A" dominant-baseline="central">Ege Küçük</text>
+<rect x="200" y="206" width="16" height="16" rx="3" fill="#A33A49"/><text x="222" y="214" font-size="13" fill="#1F2A3A" dominant-baseline="central">Baturalp Taha Yılmaz</text>
+</g>
+<text x="40" y="52" font-size="30" font-weight="bold" fill="#1F2A3A">PlayMakers – relational schema (16 tables, Crow's Foot notation)</text>
+<text x="40" y="84" font-size="17" fill="#5A6478">Generated from the PostgreSQL catalog of the final database. Lines start at the foreign-key row and end at the referenced key; header colour = responsible member.</text>
+</svg>

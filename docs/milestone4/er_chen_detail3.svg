@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1600" viewBox="0 0 2400 1600" font-family="DejaVu Sans, Arial, sans-serif">
+<rect width="2400" height="1600" fill="#fff"/>
+<text x="40" y="52" font-size="30" font-weight="bold" fill="#12324F">Chen detail 3 – matches and venues</text>
+<text x="40" y="86" font-size="18" fill="#5A6478">MATCH, VENUE and the weak entities MATCH_RESULT and BOOKING_PRICE with all attributes</text>
+<line x1="256.0" y1="800.0" x2="252.1" y2="838.9" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="260.0" y1="280.0" x2="260.0" y2="241.1" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="260.0" y1="1310.0" x2="260.0" y2="1348.9" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1128.9" y1="800.0" x2="1477.7" y2="908.2" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1130.0" y1="783.3" x2="1300.7" y2="813.9" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1130.0" y1="767.5" x2="1491.0" y2="788.3" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1130.0" y1="752.0" x2="1306.3" y2="741.2" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1130.0" y1="736.2" x2="1489.3" y2="670.3" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1127.1" y1="720.0" x2="1292.3" y2="668.0" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1086.2" y1="720.0" x2="1446.6" y2="552.8" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1062.1" y1="720.0" x2="1254.1" y2="596.3" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1061.3" y1="800.0" x2="1198.9" y2="889.7" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="590.5" y1="905.3" x2="526.5" y2="960.1" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="620.0" y1="920.0" x2="620.0" y2="1002.9" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="649.5" y1="905.3" x2="711.5" y2="958.4" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1939.8" y1="360.0" x2="2034.7" y2="264.7" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="2030.0" y1="381.1" x2="2058.8" y2="376.9" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1992.2" y1="440.0" x2="2088.3" y2="481.8" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1915.2" y1="440.0" x2="1951.4" y2="535.0" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1850.0" y1="1120.0" x2="1775.8" y2="1179.4" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1941.2" y1="1120.0" x2="2048.5" y2="1224.1" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="930.0" y1="1285.7" x2="808.2" y2="1313.0" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="951.6" y1="1310.0" x2="866.5" y2="1380.4" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="996.2" y1="1310.0" x2="986.9" y2="1408.6" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1037.5" y1="1310.0" x2="1111.0" y2="1388.3" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1070.0" y1="1279.3" x2="1241.3" y2="1302.2" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1353.5" y1="1298.7" x2="1439.9" y2="1280.5" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1359.5" y1="1317.1" x2="1469.5" y2="1330.2" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1335.1" y1="1327.5" x2="1434.9" y2="1377.5" stroke="#8A93A3" stroke-width="1.6"/>
+<path d="M 320.0 740.0 L 480.0 740.0 L 480.0 640.0 L 510.0 640.0" fill="none" stroke="#2E3A4C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 870.0 740.0 L 760.0 740.0 L 760.0 640.0 L 730.0 640.0" fill="none" stroke="#2E3A4C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 320.0 780.0 L 510.0 780.0 L 510.0 880.0 L 540.0 880.0" fill="none" stroke="#2E3A4C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 870.0 780.0 L 730.0 780.0 L 730.0 880.0 L 700.0 880.0" fill="none" stroke="#2E3A4C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 220.0 720.0 L 220.0 380.0 L 170.0 380.0 L 170.0 170.0 L 1310.0 170.0" fill="none" stroke="#2E3A4C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1790.0 360.0 L 1790.0 170.0 L 1490.0 170.0" fill="none" stroke="#2E3A4C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 320.0 320.0 L 510.0 320.0" fill="none" stroke="#2E3A4C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 920.0 720.0 L 920.0 320.0 L 730.0 320.0" fill="none" stroke="#2E3A4C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 300.0 360.0 L 300.0 480.0 L 510.0 480.0" fill="none" stroke="#2E3A4C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 890.0 720.0 L 890.0 480.0 L 730.0 480.0" fill="none" stroke="#2E3A4C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1110.0 720.0 L 1110.0 400.0 L 1270.0 400.0" fill="none" stroke="#2E3A4C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1770.0 400.0 L 1530.0 400.0" fill="none" stroke="#2E3A4C" stroke-width="7" stroke-linejoin="miter"/><path d="M 1770.0 400.0 L 1530.0 400.0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="miter"/>
+<path d="M 1110.0 800.0 L 1110.0 870.0 L 1400.0 870.0 L 1400.0 1040.0" fill="none" stroke="#2E3A4C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1760.0 1080.0 L 1520.0 1080.0" fill="none" stroke="#2E3A4C" stroke-width="7" stroke-linejoin="miter"/><path d="M 1760.0 1080.0 L 1520.0 1080.0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="miter"/>
+<path d="M 1000.0 1230.0 L 1000.0 1080.0" fill="none" stroke="#2E3A4C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1000.0 800.0 L 1000.0 1000.0" fill="none" stroke="#2E3A4C" stroke-width="7" stroke-linejoin="miter"/><path d="M 1000.0 800.0 L 1000.0 1000.0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="miter"/>
+<path d="M 330.0 1270.0 L 540.0 1270.0" fill="none" stroke="#2E3A4C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 930.0 1270.0 L 700.0 1270.0" fill="none" stroke="#2E3A4C" stroke-width="7" stroke-linejoin="miter"/><path d="M 930.0 1270.0 L 700.0 1270.0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="miter"/>
+<ellipse cx="250.0" cy="860.0" rx="57.8" ry="21.1" fill="#FFF1C2" stroke="#7A8496" stroke-width="1.6"/>
+<text x="250.0" y="861.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A" text-decoration="underline" font-weight="bold">user_id</text>
+<ellipse cx="260.0" cy="220.0" rx="57.8" ry="21.1" fill="#FFF1C2" stroke="#7A8496" stroke-width="1.6"/>
+<text x="260.0" y="221.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A" text-decoration="underline" font-weight="bold">team_id</text>
+<ellipse cx="260.0" cy="1370.0" rx="63.2" ry="21.1" fill="#FFF1C2" stroke="#7A8496" stroke-width="1.6"/>
+<text x="260.0" y="1371.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A" text-decoration="underline" font-weight="bold">sport_id</text>
+<ellipse cx="1519.2" cy="921.1" rx="52.4" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1519.2" y="922.1" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">status</text>
+<ellipse cx="1359.9" cy="824.5" rx="68.6" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1359.9" y="825.5" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">max_skill</text>
+<ellipse cx="1558.4" cy="792.1" rx="68.6" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1558.4" y="793.1" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">min_skill</text>
+<ellipse cx="1368.4" cy="737.4" rx="63.2" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1368.4" y="738.4" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">capacity</text>
+<ellipse cx="1544.7" cy="660.1" rx="63.2" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1544.7" y="661.1" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">end_time</text>
+<ellipse cx="1342.0" cy="652.4" rx="74.0" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1342.0" y="653.4" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">start_time</text>
+<ellipse cx="1479.3" cy="537.6" rx="47.0" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1479.3" y="538.6" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">title</text>
+<ellipse cx="1283.1" cy="577.6" rx="63.2" ry="21.1" fill="#FFF1C2" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1283.1" y="578.6" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A" text-decoration="underline" font-weight="bold">match_id</text>
+<ellipse cx="1230.0" cy="910.0" rx="111.8" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="1230.0" y="911.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">participant_count</text>
+<ellipse cx="505.3" cy="978.3" rx="41.6" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="505.3" y="979.3" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">side</text>
+<ellipse cx="620.0" cy="1024.0" rx="52.4" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="620.0" y="1025.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">status</text>
+<ellipse cx="734.7" cy="978.3" rx="68.6" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="734.7" y="979.3" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">joined_at</text>
+<ellipse cx="2054.9" cy="244.4" rx="74.0" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="2054.9" y="245.4" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">home_score</text>
+<ellipse cx="2124.8" cy="367.3" rx="74.0" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="2124.8" y="368.3" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">away_score</text>
+<ellipse cx="2129.8" cy="499.7" rx="79.4" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="2129.8" y="500.7" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">recorded_at</text>
+<ellipse cx="1959.4" cy="556.0" rx="74.0" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1959.4" y="557.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">updated_at</text>
+<ellipse cx="1750.0" cy="1200.0" rx="122.6" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1750.0" y="1201.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">booked_hourly_price</text>
+<ellipse cx="2070.0" cy="1245.0" rx="155.0" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="2070.0" y="1246.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">booked_price_is_estimated</text>
+<ellipse cx="755.7" cy="1324.7" rx="63.2" ry="21.1" fill="#FFF1C2" stroke="#7A8496" stroke-width="1.6"/>
+<text x="755.7" y="1325.7" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A" text-decoration="underline" font-weight="bold">venue_id</text>
+<ellipse cx="844.7" cy="1398.3" rx="41.6" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="844.7" y="1399.3" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">name</text>
+<ellipse cx="984.9" cy="1429.7" rx="84.8" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="984.9" y="1430.7" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">hourly_price</text>
+<ellipse cx="1130.0" cy="1408.6" rx="68.6" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1130.0" y="1409.6" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">is_indoor</text>
+<ellipse cx="1300.0" cy="1310.0" rx="63.2" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1300.0" y="1311.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">location</text>
+<ellipse cx="1490.0" cy="1270.0" rx="57.8" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1490.0" y="1271.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">address</text>
+<ellipse cx="1510.0" cy="1335.0" rx="41.6" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1510.0" y="1336.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">city</text>
+<ellipse cx="1470.0" cy="1395.0" rx="63.2" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1470.0" y="1396.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">district</text>
+<polygon points="620,600.0 730.0,640 620,680.0 510.0,640" fill="#FCEBD3" stroke="#A35412" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="620" y="641" font-size="19" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#5A2E08">ORGANIZES</text>
+<polygon points="620,840.0 700.0,880 620,920.0 540.0,880" fill="#FCEBD3" stroke="#A35412" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="620" y="881" font-size="19" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#5A2E08">JOINS</text>
+<polygon points="1400,130.0 1490.0,170 1400,210.0 1310.0,170" fill="#FCEBD3" stroke="#A35412" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="1400" y="171" font-size="19" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#5A2E08">RECORDS</text>
+<polygon points="620,280.0 730.0,320 620,360.0 510.0,320" fill="#FCEBD3" stroke="#A35412" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="620" y="321" font-size="19" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#5A2E08">HOME_TEAM</text>
+<polygon points="620,440.0 730.0,480 620,520.0 510.0,480" fill="#FCEBD3" stroke="#A35412" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="620" y="481" font-size="19" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#5A2E08">AWAY_TEAM</text>
+<polygon points="1400,360.0 1530.0,400 1400,440.0 1270.0,400" fill="#FCEBD3" stroke="#A35412" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1400,368.0 1514.0,400 1400,432.0 1286.0,400" fill="none" stroke="#A35412" stroke-width="1.6"/>
+<text x="1400" y="401" font-size="19" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#5A2E08">HAS_RESULT</text>
+<polygon points="1400,1040.0 1520.0,1080 1400,1120.0 1280.0,1080" fill="#FCEBD3" stroke="#A35412" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1400,1048.0 1504.0,1080 1400,1112.0 1296.0,1080" fill="none" stroke="#A35412" stroke-width="1.6"/>
+<text x="1400" y="1081" font-size="19" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#5A2E08">BOOKED_AT</text>
+<polygon points="1000,1000.0 1110.0,1040 1000,1080.0 890.0,1040" fill="#FCEBD3" stroke="#A35412" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="1000" y="1041" font-size="19" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#5A2E08">HOSTED_AT</text>
+<polygon points="620,1230.0 700.0,1270 620,1310.0 540.0,1270" fill="#FCEBD3" stroke="#A35412" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="620" y="1271" font-size="19" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#5A2E08">OFFERS</text>
+<rect x="873.0" y="724.0" width="260.0" height="80.0" rx="4" fill="#000" opacity="0.07"/>
+<rect x="870.0" y="720.0" width="260.0" height="80.0" rx="4" fill="#DDE8F4" stroke="#1F4E79" stroke-width="2.6"/>
+<text x="1000" y="761.0" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#12324F">MATCH</text>
+<rect x="203.0" y="724.0" width="120.0" height="80.0" rx="4" fill="#000" opacity="0.07"/>
+<rect x="200.0" y="720.0" width="120.0" height="80.0" rx="4" fill="#F1F5FA" stroke="#7D93AD" stroke-width="2.6" stroke-dasharray="8 5"/>
+<text x="260" y="761.0" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#4A5D75">USER</text>
+<rect x="203.0" y="284.0" width="120.0" height="80.0" rx="4" fill="#000" opacity="0.07"/>
+<rect x="200.0" y="280.0" width="120.0" height="80.0" rx="4" fill="#F1F5FA" stroke="#7D93AD" stroke-width="2.6" stroke-dasharray="8 5"/>
+<text x="260" y="321.0" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#4A5D75">TEAM</text>
+<rect x="933.0" y="1234.0" width="140.0" height="80.0" rx="4" fill="#000" opacity="0.07"/>
+<rect x="930.0" y="1230.0" width="140.0" height="80.0" rx="4" fill="#DDE8F4" stroke="#1F4E79" stroke-width="2.6"/>
+<text x="1000" y="1271.0" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#12324F">VENUE</text>
+<rect x="193.0" y="1234.0" width="140.0" height="80.0" rx="4" fill="#000" opacity="0.07"/>
+<rect x="190.0" y="1230.0" width="140.0" height="80.0" rx="4" fill="#F1F5FA" stroke="#7D93AD" stroke-width="2.6" stroke-dasharray="8 5"/>
+<text x="260" y="1271.0" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#4A5D75">SPORT</text>
+<rect x="1773.0" y="364.0" width="260.0" height="80.0" rx="4" fill="#000" opacity="0.07"/>
+<rect x="1770.0" y="360.0" width="260.0" height="80.0" rx="4" fill="#DDE8F4" stroke="#1F4E79" stroke-width="2.6"/>
+<rect x="1776.0" y="366.0" width="248.0" height="68.0" rx="2" fill="none" stroke="#1F4E79" stroke-width="1.8"/>
+<text x="1900" y="401.0" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#12324F">MATCH_RESULT</text>
+<rect x="1763.0" y="1044.0" width="280.0" height="80.0" rx="4" fill="#000" opacity="0.07"/>
+<rect x="1760.0" y="1040.0" width="280.0" height="80.0" rx="4" fill="#DDE8F4" stroke="#1F4E79" stroke-width="2.6"/>
+<rect x="1766.0" y="1046.0" width="268.0" height="68.0" rx="2" fill="none" stroke="#1F4E79" stroke-width="1.8"/>
+<text x="1900" y="1081.0" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#12324F">BOOKING_PRICE</text>
+<text x="350.0" y="759.0" font-size="21" font-weight="bold" fill="#C0392B" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="5" paint-order="stroke">1</text>
+<text x="840.0" y="723.0" font-size="21" font-weight="bold" fill="#C0392B" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="5" paint-order="stroke">N</text>
+<text x="350.0" y="799.0" font-size="21" font-weight="bold" fill="#C0392B" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="5" paint-order="stroke">M</text>
+<text x="840.0" y="763.0" font-size="21" font-weight="bold" fill="#C0392B" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="5" paint-order="stroke">N</text>
+<text x="238.0" y="691.0" font-size="21" font-weight="bold" fill="#C0392B" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="5" paint-order="stroke">1</text>
+<text x="1808.0" y="331.0" font-size="21" font-weight="bold" fill="#C0392B" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="5" paint-order="stroke">N</text>
+<text x="350.0" y="339.0" font-size="21" font-weight="bold" fill="#C0392B" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="5" paint-order="stroke">1</text>
+<text x="938.0" y="691.0" font-size="21" font-weight="bold" fill="#C0392B" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="5" paint-order="stroke">N</text>
+<text x="282.0" y="391.0" font-size="21" font-weight="bold" fill="#C0392B" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="5" paint-order="stroke">1</text>
+<text x="908.0" y="691.0" font-size="21" font-weight="bold" fill="#C0392B" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="5" paint-order="stroke">N</text>
+<text x="1128.0" y="691.0" font-size="21" font-weight="bold" fill="#C0392B" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="5" paint-order="stroke">1</text>
+<text x="1740.0" y="383.0" font-size="21" font-weight="bold" fill="#C0392B" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="5" paint-order="stroke">1</text>
+<text x="1092.0" y="831.0" font-size="21" font-weight="bold" fill="#C0392B" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="5" paint-order="stroke">1</text>
+<text x="1730.0" y="1063.0" font-size="21" font-weight="bold" fill="#C0392B" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="5" paint-order="stroke">1</text>
+<text x="1018.0" y="1201.0" font-size="21" font-weight="bold" fill="#C0392B" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="5" paint-order="stroke">1</text>
+<text x="982.0" y="831.0" font-size="21" font-weight="bold" fill="#C0392B" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="5" paint-order="stroke">N</text>
+<text x="360.0" y="1289.0" font-size="21" font-weight="bold" fill="#C0392B" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="5" paint-order="stroke">1</text>
+<text x="900.0" y="1253.0" font-size="21" font-weight="bold" fill="#C0392B" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="5" paint-order="stroke">N</text>
+<text x="40" y="1500" font-size="16" fill="#5A6478">Dashed entities are detailed in other figures. MATCH_RESULT and BOOKING_PRICE are weak entities identified by MATCH (their key is the match_id of the owner);</text>
+<text x="40" y="1524" font-size="16" fill="#5A6478">location is a composite attribute; participant_count is derived from JOINS; the sport of a match is reached through its VENUE.</text>
+<g transform="translate(40,1560)" font-size="16" fill="#1F2A3A"><g transform="translate(0,0)"><rect x="0" y="-14" width="48" height="28" rx="3" fill="#DDE8F4" stroke="#1F4E79" stroke-width="2"/><text x="62" y="1" dominant-baseline="central">entity</text></g><g transform="translate(145.76,0)"><rect x="0" y="-14" width="48" height="28" rx="3" fill="#DDE8F4" stroke="#1F4E79" stroke-width="2"/><rect x="4" y="-10" width="40" height="20" fill="none" stroke="#1F4E79" stroke-width="1.3"/><text x="62" y="1" dominant-baseline="central">weak entity</text></g><g transform="translate(336.32,0)"><rect x="0" y="-14" width="48" height="28" rx="3" fill="#F1F5FA" stroke="#7D93AD" stroke-width="2" stroke-dasharray="6 4"/><text x="62" y="1" dominant-baseline="central">entity detailed elsewhere</text></g><g transform="translate(652.3199999999999,0)"><polygon points="24,-16 50,0 24,16 -2,0" fill="#FCEBD3" stroke="#A35412" stroke-width="1.8"/><text x="62" y="1" dominant-baseline="central">relationship</text></g><g transform="translate(851.8399999999999,0)"><polygon points="24,-16 50,0 24,16 -2,0" fill="#FCEBD3" stroke="#A35412" stroke-width="1.8"/><polygon points="24,-10 40,0 24,10 8,0" fill="none" stroke="#A35412" stroke-width="1.2"/><text x="62" y="1" dominant-baseline="central">identifying relationship</text></g><g transform="translate(1158.8799999999999,0)"><ellipse cx="24" cy="0" rx="26" ry="13" fill="#FFF1C2" stroke="#7A8496" stroke-width="1.4"/><text x="24" y="1" font-size="12" font-weight="bold" text-decoration="underline" text-anchor="middle" dominant-baseline="central">key</text><text x="62" y="1" dominant-baseline="central">key attribute</text></g><g transform="translate(1367.36,0)"><ellipse cx="24" cy="0" rx="26" ry="13" fill="#fff" stroke="#7A8496" stroke-width="1.4" stroke-dasharray="5 3"/><text x="62" y="1" dominant-baseline="central">derived attribute</text></g><g transform="translate(1611.6799999999998,0)"><path d="M -2 0 H 50" stroke="#2E3A4C" stroke-width="7"/><path d="M -2 0 H 50" stroke="#fff" stroke-width="2.6"/><text x="62" y="1" dominant-baseline="central">total participation</text></g><g transform="translate(1873.9199999999998,0)"><path d="M -2 0 H 50" stroke="#2E3A4C" stroke-width="2"/><text x="24" y="-10" font-size="14" font-weight="bold" fill="#C0392B" text-anchor="middle">1 · N</text><text x="62" y="1" dominant-baseline="central">partial participation</text></g></g></svg>

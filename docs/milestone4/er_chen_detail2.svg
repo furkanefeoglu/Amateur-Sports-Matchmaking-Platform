@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1600" viewBox="0 0 2400 1600" font-family="DejaVu Sans, Arial, sans-serif">
+<rect width="2400" height="1600" fill="#fff"/>
+<text x="40" y="52" font-size="30" font-weight="bold" fill="#12324F">Chen detail 2 – teams</text>
+<text x="40" y="86" font-size="18" fill="#5A6478">TEAM and TEAM_REQUEST with all attributes; membership, captaincy and join requests / invitations</text>
+<line x1="260.0" y1="600.0" x2="260.0" y2="551.1" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1940.0" y1="600.0" x2="1940.0" y2="551.1" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="980.9" y1="600.0" x2="1121.8" y2="553.4" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="890.8" y1="600.0" x2="986.0" y2="476.4" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="860.0" y1="600.0" x2="860.0" y2="361.1" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="829.2" y1="600.0" x2="733.2" y2="475.3" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="739.1" y1="600.0" x2="592.7" y2="551.6" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1417.9" y1="446.5" x2="1464.2" y2="359.8" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1382.1" y1="446.5" x2="1335.9" y2="359.9" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1307.7" y1="1220.0" x2="1096.6" y2="1311.5" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1358.0" y1="1220.0" x2="1261.3" y2="1312.2" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1387.4" y1="1220.0" x2="1326.4" y2="1414.3" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1412.6" y1="1220.0" x2="1449.5" y2="1337.7" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1442.0" y1="1220.0" x2="1607.5" y2="1377.8" stroke="#8A93A3" stroke-width="1.6"/>
+<line x1="1492.3" y1="1220.0" x2="1598.6" y2="1266.1" stroke="#8A93A3" stroke-width="1.6"/>
+<path d="M 330.0 640.0 L 460.0 640.0" fill="none" stroke="#2E3A4C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 730.0 640.0 L 660.0 640.0" fill="none" stroke="#2E3A4C" stroke-width="7" stroke-linejoin="miter"/><path d="M 730.0 640.0 L 660.0 640.0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="miter"/>
+<path d="M 1820.0 620.0 L 1400.0 620.0 L 1400.0 520.0" fill="none" stroke="#2E3A4C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 990.0 620.0 L 1260.0 620.0 L 1260.0 480.0 L 1290.0 480.0" fill="none" stroke="#2E3A4C" stroke-width="7" stroke-linejoin="miter"/><path d="M 990.0 620.0 L 1260.0 620.0 L 1260.0 480.0 L 1290.0 480.0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="miter"/>
+<path d="M 1820.0 660.0 L 1400.0 660.0 L 1400.0 760.0" fill="none" stroke="#2E3A4C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 990.0 660.0 L 1260.0 660.0 L 1260.0 800.0 L 1290.0 800.0" fill="none" stroke="#2E3A4C" stroke-width="7" stroke-linejoin="miter"/><path d="M 990.0 660.0 L 1260.0 660.0 L 1260.0 800.0 L 1290.0 800.0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="miter"/>
+<path d="M 860.0 680.0 L 860.0 1140.0" fill="none" stroke="#2E3A4C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1240.0 1180.0 L 960.0 1180.0" fill="none" stroke="#2E3A4C" stroke-width="7" stroke-linejoin="miter"/><path d="M 1240.0 1180.0 L 960.0 1180.0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="miter"/>
+<path d="M 1940.0 680.0 L 1940.0 1140.0" fill="none" stroke="#2E3A4C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1560.0 1180.0 L 1840.0 1180.0" fill="none" stroke="#2E3A4C" stroke-width="7" stroke-linejoin="miter"/><path d="M 1560.0 1180.0 L 1840.0 1180.0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="miter"/>
+<ellipse cx="260.0" cy="530.0" rx="63.2" ry="21.1" fill="#FFF1C2" stroke="#7A8496" stroke-width="1.6"/>
+<text x="260.0" y="531.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A" text-decoration="underline" font-weight="bold">sport_id</text>
+<ellipse cx="1940.0" cy="530.0" rx="57.8" ry="21.1" fill="#FFF1C2" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1940.0" y="531.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A" text-decoration="underline" font-weight="bold">user_id</text>
+<ellipse cx="1170.1" cy="537.4" rx="74.0" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1170.1" y="538.4" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">created_at</text>
+<ellipse cx="1002.0" cy="455.7" rx="79.4" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1002.0" y="456.7" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">description</text>
+<ellipse cx="860.0" cy="340.0" rx="41.6" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="860.0" y="341.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">city</text>
+<ellipse cx="718.0" cy="455.7" rx="41.6" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="718.0" y="456.7" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">name</text>
+<ellipse cx="549.9" cy="537.4" rx="57.8" ry="21.1" fill="#FFF1C2" stroke="#7A8496" stroke-width="1.6"/>
+<text x="549.9" y="538.4" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A" text-decoration="underline" font-weight="bold">team_id</text>
+<ellipse cx="1475.2" cy="339.0" rx="63.2" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1475.2" y="340.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">position</text>
+<ellipse cx="1324.8" cy="339.0" rx="68.6" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1324.8" y="340.0" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">joined_at</text>
+<ellipse cx="1056.0" cy="1329.1" rx="74.0" ry="21.1" fill="#FFF1C2" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1056.0" y="1330.1" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A" text-decoration="underline" font-weight="bold">request_id</text>
+<ellipse cx="1239.9" cy="1332.6" rx="84.8" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1239.9" y="1333.6" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">request_type</text>
+<ellipse cx="1319.9" cy="1435.2" rx="52.4" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1319.9" y="1436.2" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">status</text>
+<ellipse cx="1456.1" cy="1358.7" rx="57.8" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1456.1" y="1359.7" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">message</text>
+<ellipse cx="1628.7" cy="1398.1" rx="74.0" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1628.7" y="1399.1" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">created_at</text>
+<ellipse cx="1640.8" cy="1284.4" rx="84.8" ry="21.1" fill="#fff" stroke="#7A8496" stroke-width="1.6"/>
+<text x="1640.8" y="1285.4" font-size="18" text-anchor="middle" dominant-baseline="central" fill="#1F2A3A">responded_at</text>
+<polygon points="560,600.0 660.0,640 560,680.0 460.0,640" fill="#FCEBD3" stroke="#A35412" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="560" y="641" font-size="19" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#5A2E08">OF_SPORT</text>
+<polygon points="1400,440.0 1510.0,480 1400,520.0 1290.0,480" fill="#FCEBD3" stroke="#A35412" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="1400" y="481" font-size="19" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#5A2E08">MEMBER_OF</text>
+<polygon points="1400,760.0 1510.0,800 1400,840.0 1290.0,800" fill="#FCEBD3" stroke="#A35412" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="1400" y="801" font-size="19" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#5A2E08">CAPTAIN_OF</text>
+<polygon points="860,1140.0 960.0,1180 860,1220.0 760.0,1180" fill="#FCEBD3" stroke="#A35412" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="860" y="1181" font-size="19" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#5A2E08">FOR_TEAM</text>
+<polygon points="1940,1140.0 2040.0,1180 1940,1220.0 1840.0,1180" fill="#FCEBD3" stroke="#A35412" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="1940" y="1181" font-size="19" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#5A2E08">CONCERNS</text>
+<rect x="733.0" y="604.0" width="260.0" height="80.0" rx="4" fill="#000" opacity="0.07"/>
+<rect x="730.0" y="600.0" width="260.0" height="80.0" rx="4" fill="#DDE8F4" stroke="#1F4E79" stroke-width="2.6"/>
+<text x="860" y="641.0" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#12324F">TEAM</text>
+<rect x="193.0" y="604.0" width="140.0" height="80.0" rx="4" fill="#000" opacity="0.07"/>
+<rect x="190.0" y="600.0" width="140.0" height="80.0" rx="4" fill="#F1F5FA" stroke="#7D93AD" stroke-width="2.6" stroke-dasharray="8 5"/>
+<text x="260" y="641.0" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#4A5D75">SPORT</text>
+<rect x="1823.0" y="604.0" width="240.0" height="80.0" rx="4" fill="#000" opacity="0.07"/>
+<rect x="1820.0" y="600.0" width="240.0" height="80.0" rx="4" fill="#F1F5FA" stroke="#7D93AD" stroke-width="2.6" stroke-dasharray="8 5"/>
+<text x="1940" y="641.0" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#4A5D75">USER</text>
+<rect x="1243.0" y="1144.0" width="320.0" height="80.0" rx="4" fill="#000" opacity="0.07"/>
+<rect x="1240.0" y="1140.0" width="320.0" height="80.0" rx="4" fill="#DDE8F4" stroke="#1F4E79" stroke-width="2.6"/>
+<text x="1400" y="1181.0" font-size="26" font-weight="bold" text-anchor="middle" dominant-baseline="central" fill="#12324F">TEAM_REQUEST</text>
+<text x="360.0" y="659.0" font-size="21" font-weight="bold" fill="#C0392B" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="5" paint-order="stroke">1</text>
+<text x="700.0" y="623.0" font-size="21" font-weight="bold" fill="#C0392B" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="5" paint-order="stroke">N</text>
+<text x="1790.0" y="603.0" font-size="21" font-weight="bold" fill="#C0392B" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="5" paint-order="stroke">M</text>
+<text x="1020.0" y="639.0" font-size="21" font-weight="bold" fill="#C0392B" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="5" paint-order="stroke">N</text>
+<text x="1790.0" y="643.0" font-size="21" font-weight="bold" fill="#C0392B" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="5" paint-order="stroke">1</text>
+<text x="1020.0" y="679.0" font-size="21" font-weight="bold" fill="#C0392B" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="5" paint-order="stroke">N</text>
+<text x="842.0" y="711.0" font-size="21" font-weight="bold" fill="#C0392B" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="5" paint-order="stroke">1</text>
+<text x="1210.0" y="1163.0" font-size="21" font-weight="bold" fill="#C0392B" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="5" paint-order="stroke">N</text>
+<text x="1922.0" y="711.0" font-size="21" font-weight="bold" fill="#C0392B" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="5" paint-order="stroke">1</text>
+<text x="1590.0" y="1199.0" font-size="21" font-weight="bold" fill="#C0392B" text-anchor="middle" dominant-baseline="central" stroke="#fff" stroke-width="5" paint-order="stroke">N</text>
+<text x="40" y="1500" font-size="16" fill="#5A6478">Dashed entities (SPORT, USER) are detailed in Chen detail 1; only their keys are shown here.</text>
+<text x="40" y="1524" font-size="16" fill="#5A6478">Every TEAM has exactly one sport and one captain (total participation); the captain is always also a member (deferred foreign key, Section 2.4).</text>
+<g transform="translate(40,1560)" font-size="16" fill="#1F2A3A"><g transform="translate(0,0)"><rect x="0" y="-14" width="48" height="28" rx="3" fill="#DDE8F4" stroke="#1F4E79" stroke-width="2"/><text x="62" y="1" dominant-baseline="central">entity</text></g><g transform="translate(145.76,0)"><rect x="0" y="-14" width="48" height="28" rx="3" fill="#F1F5FA" stroke="#7D93AD" stroke-width="2" stroke-dasharray="6 4"/><text x="62" y="1" dominant-baseline="central">entity detailed elsewhere</text></g><g transform="translate(461.76,0)"><polygon points="24,-16 50,0 24,16 -2,0" fill="#FCEBD3" stroke="#A35412" stroke-width="1.8"/><text x="62" y="1" dominant-baseline="central">relationship</text></g><g transform="translate(661.28,0)"><ellipse cx="24" cy="0" rx="26" ry="13" fill="#FFF1C2" stroke="#7A8496" stroke-width="1.4"/><text x="24" y="1" font-size="12" font-weight="bold" text-decoration="underline" text-anchor="middle" dominant-baseline="central">key</text><text x="62" y="1" dominant-baseline="central">key attribute</text></g><g transform="translate(869.76,0)"><path d="M -2 0 H 50" stroke="#2E3A4C" stroke-width="7"/><path d="M -2 0 H 50" stroke="#fff" stroke-width="2.6"/><text x="62" y="1" dominant-baseline="central">total participation</text></g><g transform="translate(1132.0,0)"><path d="M -2 0 H 50" stroke="#2E3A4C" stroke-width="2"/><text x="24" y="-10" font-size="14" font-weight="bold" fill="#C0392B" text-anchor="middle">1 · N</text><text x="62" y="1" dominant-baseline="central">partial participation</text></g></g></svg>
