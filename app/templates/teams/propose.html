@@ -10,40 +10,42 @@
   <p class="flash error">There is no venue for {{ team.sport }} yet.</p>
 {% else %}
 <form class="card stack" method="post">
-  <label for="away_team_id">Opponent</label>
-  <select id="away_team_id" name="away_team_id" required>
+  <div class="form-grid">
+  <div class="field"><label for="away_team_id">Opponent</label>
+    <select id="away_team_id" name="away_team_id" required>
     <option value="">Choose a team</option>
     {% for o in opponents %}
       <option value="{{ o.team_id }}" {% if form.away_team_id == o.team_id|string %}selected{% endif %}>
         {{ o.name }} ({{ o.city }}, captain {{ o.captain }})
       </option>
     {% endfor %}
-  </select>
-  <label for="venue_id">Venue</label>
-  <select id="venue_id" name="venue_id" required>
+  </select></div>
+  <div class="field"><label for="venue_id">Venue</label>
+    <select id="venue_id" name="venue_id" required>
     <option value="">Choose a venue</option>
     {% for v in venues %}
       <option value="{{ v.venue_id }}" {% if form.venue_id == v.venue_id|string %}selected{% endif %}>
         {{ v.name }} — {{ v.district }}, {{ v.city }}
       </option>
     {% endfor %}
-  </select>
-  <label for="title">Title (optional)</label>
-  <input id="title" name="title" maxlength="120" value="{{ form.title }}" placeholder="{{ team.name }} vs …">
-  <label for="start_time">Start</label>
-  <input id="start_time" name="start_time" type="datetime-local" required value="{{ form.start_time }}">
-  <label for="end_time">End</label>
-  <input id="end_time" name="end_time" type="datetime-local" required value="{{ form.end_time }}">
-  <label for="capacity">Capacity</label>
-  <input id="capacity" name="capacity" type="number" min="2" required value="{{ form.capacity }}">
-  <label for="min_skill">Minimum skill (1–5)</label>
-  <select id="min_skill" name="min_skill">
+  </select></div>
+  <div class="field"><label for="title">Title (optional)</label>
+    <input id="title" name="title" maxlength="120" value="{{ form.title }}" placeholder="{{ team.name }} vs …"></div>
+  <div class="field"><label for="start_time">Start</label>
+    <input id="start_time" name="start_time" type="datetime-local" required value="{{ form.start_time }}"></div>
+  <div class="field"><label for="end_time">End</label>
+    <input id="end_time" name="end_time" type="datetime-local" required value="{{ form.end_time }}"></div>
+  <div class="field"><label for="capacity">Capacity</label>
+    <input id="capacity" name="capacity" type="number" min="2" required value="{{ form.capacity }}"></div>
+  <div class="field"><label for="min_skill">Minimum skill (1–5)</label>
+    <select id="min_skill" name="min_skill">
     {% for n in range(1, 6) %}<option value="{{ n }}" {% if form.min_skill == n|string %}selected{% endif %}>{{ n }}</option>{% endfor %}
-  </select>
-  <label for="max_skill">Maximum skill (1–5)</label>
-  <select id="max_skill" name="max_skill">
+  </select></div>
+  <div class="field"><label for="max_skill">Maximum skill (1–5)</label>
+    <select id="max_skill" name="max_skill">
     {% for n in range(1, 6) %}<option value="{{ n }}" {% if form.max_skill == n|string %}selected{% endif %}>{{ n }}</option>{% endfor %}
-  </select>
+  </select></div>
+  </div>
   <p>
     <button>Send proposal</button>
     <a href="{{ url_for('teams.detail', team_id=team.team_id) }}">Cancel</a>

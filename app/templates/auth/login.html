@@ -1,14 +1,20 @@
 {% extends "base.html" %}
 {% block title %}Log in{% endblock %}
 {% block content %}
-<h1>Log in</h1>
+<div class="auth">
 <form class="card stack" method="post">
-  <label for="username">Username or e-mail</label>
-  <input id="username" name="username" value="{{ username }}" required autofocus>
-  <label for="password">Password</label>
-  <input id="password" name="password" type="password" required>
+  <h1>Log in</h1>
+  <div class="field"><label for="username">Username or e-mail</label>
+    <input id="username" name="username" value="{{ username }}" required autofocus></div>
+  <div class="field"><label for="password">Password</label>
+    <input id="password" name="password" type="password" required></div>
   <p><button>Log in</button></p>
   <p class="muted"><a href="{{ url_for('auth.forgot_password') }}">Forgot your password?</a> ·
      No account yet? <a href="{{ url_for('users.register') }}">Register</a></p>
 </form>
+<aside class="auth-side">
+  <h2>Back on the court</h2>
+  <p>Log in to join matches in your city, manage your teams and rate the players you met.</p>
+</aside>
+</div>
 {% endblock %}

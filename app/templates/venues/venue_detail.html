@@ -2,7 +2,34 @@
 {% block title %}Venue details{% endblock %}
 {% block content %}
 <h1>Venue details</h1>
-<div class="card"><h2>{{ row.name }}</h2><p>{{ row.sport }} · {{ row.city }}, {{ row.district }}</p><p>{{ row.address }}</p><p>Hourly price: {{ row.hourly_price }} · {{ 'Indoor' if row.is_indoor else 'Outdoor' }}</p>{% if g.user and g.user.role=='admin' %}<a class="button" href="{{ url_for('venues.edit',venue_id=row.venue_id) }}">Edit</a><form method="post" action="{{ url_for('venues.delete',venue_id=row.venue_id) }}"><button class="danger">Delete</button></form>{% endif %}</div><h2>Upcoming matches</h2>{% for m in matches %}<p><a href="{{ url_for('matches.detail',match_id=m.match_id) }}">{{ m.title }}</a> — {{ m.start_time }} ({{ m.status }})</p>{% else %}<p>No upcoming matches.</p>{% endfor %}
+<div class="card venue-card">
+  <div class="page-head">
+    <h2>{{ row.name }}</h2>
+    {% if g.user and g.user.role=='admin' %}
+    <div class="actions">
+      <a class="button" href="{{ url_for('venues.edit',venue_id=row.venue_id) }}">Edit</a>
+      <form method="post" action="{{ url_for('venues.delete',venue_id=row.venue_id) }}"><button class="danger">Delete</button></form>
+    </div>
+    {% endif %}
+  </div>
+  <dl class="facts">
+    <div><dt>Sport</dt><dd>{{ row.sport }}</dd></div>
+    <div><dt>Location</dt><dd>{{ row.city }}, {{ row.district }}</dd></div>
+    <div><dt>Hourly price</dt><dd>₺{{ row.hourly_price }}</dd></div>
+    <div><dt>Setting</dt><dd>{{ 'Indoor' if row.is_indoor else 'Outdoor' }}</dd></div>
+    <div><dt>Address</dt><dd>{{ row.address }}</dd></div>
+  </dl>
+</div>
+<h2>Upcoming matches</h2>
+<table>
+  <tr><th>Match</th><th>Start</th><th>Status</th></tr>
+  {% for m in matches %}
+  <tr><td><a class="cell-main" href="{{ url_for('matches.detail',match_id=m.match_id) }}">{{ m.title }}</a></td>
+      <td>{{ m.start_time.strftime('%d.%m.%Y %H:%M') }}</td><td><span class="badge s-{{ m.status }}">{{ m.status }}</span></td></tr>
+  {% else %}
+  <tr><td colspan="3" class="empty">No upcoming matches.</td></tr>
+  {% endfor %}
+</table>
 <div class="pager">
   {% if page>1 %}<a href="{{ url_for('venues.detail', page=page-1, venue_id=row.venue_id) }}">Previous</a>{% endif %}
   <span>Page {{ page }}</span>

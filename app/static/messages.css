@@ -1,61 +1,60 @@
-/* The existing site header, menu, alerts and permissions stay in place. */
-main { max-width: 860px; --ink: #173858; --line: #d8e1ea; --accent: #076957; line-height: 1.45; }
-main h1, main h2, main h3 { color: var(--ink); overflow-wrap: anywhere; }
-main h1 { margin: 8px 0 18px; font-size: clamp(25px, 3vw, 31px); }
-main h2 { margin: 26px 0 10px; }
-main h3 { font-size: 16px; }
-main a { color: #185887; text-underline-offset: 3px; }
-main :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-main .unread, main > .card, main > form {
-  background: white; border: 1px solid var(--line); border-radius: 12px;
-  padding: 17px 20px; margin: 0 0 14px; box-shadow: 0 2px 5px #18395b09;
+/* Page-specific rules of the message pages; colours, buttons and forms come from style.css. */
+main { max-width: 900px; }
+/* unread panel (messages/unread.html) */
+.unread {
+  background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--court);
+  border-radius: var(--radius); padding: 16px 20px; margin: 0 0 24px;
 }
-main .unread { border-top: 4px solid var(--accent); }
-main .unread h2, main #read-page { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-main .unread h2 { margin: 0 0 8px; }
-main .unread p { margin: 0; font-size: 15px; }
-main a.unread-thread {
+.unread h2, #read-page { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.unread h2 { margin: 0 0 8px; }
+.unread p { margin: 0; }
+.unread-thread {
   display: flex; justify-content: space-between; align-items: center; gap: 12px;
-  border-top: 1px solid var(--line); padding: 12px 0; color: var(--ink); text-decoration: none;
+  border-top: 1px solid var(--line); padding: 11px 0; color: var(--ink); text-decoration: none;
 }
-main a.unread-thread:last-child { padding-bottom: 0; }
-main .unread-thread small, main .unread-thread strong { display: block; overflow-wrap: anywhere; }
-main .unread-thread small { color: #526478; font-size: 13px; margin-bottom: 3px; }
-main .unread-thread:hover strong { text-decoration: underline; text-underline-offset: 3px; }
-main .read-count, main .new-post {
-  border-radius: 20px; display: inline-block; padding: 4px 9px; text-align: center;
-  color: white; background: var(--accent); font-weight: bold; font-size: 13px; min-width: 28px;
+.unread-thread:last-child { padding-bottom: 0; }
+.unread-thread small, .unread-thread strong { display: block; overflow-wrap: anywhere; }
+.unread-thread small { color: var(--muted); font-size: 13px; margin-bottom: 2px; }
+.unread-thread:hover strong { color: var(--court); text-decoration: underline; text-underline-offset: 3px; }
+.read-count, .new-post {
+  display: inline-block; min-width: 28px; padding: 3px 9px; border-radius: 20px; text-align: center;
+  background: var(--ball); color: var(--ink); font-weight: 600; font-size: 13px; line-height: 1.4;
 }
-main .unread h2 .read-count { background: #d8f3eb; color: #065848; }
-main #read-page { border-color: #b7dcd1; background: #eaf8f3; color: #065848; font-size: 15px; flex-wrap: wrap; }
-main > .card.just-read { border-left: 4px solid var(--accent); }
-main .new-post { float: right; margin-left: 8px; }
-main > .card b { color: var(--ink); overflow-wrap: anywhere; }
-main > .card .muted { display: inline-block; margin-left: 8px; }
-main > .card p { margin: 10px 0 0; }
-main > p { overflow-wrap: anywhere; }
-main > h2 ~ p:has(> a), main > h3 ~ p:has(> a) {
-  margin: 6px 0; padding: 0 13px; background: white;
-  border: 1px solid var(--line); border-radius: 8px; color: var(--muted);
+#read-page {
+  flex-wrap: wrap; margin: 0 0 16px; padding: 12px 16px; border-radius: var(--radius);
+  background: var(--tint); border: 1px solid var(--line); color: var(--ink);
 }
-main > h2 ~ p > a { display: inline-block; padding: 11px 0; max-width: 100%; font-weight: 600; }
-main > p:has(> a):hover { border-color: #8fb6d6; }
-main > form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
-main > form label { flex: 1 1 220px; min-width: 0; margin: 0; color: var(--ink); }
-main > form.stack label { flex-basis: 100%; }
-main > form :is(select, textarea) {
-  display: block; width: 100%; margin-top: 6px; min-height: 42px; border-color: #aabcca;
-  font-size: 16px; font-weight: 400; background: white; border-radius: 7px; color: var(--text);
+/* list of boards */
+.boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 0 24px; align-items: start; }
+.boards h2 { margin-top: 0; }
+.thread-list {
+  list-style: none; margin: 0; padding: 0; overflow: hidden;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
 }
-main > form.stack textarea { max-width: none; min-height: 94px; resize: vertical; }
-main button { min-height: 42px; border-radius: 7px; padding: 8px 18px; }
-main button:hover { background: #133858; }
-main .pager { color: var(--muted); font-size: 14px; flex-wrap: wrap; justify-content: flex-end; }
+.thread-list li { display: flex; align-items: center; gap: 10px; overflow-wrap: anywhere; }
+.thread-list li + li { border-top: 1px solid var(--line); }
+.thread-list li.empty { padding: 12px 16px; color: var(--muted); }
+.thread-list li .badge { margin-right: 16px; white-space: nowrap; }
+.thread-list a { flex: 1; min-width: 0; padding: 11px 16px; font-weight: 600; color: var(--ink); text-decoration: none; }
+.thread-list a:hover { background: var(--tint); color: var(--court); }
 main .pager:not(:has(a)) { display: none; }
-main .pager a { padding: 7px 12px; border: 1px solid var(--line); background: white; border-radius: 7px; }
+/* conversation */
+.back { margin: 0 0 4px; }
+.thread-title { margin: 8px 0 14px; overflow-wrap: anywhere; }
+.composer {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 16px 18px; margin-bottom: 20px;
+}
+.composer label { margin-top: 0; }
+.composer textarea { width: 100%; max-width: none; min-height: 88px; margin: 6px 0 10px; resize: vertical; }
+main > .card { width: fit-content; min-width: min(100%, 280px); max-width: 82%; padding: 12px 16px; margin: 0 0 12px; border-bottom-left-radius: 3px; }
+main > .card.own { margin-left: auto; background: var(--tint); border-bottom-left-radius: var(--radius); border-bottom-right-radius: 3px; }
+main > .card.just-read { border-left: 4px solid var(--court); }
+main > .card b { color: var(--ink); overflow-wrap: anywhere; }
+main > .card .muted { margin-left: 6px; }
+main > .card .body { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.new-post { float: right; margin-left: 10px; }
 @media (max-width: 540px) {
-  main .unread, main > .card, main > form { padding: 14px; }
-  main > form button { width: 100%; }
-  main > .card .muted { display: block; margin: 3px 0; }
-  main .pager { justify-content: center; }
+  main > .card { max-width: 94%; }
+  .unread { padding: 14px; }
 }

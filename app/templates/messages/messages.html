@@ -8,16 +8,46 @@
   {% if p.next %}<a href="{{ p.next }}">Next</a>{% endif %}
 </div>
 {% endmacro %}
+{# message_reads.py inserts the unread panel right after the h1 #}
 <h1>Messages</h1>
-<h2>My match boards</h2>{% for m in matches %}<p><a href="{{ url_for('messages.conversation',kind='match',target=m.match_id) }}">{{ m.title }}</a></p>{% else %}<p>No match boards.</p>{% endfor %}{{ pager(pagers.matches_page) }}
-<h2>My team boards</h2>{% for t in teams %}<p><a href="{{ url_for('messages.conversation',kind='team',target=t.team_id) }}">{{ t.name }}</a></p>{% else %}<p>No team boards.</p>{% endfor %}{{ pager(pagers.teams_page) }}
-<h2>Direct messages</h2><p>Contact an organizer or captain, or continue a conversation.</p><form method="get" action="{{ url_for('messages.open_direct') }}"><label>Contact <select name="target" required><option value="">Choose a user</option>{% for u in contacts %}<option value="{{ u.user_id }}">{{ u.username }}</option>{% endfor %}</select></label><button>Open conversation</button></form>
+<div class="boards">
+  <section>
+    <h2>My match boards</h2>
+    <ul class="thread-list">
+      {% for m in matches %}<li><a href="{{ url_for('messages.conversation',kind='match',target=m.match_id) }}">{{ m.title }}</a></li>
+      {% else %}<li class="empty">No match boards.</li>{% endfor %}
+    </ul>
+    {{ pager(pagers.matches_page) }}
+  </section>
+  <section>
+    <h2>My team boards</h2>
+    <ul class="thread-list">
+      {% for t in teams %}<li><a href="{{ url_for('messages.conversation',kind='team',target=t.team_id) }}">{{ t.name }}</a></li>
+      {% else %}<li class="empty">No team boards.</li>{% endfor %}
+    </ul>
+    {{ pager(pagers.teams_page) }}
+  </section>
+</div>
+<h2>Direct messages</h2>
+<p class="muted">Contact an organizer or captain, or continue a conversation.</p>
+<form class="inline toolbar" method="get" action="{{ url_for('messages.open_direct') }}">
+  <label>Contact <select name="target" required><option value="">Choose a user</option>{% for u in contacts %}<option value="{{ u.user_id }}">{{ u.username }}</option>{% endfor %}</select></label>
+  <button>Open conversation</button>
+</form>
 {{ pager(pagers.contacts_page) }}
 <h2>Archived direct conversations</h2>
-{% for u in archived %}<p><a href="{{ url_for('messages.conversation',kind='archived',target=u.peer_id) }}">Deleted user #{{ u.peer_id }}</a> (read-only)</p>{% endfor %}
+{% if archived %}
+<ul class="thread-list">
+  {% for u in archived %}<li><a href="{{ url_for('messages.conversation',kind='archived',target=u.peer_id) }}">Deleted user #{{ u.peer_id }}</a> <span class="badge">read-only</span></li>{% endfor %}
+</ul>
+{% endif %}
 {{ pager(pagers.archived_page) }}
+{% if inactive %}
 <h3>Inactive accounts</h3>
-{% for u in inactive %}<p><a href="{{ url_for('messages.conversation',kind='direct',target=u.user_id) }}">{{ u.username }}</a> (inactive, read-only)</p>{% endfor %}
+<ul class="thread-list">
+  {% for u in inactive %}<li><a href="{{ url_for('messages.conversation',kind='direct',target=u.user_id) }}">{{ u.username }}</a> <span class="badge">inactive, read-only</span></li>{% endfor %}
+</ul>
+{% endif %}
 {{ pager(pagers.inactive_page) }}
-{% if not archived and not inactive %}<p>No archived conversations.</p>{% endif %}
+{% if not archived and not inactive %}<p class="muted">No archived conversations.</p>{% endif %}
 {% endblock %}

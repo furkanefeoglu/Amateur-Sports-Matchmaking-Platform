@@ -2,11 +2,13 @@
 {% block title %}{{ heading }}{% endblock %}
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='matches.css') }}">
-<h1>{{ heading }}</h1>
-{% if search and g.user %}<p><a class="button" href="{{ url_for('matches.create') }}">Organize a match</a></p>{% endif %}
+<div class="page-head">
+  <h1>{{ heading }}</h1>
+  {% if search and g.user %}<a class="button" href="{{ url_for('matches.create') }}">Organize a match</a>{% endif %}
+</div>
 {% if finder_filter %}<p class="muted">Find open matches in your city that fit your sport profiles and schedule.</p>{% endif %}
 {% if search or finder_filter %}
-<form method="get" class="inline card">
+<form method="get" class="inline toolbar card">
   <label>Sport <select name="sport">
     <option value="">All sports</option>
     {% for sport in sports %}<option value="{{ sport.name }}"{% if sport.name == selected_sport %} selected{% endif %}>{{ sport.name }}</option>{% endfor %}
@@ -39,21 +41,22 @@
 <table>
   <tr><th>Match</th><th>Sport / venue</th><th>Start</th><th>Players</th><th>Status / result</th></tr>
   {% for m in rows %}
-  <tr{% if m.needs_report %} class="match-report-due"{% endif %}><td><a href="{{ url_for('matches.detail', match_id=m.match_id) }}">{{ m.title }}</a>
+  <tr{% if m.needs_report %} class="match-report-due"{% endif %}><td><a class="cell-main" href="{{ url_for('matches.detail', match_id=m.match_id) }}">{{ m.title }}</a>
     {% if history_view is defined %}<br><span class="badge">{{ 'Organized' if m.is_organizer else 'Joined' }}</span>{% endif %}</td>
-    <td>{{ m.sport_name }} / {{ m.venue_name }}, {{ m.city }}</td>
-    <td>{{ m.start_time.strftime('%d.%m.%Y %H:%M') }}</td><td>{{ m.participant_count }} / {{ m.capacity }}</td>
+    <td>{{ m.sport_name }}<br><span class="muted">{{ m.venue_name }}, {{ m.city }}</span></td>
+    <td>{{ m.start_time.strftime('%d.%m.%Y %H:%M') }}</td><td>{{ m.participant_count }} / {{ m.capacity }}<span class="meter" style="--p:{{ [100 * m.participant_count // m.capacity, 100]|min }}%"></span></td>
     <td>
       {% set shown_status = m.display_status|default(m.status|default('open')) %}
-      {{ shown_status|capitalize }}{% if m.home_score is defined and m.home_score is not none %} — {{ m.home_score }} : {{ m.away_score }}{% elif m.not_played %} · Match not played{% elif shown_status == 'completed' %} · Result not recorded{% endif %}
-      {% if m.attendance is defined and m.attendance %} ({{ m.attendance }}){% endif %}
+      <span class="badge s-{{ shown_status }}">{{ shown_status|capitalize }}{% if m.home_score is defined and m.home_score is not none %}{% elif m.not_played %} · Match not played{% elif shown_status == 'completed' %} · Result not recorded{% endif %}</span>
+      {% if m.home_score is defined and m.home_score is not none %}<b class="result">{{ m.home_score }} : {{ m.away_score }}</b>{% endif %}
+      {% if m.attendance is defined and m.attendance %}<span class="badge s-{{ m.attendance }}">{{ m.attendance }}</span>{% endif %}
       {% if m.needs_report %}
         <br><strong>Report pending</strong><br>
         <span>Due {{ m.report_due_at.strftime('%d.%m.%Y %H:%M') }}</span><br>
         <a class="button" href="{{ url_for('matches.result', match_id=m.match_id) }}">Record result and attendance</a>
       {% endif %}
     </td></tr>
-  {% else %}<tr><td colspan="5">No matches found.</td></tr>{% endfor %}
+  {% else %}<tr><td colspan="5" class="muted empty">No matches found.</td></tr>{% endfor %}
 </table>
 <div class="pager">
   {% set args = request.args.to_dict() %}{% set _ = args.pop('page', none) %}

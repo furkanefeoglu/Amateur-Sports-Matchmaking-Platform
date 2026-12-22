@@ -9,9 +9,9 @@
   <tr><th>Match</th><th>Sport</th><th>Ended</th><th>Player</th><th>Side</th><th>Your review</th></tr>
   {% for p in to_rate %}
   <tr>
-    <td><a href="{{ url_for('matches.detail', match_id=p.match_id) }}">{{ p.title }}</a></td><td>{{ p.sport }}</td><td>{{ p.end_time.strftime('%d.%m.%Y %H:%M') }}</td>
+    <td><a class="cell-main" href="{{ url_for('matches.detail', match_id=p.match_id) }}">{{ p.title }}</a></td><td>{{ p.sport }}</td><td>{{ p.end_time.strftime('%d.%m.%Y %H:%M') }}</td>
     <td><a href="{{ url_for('reviews.player_reviews', user_id=p.user_id) }}">{{ p.username }}</a></td>
-    <td>{{ p.side }}</td>
+    <td><span class="badge">{{ p.side }}</span></td>
     <td>
       <form class="inline compact" method="post" action="{{ url_for('reviews.create') }}">
         <input type="hidden" name="match_id" value="{{ p.match_id }}">
@@ -26,7 +26,7 @@
     </td>
   </tr>
   {% else %}
-  <tr><td colspan="6" class="muted">Nobody to rate: no match of yours ended in the last 7 days, or you rated everyone.</td></tr>
+  <tr><td colspan="6" class="empty">Nobody to rate: no match of yours ended in the last 7 days, or you rated everyone.</td></tr>
   {% endfor %}
 </table>
 {% if tpages > 1 %}
@@ -43,7 +43,7 @@
   {% for r in mine %}
   <tr>
     <td>{% if r.is_active %}<a href="{{ url_for('reviews.player_reviews', user_id=r.user_id) }}">{{ r.username }}</a>{% else %}{{ r.username }} <span class="badge warn">suspended</span>{% endif %}</td>
-    <td><a href="{{ url_for('matches.detail', match_id=r.match_id) }}">{{ r.title }}</a></td><td>{{ r.rating }} / 5</td><td>{{ r.comment or "–" }}</td>
+    <td><a href="{{ url_for('matches.detail', match_id=r.match_id) }}">{{ r.title }}</a></td><td><span class="stars" style="--r:{{ r.rating }}" aria-hidden="true"></span> {{ r.rating }} / 5</td><td>{{ r.comment or "–" }}</td>
     <td>{{ r.created_at.strftime('%d.%m.%Y') }}</td>
     <td>
       {% if r.is_hidden %}
@@ -58,7 +58,7 @@
     </td>
   </tr>
   {% else %}
-  <tr><td colspan="6" class="muted">You have not rated anyone yet.</td></tr>
+  <tr><td colspan="6" class="empty">You have not rated anyone yet.</td></tr>
   {% endfor %}
 </table>
 <div class="pager">

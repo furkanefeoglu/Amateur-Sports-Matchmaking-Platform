@@ -3,32 +3,72 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0E2342">
   <title>{% block title %}Amateur Sports Matchmaking{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-<header><div class="bar">
-  <a class="brand" href="{{ url_for('main.index') }}">Amateur Sports Matchmaking</a>
+<a class="skip" href="#content">Skip to content</a>
+{# the menu is built from NAV in every route file; "(Q-01)" and "(admin)" in a label only decide the group #}
+{% macro nav_link(item, label) %}<a href="{{ url_for(item.endpoint) }}"
+  {%- if request.endpoint == item.endpoint %} class="active" aria-current="page"{% endif %}>{{ label }}</a>{% endmacro %}
+{% macro nav_group(name, items) %}
+{% if items %}
+<details class="nav-group" name="nav">
+  <summary{% if request.endpoint in items|map(attribute='endpoint') %} class="active"{% endif %}>{{ name }}</summary>
+  <div class="nav-panel">
+    {% for item in items %}{{ nav_link(item, item.label.replace(' (admin)', '')) }}{% endfor %}
+  </div>
+</details>
+{% endif %}
+{% endmacro %}
+{% set ns = namespace(main=[], reports=[], admin=[], guest=[]) %}
+{% for item in nav_items %}
+  {% if '(Q-' in item.label %}{% set ns.reports = ns.reports + [item] %}
+  {% elif item.show == 'admin' %}{% set ns.admin = ns.admin + [item] %}
+  {% elif item.show == 'guest' %}{% set ns.guest = ns.guest + [item] %}
+  {% else %}{% set ns.main = ns.main + [item] %}{% endif %}
+{% endfor %}
+<header class="site"><div class="bar">
+  <a class="brand" href="{{ url_for('main.index') }}" title="Amateur Sports Matchmaking">
+    <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#D9F24B"/><path d="M5 6.5c6 5 6 14 0 19M27 6.5c-6 5-6 14 0 19" fill="none" stroke="#0E2342" stroke-width="2.2"/></svg>
+    <span>PlayMakers</span>
+  </a>
   <button class="menu-button" type="button" aria-controls="menu" aria-expanded="false"
           onclick="this.setAttribute('aria-expanded', document.body.classList.toggle('menu-open'))">Menu</button>
-  <nav id="menu">
-    {% for item in nav_items %}
-      <a href="{{ url_for(item.endpoint) }}"
-         {% if request.endpoint == item.endpoint %}class="active"{% endif %}>{{ item.label }}</a>
-    {% endfor %}
+  <nav id="menu" aria-label="Main menu">
+    {% for item in ns.main %}{{ nav_link(item, item.label) }}{% endfor %}
+    {{ nav_group('Reports', ns.reports) }}
+    {{ nav_group('Admin', ns.admin) }}
   </nav>
-  {% if g.user %}
   <div class="account">
-    <a href="{{ url_for('users.my_profile') }}">{{ g.user.username }}</a>
+  {% if g.user %}
+    <a class="me" href="{{ url_for('users.my_profile') }}"><span class="avatar" aria-hidden="true">{{ g.user.username[:2]|upper }}</span>{{ g.user.username }}</a>
     <form method="post" action="{{ url_for('auth.logout') }}"><button class="link">Log out</button></form>
-  </div>
+  {% else %}
+    {% for item in ns.guest %}{{ nav_link(item, item.label) }}{% endfor %}
   {% endif %}
+  </div>
 </div></header>
-<main>
+{% block hero %}{% endblock %}
+<main id="content">
   {% for category, message in get_flashed_messages(with_categories=true) %}
-    <div class="flash {{ category }}">{{ message }}</div>
+    <div role="status" class="flash {{ category }}">{{ message }}</div>
   {% endfor %}
   {% block content %}{% endblock %}
 </main>
+<footer class="site"><div class="bar">
+  <span>PlayMakers · Amateur Sports Matchmaking Platform</span>
+  <span>BBF 302E Database Systems · Fall 2026</span>
+</div></footer>
+<script>
+  // close an open menu group with a click elsewhere or with Escape
+  (() => {
+    const close = keep => document.querySelectorAll('.nav-group[open]').forEach(d => { if (d !== keep) d.open = false; });
+    document.addEventListener('click', e => close(e.target.closest('.nav-group')));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') close(null); });
+  })();
+</script>
 </body>
 </html>

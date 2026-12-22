@@ -1,17 +1,32 @@
 {% extends "base.html" %}
 {% block title %}Register{% endblock %}
 {% block content %}
-<h1>Create an account</h1>
+<div class="auth">
 <form class="card stack" method="post">
-  <label for="username">Username</label><input id="username" name="username" value="{{ form.username }}" required minlength="3" maxlength="30" pattern="[A-Za-z0-9][A-Za-z0-9_.]{2,29}" title="3–30 characters: letters, digits, . or _">
-  <label for="email">Email</label><input id="email" name="email" type="email" value="{{ form.email }}" required maxlength="100">
-  <label for="password">Password (at least 8 characters)</label><input id="password" name="password" type="password" required minlength="8">
-  <label for="full_name">Full name</label><input id="full_name" name="full_name" value="{{ form.full_name }}" required maxlength="100">
-  <label for="city">City</label><select id="city" name="city" required>
+  <h1>Create an account</h1>
+  <div class="form-grid">
+  <div class="field"><label for="username">Username</label>
+    <input id="username" name="username" value="{{ form.username }}" required minlength="3" maxlength="30" pattern="[A-Za-z0-9][A-Za-z0-9_.]{2,29}" title="3–30 characters: letters, digits, . or _"></div>
+  <div class="field"><label for="email">Email</label>
+    <input id="email" name="email" type="email" value="{{ form.email }}" required maxlength="100"></div>
+  <div class="field"><label for="password">Password (at least 8 characters)</label>
+    <input id="password" name="password" type="password" required minlength="8"></div>
+  <div class="field"><label for="full_name">Full name</label>
+    <input id="full_name" name="full_name" value="{{ form.full_name }}" required maxlength="100"></div>
+  <div class="field"><label for="city">City</label>
+    <select id="city" name="city" required>
     <option value="">Choose…</option>
     {% for c in cities %}<option {% if c == form.city %}selected{% endif %}>{{ c }}</option>{% endfor %}
-  </select>
-  <label for="birth_date">Birth date (optional)</label><input id="birth_date" name="birth_date" type="date" value="{{ form.birth_date }}">
+  </select></div>
+  <div class="field"><label for="birth_date">Birth date (optional)</label>
+    <input id="birth_date" name="birth_date" type="date" value="{{ form.birth_date }}"></div>
+  </div>
   <p><button>Register</button></p>
 </form>
+<aside class="auth-side">
+  <h2>Find people to play with</h2>
+  <p>Add your sports and skill levels after you register, then join open matches and teams in your city.</p>
+  <p>Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+</aside>
+</div>
 {% endblock %}

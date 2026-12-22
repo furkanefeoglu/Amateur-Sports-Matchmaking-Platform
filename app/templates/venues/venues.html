@@ -1,8 +1,27 @@
 {% extends "base.html" %}
 {% block title %}Venues{% endblock %}
 {% block content %}
-<h1>Venues</h1>
-{% if g.user and g.user.role=='admin' %}<p><a class="button" href="{{ url_for('venues.edit') }}">Add venue</a> <a href="{{ url_for('sports.index') }}">Manage sports</a></p>{% endif %}
-<form method="get" class="inline"><label>City <select name="city"><option value="">All cities</option>{% for c in cities %}<option {% if c.city==city %}selected{% endif %}>{{ c.city }}</option>{% endfor %}</select></label><label>Sport <select name="sport_id"><option value="0">All sports</option>{% for s in sports %}<option value="{{ s.sport_id }}" {% if s.sport_id==sport %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></label><button>Search</button></form>
-<table><tr><th>Name</th><th>Sport</th><th>Location</th><th>Hourly price</th><th>Indoor</th></tr>{% for v in rows %}<tr><td><a href="{{ url_for('venues.detail',venue_id=v.venue_id) }}">{{ v.name }}</a></td><td>{{ v.sport }}</td><td>{{ v.city }}, {{ v.district }}</td><td>{{ v.hourly_price }}</td><td>{{ 'Yes' if v.is_indoor else 'No' }}</td></tr>{% else %}<tr><td colspan="5">No venues found.</td></tr>{% endfor %}</table><div class="pager">{% if page>1 %}<a href="{{ url_for('venues.index',page=page-1,city=city,sport_id=sport) }}">Previous</a>{% endif %} Page {{ page }} {% if more %}<a href="{{ url_for('venues.index',page=page+1,city=city,sport_id=sport) }}">Next</a>{% endif %}</div>
+<div class="page-head">
+  <h1>Venues</h1>
+  {% if g.user and g.user.role=='admin' %}<div class="actions"><a class="button" href="{{ url_for('venues.edit') }}">Add venue</a> <a class="button ghost" href="{{ url_for('sports.index') }}">Manage sports</a></div>{% endif %}
+</div>
+<form method="get" class="inline toolbar">
+  <label>City <select name="city"><option value="">All cities</option>{% for c in cities %}<option {% if c.city==city %}selected{% endif %}>{{ c.city }}</option>{% endfor %}</select></label>
+  <label>Sport <select name="sport_id"><option value="0">All sports</option>{% for s in sports %}<option value="{{ s.sport_id }}" {% if s.sport_id==sport %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></label>
+  <button>Search</button>
+</form>
+<table class="venue-directory">
+  <tr><th>Name</th><th>Sport</th><th>Location</th><th class="num">Hourly price</th><th>Indoor</th></tr>
+  {% for v in rows %}
+  <tr>
+    <td><a class="cell-main" href="{{ url_for('venues.detail',venue_id=v.venue_id) }}">{{ v.name }}</a></td>
+    <td>{{ v.sport }}</td><td>{{ v.city }}, {{ v.district }}</td>
+    <td class="num">₺{{ v.hourly_price }}</td>
+    <td><span class="badge{% if v.is_indoor %} s-active{% endif %}">{{ 'Yes' if v.is_indoor else 'No' }}</span></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5" class="empty">No venues found.</td></tr>
+  {% endfor %}
+</table>
+<div class="pager">{% if page>1 %}<a href="{{ url_for('venues.index',page=page-1,city=city,sport_id=sport) }}">Previous</a>{% endif %} <span>Page {{ page }}</span> {% if more %}<a href="{{ url_for('venues.index',page=page+1,city=city,sport_id=sport) }}">Next</a>{% endif %}</div>
 {% endblock %}

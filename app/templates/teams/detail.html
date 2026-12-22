@@ -1,12 +1,19 @@
 {% extends "base.html" %}
 {% block title %}{{ team.name }}{% endblock %}
 {% block content %}
-<h1>{{ team.name }} <span class="muted">{{ team.sport }} · {{ team.city }}</span></h1>
-<div class="card">
-  <p>Captain: <a href="{{ url_for('users.detail', user_id=team.captain_id) }}">{{ team.captain_username }}</a>
-     ({{ team.captain_name }})</p>
+<div class="card team-card">
+  <div class="page-head">
+    <h1>{{ team.name }} <span class="muted">{{ team.sport }} · {{ team.city }}</span></h1>
+    {% if not is_captain and is_member %}<span class="badge s-joined">member</span>{% endif %}
+  </div>
   {% if team.description %}<p>{{ team.description }}</p>{% endif %}
-  <p class="muted">Created {{ team.created_at.strftime('%d.%m.%Y') }}</p>
+  <dl class="facts">
+    <div><dt>Captain</dt><dd><a href="{{ url_for('users.detail', user_id=team.captain_id) }}">{{ team.captain_username }}</a> ({{ team.captain_name }})</dd></div>
+    <div><dt>Sport</dt><dd>{{ team.sport }}</dd></div>
+    <div><dt>City</dt><dd>{{ team.city }}</dd></div>
+    <div><dt>Created</dt><dd>{{ team.created_at.strftime('%d.%m.%Y') }}</dd></div>
+  </dl>
+  <div class="actions">
   {% if is_captain %}
     <a class="button" href="{{ url_for('teams.edit', team_id=team.team_id) }}">Edit team</a>
     <a class="button" href="{{ url_for('teams.propose', team_id=team.team_id) }}">Propose a team match</a>
@@ -23,6 +30,7 @@
       <button>Apply to join</button>
     </form>
   {% endif %}
+  </div>
 </div>
 
 <h2>Statistics</h2>
@@ -44,10 +52,10 @@
   <tr>
     <td>{{ m.start_time.strftime('%d.%m.%Y') }}</td>
     <td><a href="{{ url_for('matches.detail', match_id=m.match_id) }}">{{ m.home_name or "Home" }} vs {{ m.away_name or "Away" }}</a></td>
-    <td>{{ m.home_score }}–{{ m.away_score }}</td>
+    <td><b>{{ m.home_score }}–{{ m.away_score }}</b></td>
   </tr>
   {% else %}
-  <tr><td colspan="3" class="muted">No completed team matches yet.</td></tr>
+  <tr><td colspan="3" class="muted empty">No completed team matches yet.</td></tr>
   {% endfor %}
 </table>
 
@@ -57,7 +65,7 @@
   <tr><th>From</th><th>When</th><th>Venue</th><th></th></tr>
   {% for m in pending_incoming %}
   <tr>
-    <td><a href="{{ url_for('teams.detail', team_id=m.home_team_id) }}">{{ m.home_name }}</a></td>
+    <td><a class="cell-main" href="{{ url_for('teams.detail', team_id=m.home_team_id) }}">{{ m.home_name }}</a></td>
     <td><a href="{{ url_for('matches.detail', match_id=m.match_id) }}">{{ m.start_time.strftime('%d.%m.%Y %H:%M') }} – {{ m.end_time.strftime('%H:%M') }}</a></td>
     <td>{{ m.venue }}</td>
     <td>
@@ -80,7 +88,7 @@
   <tr><th>To</th><th>When</th><th>Venue</th><th></th></tr>
   {% for m in pending_outgoing %}
   <tr>
-    <td><a href="{{ url_for('teams.detail', team_id=m.away_team_id) }}">{{ m.away_name }}</a></td>
+    <td><a class="cell-main" href="{{ url_for('teams.detail', team_id=m.away_team_id) }}">{{ m.away_name }}</a></td>
     <td><a href="{{ url_for('matches.detail', match_id=m.match_id) }}">{{ m.start_time.strftime('%d.%m.%Y %H:%M') }} – {{ m.end_time.strftime('%H:%M') }}</a></td>
     <td>{{ m.venue }}</td>
     <td>
@@ -100,10 +108,10 @@
   <tr><th>Title</th><th>When</th><th>Venue</th><th>Status</th></tr>
   {% for m in upcoming %}
   <tr>
-    <td><a href="{{ url_for('matches.detail', match_id=m.match_id) }}">{{ m.title }}</a></td>
+    <td><a class="cell-main" href="{{ url_for('matches.detail', match_id=m.match_id) }}">{{ m.title }}</a></td>
     <td>{{ m.start_time.strftime('%d.%m.%Y %H:%M') }} – {{ m.end_time.strftime('%H:%M') }}</td>
     <td>{{ m.venue }}, {{ m.venue_city }}</td>
-    <td><span class="badge">{{ m.status }}</span></td>
+    <td><span class="badge s-{{ m.status }}">{{ m.status }}</span></td>
   </tr>
   {% endfor %}
 </table>
@@ -118,8 +126,8 @@
   {% for m in members %}
   <tr>
     <td>
-      <a href="{{ url_for('users.detail', user_id=m.user_id) }}">{{ m.username }}</a>
-      {% if m.is_captain %}<span class="badge">captain</span>{% endif %}
+      <a class="cell-main" href="{{ url_for('users.detail', user_id=m.user_id) }}">{{ m.username }}</a>
+      {% if m.is_captain %}<span class="badge s-captain">captain</span>{% endif %}
     </td>
     <td>{{ m.city }}</td>
     <td>
@@ -149,7 +157,7 @@
 
 {% if is_captain and members|length > 1 %}
 <h2>Transfer captaincy</h2>
-<form class="inline card" method="post" action="{{ url_for('teams.transfer', team_id=team.team_id) }}">
+<form class="inline toolbar card" method="post" action="{{ url_for('teams.transfer', team_id=team.team_id) }}">
   <select name="user_id" required>
     {% for m in members if not m.is_captain %}
       <option value="{{ m.user_id }}">{{ m.username }}</option>

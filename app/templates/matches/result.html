@@ -4,18 +4,22 @@
 <h1>Result — {{ match.title }}</h1>
 <p>Save or correct the score and attendance within 48 hours after the match ends.</p>
 <form method="post" class="stack card" id="result-form">
+  <div class="form-grid">
   {% for p in players %}
-  <label>{{ p.username }} ({{ p.side }})
+  <div class="field"><label>{{ p.username }} <span class="badge side-{{ p.side }}">{{ p.side }}</span>
     <select name="attendance_{{ p.user_id }}" data-side="{{ p.side }}" required>
       <option value="">Choose attendance</option>
       <option value="attended" {% if p.status == 'attended' %}selected{% endif %}>Attended</option>
       <option value="no_show" {% if p.status == 'no_show' %}selected{% endif %}>No show</option>
     </select>
-  </label>
+  </label></div>
   {% endfor %}
+  </div>
   <p id="score-note">Enter both scores if at least one player on each side attended. Otherwise leave scores blank to save attendance only. An earlier score will be removed if the match was not played.</p>
-  <label>Home score <input type="number" name="home_score" min="0" max="32767" value="{{ score.home_score if score else '' }}"></label>
-  <label>Away score <input type="number" name="away_score" min="0" max="32767" value="{{ score.away_score if score else '' }}"></label>
+  <div class="form-grid">
+    <div class="field"><label>Home score <input type="number" name="home_score" min="0" max="32767" value="{{ score.home_score if score else '' }}"></label></div>
+    <div class="field"><label>Away score <input type="number" name="away_score" min="0" max="32767" value="{{ score.away_score if score else '' }}"></label></div>
+  </div>
   <button>Save result and attendance</button>
 </form>
 <script>

@@ -3,7 +3,7 @@
 {% block content %}
 <h1>Reviews <span class="muted">({{ total }})</span></h1>
 <p class="muted">Hidden reviews are not shown on player pages and are not counted in any average. Hiding can be undone.</p>
-<form class="inline" method="get">
+<form class="inline toolbar" method="get">
   <input name="q" value="{{ search }}" placeholder="Username or comment" maxlength="100">
   <select name="state">
     <option value="">All</option>
@@ -16,16 +16,16 @@
   <tr><th>#</th><th>From</th><th>To</th><th>Rating</th><th>Comment</th><th>Date</th><th>Status</th><th></th></tr>
   {% for r in rows %}
   <tr>
-    <td>{{ r.review_id }}</td><td>{{ r.reviewer }}</td><td>{{ r.reviewed }}</td><td>{{ r.rating }}</td>
+    <td>{{ r.review_id }}</td><td>{{ r.reviewer }}</td><td>{{ r.reviewed }}</td><td><span class="stars" style="--r:{{ r.rating }}" aria-hidden="true"></span> {{ r.rating }}</td>
     <td>{{ r.comment or "–" }}</td><td>{{ r.created_at.strftime('%d.%m.%Y') }}</td>
-    <td>{% if r.is_hidden %}<span class="badge warn">hidden</span>{% else %}visible{% endif %}</td>
+    <td>{% if r.is_hidden %}<span class="badge warn">hidden</span>{% else %}<span class="badge s-active">visible</span>{% endif %}</td>
     <td><form method="post" action="{{ url_for('reviews.set_review_hidden', review_id=r.review_id, q=search, state=state, page=page) }}">
       <input type="hidden" name="hidden" value="{{ '0' if r.is_hidden else '1' }}">
       <button class="{{ '' if r.is_hidden else 'danger' }}">{{ 'Unhide' if r.is_hidden else 'Hide' }}</button>
     </form></td>
   </tr>
   {% else %}
-  <tr><td colspan="8" class="muted">No reviews found.</td></tr>
+  <tr><td colspan="8" class="empty">No reviews found.</td></tr>
   {% endfor %}
 </table>
 <div class="pager">

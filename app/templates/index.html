@@ -1,27 +1,70 @@
 {% extends "base.html" %}
+{% block hero %}
+<section class="hero"><div class="bar">
+  <div class="hero-text">
+    <h1>Find players.<br>Book a court.<br>Play this week.</h1>
+    <p>Amateur Sports Matchmaking Platform: open matches, teams and venues for amateur players in Türkiye.</p>
+    <p class="actions">
+      {% if g.user %}
+        <a class="button ball" href="{{ url_for('matches.finder') }}">Find a match for me</a>
+        <a class="button outline" href="{{ url_for('matches.create') }}">Organize a match</a>
+      {% else %}
+        <a class="button ball" href="{{ url_for('users.register') }}">Create an account</a>
+        <a class="button outline" href="{{ url_for('matches.index') }}">Browse matches</a>
+      {% endif %}
+    </p>
+  </div>
+  {# a tennis court from above, drawn to scale (23.77 m x 10.97 m) #}
+  <svg class="court" viewBox="-30 -40 536 300" aria-hidden="true">
+    <rect x="-30" y="-40" width="536" height="300" rx="10" fill="#2F7D6B"/>
+    <rect width="476" height="220" fill="#2C66BD"/>
+    <g fill="none" stroke="#fff" stroke-width="3">
+      <rect width="476" height="220"/><path d="M0 27.5H476M0 192.5H476M110 27.5V192.5M366 27.5V192.5M110 110H366M0 110h7M469 110h7"/>
+    </g>
+    <path d="M238-14V234" stroke="#0E2342" stroke-width="4"/><path d="M238-14V234" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 4"/>
+    <path class="flight" d="M52 168Q210 20 402 74" fill="none" stroke="#D9F24B" stroke-width="2.5" stroke-dasharray="2 9" stroke-linecap="round"/>
+    <circle cx="402" cy="74" r="9" fill="#D9F24B"/>
+    <g fill="#fff" stroke="#0E2342" stroke-width="3"><circle cx="44" cy="174" r="11"/><circle cx="436" cy="128" r="11" fill="#E8794F"/></g>
+  </svg>
+</div></section>
+{% endblock %}
 {% block content %}
-<h1>Amateur Sports Matchmaking Platform</h1>
-<div class="card">
-  <b>Database connection:</b> OK<br>
-  <span class="muted">{{ version }}</span>
+{% set rows = {} %}{% for c in counts %}{% set _ = rows.update({c.table_name: c.row_count}) %}{% endfor %}
+<div class="tally">
+  {% for table, label, endpoint in [('users', 'players', 'users.list_users'), ('teams', 'teams', 'teams.list_teams'),
+                                    ('venues', 'venues', 'venues.index'), ('matches', 'matches', 'matches.index')] %}
+  <a href="{{ url_for(endpoint) }}"><b>{{ "{:,}".format(rows[table]) }}</b> {{ label }}</a>
+  {% endfor %}
 </div>
+
+<div class="page-head"><h2>Upcoming matches</h2><a href="{{ url_for('matches.index') }}">All matches</a></div>
+{% if upcoming %}
+<div class="match-cards">
+  {% for m in upcoming %}
+  <a class="match-card" href="{{ url_for('matches.detail', match_id=m.match_id) }}">
+    <span class="date"><b>{{ m.start_time.strftime('%d') }}</b>{{ m.start_time.strftime('%b') }}</span>
+    <span class="what">
+      <strong>{{ m.title }}</strong>
+      <span>{{ m.sport }}, {{ m.start_time.strftime('%H:%M') }}</span>
+      <span class="muted">{{ m.venue }}, {{ m.city }}</span>
+    </span>
+    <span class="fill">
+      <span class="badge s-{{ m.status }}">{{ m.status }}</span>
+      <span>{{ m.players }} / {{ m.capacity }}</span>
+      <span class="meter" style="--p:{{ (100 * m.players / m.capacity)|round|int }}%"></span>
+    </span>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<p class="card muted">No upcoming matches.</p>
+{% endif %}
 
 <h2>Rows in each table</h2>
-<div class="grid">
-  {% for c in counts %}
-  <div class="stat"><b>{{ "{:,}".format(c.row_count) }}</b>{{ c.table_name }}</div>
-  {% endfor %}
+<div class="card db">
+  <p><span class="badge s-active">Database connection: OK</span> <span class="muted">{{ version }}</span></p>
+  <dl class="tables">
+    {% for c in counts %}<div><dt>{{ c.table_name }}</dt><dd>{{ "{:,}".format(c.row_count) }}</dd></div>{% endfor %}
+  </dl>
 </div>
-
-<h2>Upcoming matches</h2>
-<table>
-  <tr><th>Match</th><th>Sport</th><th>Venue</th><th>Start</th><th>Players</th><th>Status</th></tr>
-  {% for m in upcoming %}
-  <tr><td>{{ m.title }}</td><td>{{ m.sport }}</td><td>{{ m.venue }}, {{ m.city }}</td>
-      <td>{{ m.start_time.strftime('%d.%m.%Y %H:%M') }}</td><td>{{ m.players }} / {{ m.capacity }}</td>
-      <td><span class="badge">{{ m.status }}</span></td></tr>
-  {% else %}
-  <tr><td colspan="6" class="muted">No upcoming matches.</td></tr>
-  {% endfor %}
-</table>
 {% endblock %}

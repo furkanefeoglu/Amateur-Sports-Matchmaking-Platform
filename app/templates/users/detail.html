@@ -1,24 +1,35 @@
 {% extends "base.html" %}
 {% block title %}{{ user.username }}{% endblock %}
 {% block content %}
-<h1>{{ user.full_name }} <span class="muted">@{{ user.username }}</span></h1>
-<div class="card">
-  <p><b>City:</b> {{ user.city }} &nbsp; <b>Role:</b> {{ user.role }}
-     {% if not user.is_active %}&nbsp; <span class="badge warn">suspended</span>{% endif %}</p>
-  {% if user.birth_date %}
-    {# personal data: the full date only for the owner and admins, others see the age (KVKK) #}
-    {% if is_me or (g.user and g.user.role == 'admin') %}<p><b>Birth date:</b> {{ user.birth_date.strftime('%d.%m.%Y') }}</p>
-    {% elif user.age is not none %}<p><b>Age:</b> {{ user.age }}</p>{% endif %}
-  {% endif %}
+{% set parts = user.full_name.split() %}
+<div class="card profile-card">
+  <div class="page-head">
+    <div class="profile-id">
+      <span class="avatar lg" aria-hidden="true">{{ parts[0][0] if parts }}{{ parts[-1][0] if parts|length > 1 }}</span>
+      <h1>{{ user.full_name }} <span class="muted">@{{ user.username }}</span></h1>
+      {% if not user.is_active %}<span class="badge s-suspended">suspended</span>{% endif %}
+    </div>
+    <div class="actions">
+      {% if is_me or (g.user and g.user.role == 'admin') %}
+        <a class="button" href="{{ url_for('users.edit', user_id=user.user_id) }}">Edit profile</a>
+      {% endif %}
+      {% if is_me %}
+        <a class="button secondary" href="{{ url_for('users.delete_account') }}">Delete account</a>
+      {% endif %}
+    </div>
+  </div>
   {% if user.bio %}<p>{{ user.bio }}</p>{% endif %}
-  <p><b>Rating:</b> {% if rating.n %}{{ rating.avg }} / 5 from {{ rating.n }} reviews{% else %}no reviews yet{% endif %}</p>
-  <p class="muted">Member since {{ user.created_at.strftime('%d.%m.%Y') }}</p>
-  {% if is_me or (g.user and g.user.role == 'admin') %}
-    <a class="button" href="{{ url_for('users.edit', user_id=user.user_id) }}">Edit profile</a>
-  {% endif %}
-  {% if is_me %}
-    <a class="button secondary" href="{{ url_for('users.delete_account') }}">Delete account</a>
-  {% endif %}
+  <dl class="facts">
+    <div><dt>Rating</dt><dd>{% if rating.n %}<span class="stars" style="--r:{{ rating.avg }}" aria-hidden="true"></span> {{ rating.avg }} / 5 from {{ rating.n }} reviews{% else %}no reviews yet{% endif %}</dd></div>
+    <div><dt>City</dt><dd>{{ user.city }}</dd></div>
+    {% if user.birth_date %}
+      {# personal data: the full date only for the owner and admins, others see the age (KVKK) #}
+      {% if is_me or (g.user and g.user.role == 'admin') %}<div><dt>Birth date</dt><dd>{{ user.birth_date.strftime('%d.%m.%Y') }}</dd></div>
+      {% elif user.age is not none %}<div><dt>Age</dt><dd>{{ user.age }}</dd></div>{% endif %}
+    {% endif %}
+    <div><dt>Role</dt><dd>{{ user.role }}</dd></div>
+    <div><dt>Member since</dt><dd>{{ user.created_at.strftime('%d.%m.%Y') }}</dd></div>
+  </dl>
 </div>
 
 <h2>Sport profiles</h2>
@@ -44,13 +55,13 @@
     {% endif %}
   </tr>
   {% else %}
-  <tr><td colspan="5" class="muted">No sport profiles yet.</td></tr>
+  <tr><td colspan="5" class="muted empty">No sport profiles yet.</td></tr>
   {% endfor %}
 </table>
 
 {% if is_me and other_sports %}
 <h2>Add a sport</h2>
-<form class="inline card" method="post" action="{{ url_for('users.add_sport') }}">
+<form class="inline toolbar card" method="post" action="{{ url_for('users.add_sport') }}">
   <select name="sport_id" required>{% for s in other_sports %}<option value="{{ s.sport_id }}">{{ s.name }}</option>{% endfor %}</select>
   <select name="skill_level" required>{% for n in range(1, 6) %}<option value="{{ n }}" {% if n == 3 %}selected{% endif %}>Level {{ n }}</option>{% endfor %}</select>
   <input name="preferred_position" maxlength="30" placeholder="Preferred position (optional)">
@@ -62,10 +73,10 @@
 <table>
   <tr><th>Team</th><th>Sport</th><th>Position</th><th>Role</th></tr>
   {% for t in teams %}
-  <tr><td><a href="{{ url_for('teams.detail', team_id=t.team_id) }}">{{ t.name }}</a></td><td>{{ t.sport }}</td>
-      <td>{{ t.position or "–" }}</td><td>{% if t.is_captain %}<span class="badge">captain</span>{% else %}member{% endif %}</td></tr>
+  <tr><td><a class="cell-main" href="{{ url_for('teams.detail', team_id=t.team_id) }}">{{ t.name }}</a></td><td>{{ t.sport }}</td>
+      <td>{{ t.position or "–" }}</td><td>{% if t.is_captain %}<span class="badge s-captain">captain</span>{% else %}member{% endif %}</td></tr>
   {% else %}
-  <tr><td colspan="4" class="muted">Not a member of any team.</td></tr>
+  <tr><td colspan="4" class="muted empty">Not a member of any team.</td></tr>
   {% endfor %}
 </table>
 
@@ -73,10 +84,10 @@
 <table>
   <tr><th>Match</th><th>Start</th><th>Venue</th><th>Side</th><th>Status</th></tr>
   {% for m in upcoming %}
-  <tr><td><a href="{{ url_for('matches.detail', match_id=m.match_id) }}">{{ m.title }}</a></td>
-      <td>{{ m.start_time.strftime('%d.%m.%Y %H:%M') }}</td><td>{{ m.venue }}</td><td>{{ m.side }}</td><td>{{ m.status }}</td></tr>
+  <tr><td><a class="cell-main" href="{{ url_for('matches.detail', match_id=m.match_id) }}">{{ m.title }}</a></td>
+      <td>{{ m.start_time.strftime('%d.%m.%Y %H:%M') }}</td><td>{{ m.venue }}</td><td><span class="badge side-{{ m.side }}">{{ m.side }}</span></td><td><span class="badge s-{{ m.status }}">{{ m.status }}</span></td></tr>
   {% else %}
-  <tr><td colspan="5" class="muted">No upcoming matches.</td></tr>
+  <tr><td colspan="5" class="muted empty">No upcoming matches.</td></tr>
   {% endfor %}
 </table>
 
@@ -84,19 +95,19 @@
 <table>
   <tr><th>Match</th><th>Date</th><th>Venue</th><th>Side</th><th>Score</th><th>Attendance</th></tr>
   {% for m in recent %}
-  <tr><td><a href="{{ url_for('matches.detail', match_id=m.match_id) }}">{{ m.title }}</a></td>
-      <td>{{ m.start_time.strftime('%d.%m.%Y') }}</td><td>{{ m.venue }}</td><td>{{ m.side }}</td>
+  <tr><td><a class="cell-main" href="{{ url_for('matches.detail', match_id=m.match_id) }}">{{ m.title }}</a></td>
+      <td>{{ m.start_time.strftime('%d.%m.%Y') }}</td><td>{{ m.venue }}</td><td><span class="badge side-{{ m.side }}">{{ m.side }}</span></td>
       <td>{% if m.home_score is not none %}{{ m.home_score }} – {{ m.away_score }}{% else %}–{% endif %}</td>
-      <td>{{ m.attendance }}</td></tr>
+      <td><span class="badge s-{{ m.attendance }}">{{ m.attendance }}</span></td></tr>
   {% else %}
-  <tr><td colspan="6" class="muted">No completed matches yet.</td></tr>
+  <tr><td colspan="6" class="muted empty">No completed matches yet.</td></tr>
   {% endfor %}
 </table>
 
 <h2>Latest reviews</h2>
 {% for r in reviews %}
 <div class="card">
-  <p><b>{{ r.rating }} / 5</b> from <a href="{{ url_for('users.detail', user_id=r.reviewer_id) }}">@{{ r.reviewer }}</a>
+  <p><span class="stars" style="--r:{{ r.rating }}" aria-hidden="true"></span> <b>{{ r.rating }} / 5</b> from <a href="{{ url_for('users.detail', user_id=r.reviewer_id) }}">@{{ r.reviewer }}</a>
      after <a href="{{ url_for('matches.detail', match_id=r.match_id) }}">{{ r.title }}</a>
      <span class="muted">({{ r.created_at.strftime('%d.%m.%Y') }})</span></p>
   {% if r.comment %}<p>{{ r.comment }}</p>{% endif %}

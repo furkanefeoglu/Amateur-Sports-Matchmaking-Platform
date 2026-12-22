@@ -14,8 +14,8 @@
        {% if organized %}<b>{{ organized }} upcoming match(es) you organize will be cancelled.</b>{% endif %}
        Past matches you organized stay in the history without an organizer.</p>
     <form class="stack" method="post">
-      <label for="password">Enter your password to confirm</label>
-      <input id="password" name="password" type="password" required>
+      <div class="field"><label for="password">Enter your password to confirm</label>
+        <input id="password" name="password" type="password" required></div>
       <p><button class="danger">Delete my account</button>
          <a href="{{ url_for('users.my_profile') }}">Cancel</a></p>
     </form>

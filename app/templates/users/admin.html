@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Users (admin){% endblock %}
 {% block content %}
-<h1>Users <span class="muted">({{ total }})</span></h1>
-<form class="inline" method="get">
+<div class="page-head"><h1>Users <span class="muted">({{ total }})</span></h1></div>
+<form class="inline toolbar" method="get">
   <input name="q" value="{{ search }}" placeholder="Name, username or e-mail">
   <select name="status">
     <option value="">All</option>
@@ -15,9 +15,9 @@
   <tr><th>Username</th><th>Full name</th><th>E-mail</th><th>City</th><th>Role</th><th>Status</th><th></th></tr>
   {% for u in users %}
   <tr>
-    <td><a href="{{ url_for('users.detail', user_id=u.user_id) }}">{{ u.username }}</a></td>
+    <td><a class="cell-main" href="{{ url_for('users.detail', user_id=u.user_id) }}">{{ u.username }}</a></td>
     <td>{{ u.full_name }}</td><td>{{ u.email }}</td><td>{{ u.city }}</td><td>{{ u.role }}</td>
-    <td>{% if not u.is_active %}<span class="badge warn">suspended</span>{% elif u.is_locked %}<span class="badge">locked for one IP address</span>{% else %}active{% endif %}</td>
+    <td>{% if not u.is_active %}<span class="badge s-suspended">suspended</span>{% elif u.is_locked %}<span class="badge s-pending">locked for one IP address</span>{% else %}<span class="badge s-active">active</span>{% endif %}</td>
     <td>{% if u.role != 'admin' %}
       <form method="post" action="{{ url_for('users.set_status', user_id=u.user_id) }}">
         <input type="hidden" name="active" value="{{ '0' if u.is_active else '1' }}">

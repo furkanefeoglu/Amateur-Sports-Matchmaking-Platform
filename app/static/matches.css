@@ -1,5 +1,8 @@
-.match-report-reminder, .match-report-due > td { background: #fff5db; }
-.match-report-reminder { border-left: 4px solid #a45300; }
+/* Match, team and player pages: details that only these pages need. */
+.match-report-reminder { border-left: 5px solid var(--clay); }
 .match-report-reminder h2 { margin-top: 0; }
+.match-report-reminder p { margin-bottom: 0; }
+.match-report-due > td { background: #fdf1ec; }
 .match-report-due .button { margin-top: 6px; }
 .match-history-filters { margin-bottom: 16px; gap: 8px; }
+td .result { margin-left: 6px; white-space: nowrap; }

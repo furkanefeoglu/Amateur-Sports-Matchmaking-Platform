@@ -1,22 +1,25 @@
 {% extends "base.html" %}
 {% block title %}Teams{% endblock %}
 {% block content %}
-<h1>Teams <span class="muted">({{ total }})</span></h1>
-{% if g.user %}
-  <p><a class="button" href="{{ url_for('teams.create') }}">Create a team</a></p>
-{% endif %}
+<div class="page-head">
+  <h1>Teams <span class="muted">({{ total }})</span></h1>
+  {% if g.user %}<a class="button" href="{{ url_for('teams.create') }}">Create a team</a>{% endif %}
+</div>
 
 {% if mine %}
-<div class="card">
+<section class="card">
   <h2 style="margin-top:0">My teams</h2>
-  <p>{% for t in mine %}
-    <a href="{{ url_for('teams.detail', team_id=t.team_id) }}">{{ t.name }}</a>
-    <span class="muted">({{ t.sport }}, {{ t.city }}{% if t.is_captain %} · captain{% endif %})</span>{% if not loop.last %} · {% endif %}
-  {% endfor %}</p>
-</div>
+  <ul class="my-teams">
+    {% for t in mine %}
+    <li><a class="cell-main" href="{{ url_for('teams.detail', team_id=t.team_id) }}">{{ t.name }}</a>
+      <span class="muted">{{ t.sport }}, {{ t.city }}</span>
+      {% if t.is_captain %}<span class="badge s-captain">captain</span>{% endif %}</li>
+    {% endfor %}
+  </ul>
+</section>
 {% endif %}
 
-<form class="inline" method="get">
+<form class="inline toolbar" method="get">
   <input name="q" value="{{ q }}" maxlength="80" placeholder="Team name">
   <select name="sport_id">
     <option value="">All sports</option>
@@ -32,12 +35,12 @@
   <tr><th>Team</th><th>Sport</th><th>City</th><th>Captain</th><th>Members</th></tr>
   {% for t in teams %}
   <tr>
-    <td><a href="{{ url_for('teams.detail', team_id=t.team_id) }}">{{ t.name }}</a></td>
+    <td><a class="cell-main" href="{{ url_for('teams.detail', team_id=t.team_id) }}">{{ t.name }}</a></td>
     <td>{{ t.sport }}</td><td>{{ t.city }}</td>
     <td>{{ t.captain }}</td><td>{{ t.member_count }}</td>
   </tr>
   {% else %}
-  <tr><td colspan="5" class="muted">No teams match these filters.</td></tr>
+  <tr><td colspan="5" class="muted empty">No teams match these filters.</td></tr>
   {% endfor %}
 </table>
 <div class="pager">

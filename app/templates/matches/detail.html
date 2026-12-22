@@ -1,20 +1,29 @@
 {% extends "base.html" %}
 {% block title %}{{ match.title }}{% endblock %}
 {% block content %}
-<h1>{{ match.title }}</h1>
-<div class="card">
-  <p>{{ venue.sport }} — {{ venue.name }}, {{ venue.city }}</p>
-  <p>{{ match.start_time.strftime('%d.%m.%Y %H:%M') }} – {{ match.end_time.strftime('%d.%m.%Y %H:%M') }}</p>
-  <p>Status: <b>{{ display_status|capitalize }}</b> · Players: {{ players|length }} / {{ match.capacity }} · Skill: {{ match.min_skill }}–{{ match.max_skill }}</p>
-  {% if match.home_team_id or match.away_team_id %}<p>Team match: choose the side of your team.</p>{% endif %}
+<div class="card match-head">
+  <div class="page-head">
+    <h1>{{ match.title }}</h1>
+    <span class="badge s-{{ display_status }}">Status: <b>{{ display_status|capitalize }}</b></span>
+  </div>
+  <p class="muted">{{ venue.sport }} — {{ venue.name }}, {{ venue.city }}</p>
   {% if score %}
-  <p>Result: <b>{{ score.home_score }} : {{ score.away_score }}</b> (last updated {{ score.updated_at.strftime('%d.%m.%Y %H:%M') }})</p>
+  <div class="score"><span>Home</span><b>{{ score.home_score }} : {{ score.away_score }}</b><span>Away</span></div>
+  <p class="muted score-note">Result last updated {{ score.updated_at.strftime('%d.%m.%Y %H:%M') }}</p>
   {% elif not_played %}
   <p>Match not played — attendance recorded.</p>
   {% elif display_status == 'completed' %}
   <p>Result not recorded</p>
   {% endif %}
+  <dl class="facts">
+    <div><dt>Start</dt><dd>{{ match.start_time.strftime('%d.%m.%Y %H:%M') }}</dd></div>
+    <div><dt>End</dt><dd>{{ match.end_time.strftime('%d.%m.%Y %H:%M') }}</dd></div>
+    <div><dt>Players</dt><dd>{{ players|length }} / {{ match.capacity }}<span class="meter" style="--p:{{ [100 * (players|length) // match.capacity, 100]|min }}%"></span></dd></div>
+    <div><dt>Skill</dt><dd>{{ match.min_skill }}–{{ match.max_skill }}</dd></div>
+  </dl>
+  {% if match.home_team_id or match.away_team_id %}<p class="muted">Team match: choose the side of your team.</p>{% endif %}
 </div>
+<div class="match-actions">
 {% if g.user %}
   {% if editable and g.user.user_id == match.organizer_id %}
     <p><a class="button" href="{{ url_for('matches.edit', match_id=match.match_id) }}">Edit match</a></p>
@@ -22,7 +31,7 @@
   {% elif editable and mine %}
     <form method="post" action="{{ url_for('matches.leave', match_id=match.match_id) }}"><button>Leave match</button></form>
   {% elif editable and match.status == 'open' %}
-    <form method="post" class="inline" action="{{ url_for('matches.join', match_id=match.match_id) }}">
+    <form method="post" class="inline toolbar" action="{{ url_for('matches.join', match_id=match.match_id) }}">
       <label>Side <select name="side">
         {% if match.capacity != 2 or not players or players[0].side != 'home' %}<option value="home">Home</option>{% endif %}
         {% if match.capacity != 2 or not players or players[0].side != 'away' %}<option value="away">Away</option>{% endif %}
@@ -32,8 +41,9 @@
   {% if can_result and g.user.user_id == match.organizer_id %}<p><a class="button" href="{{ url_for('matches.result', match_id=match.match_id) }}">Record / correct result and attendance</a></p>{% endif %}
   {% if can_rate and mine %}<p><a class="button" href="{{ url_for('reviews.index') }}">Rate the players of this match</a></p>{% endif %}
 {% endif %}
+</div>
 <h2>Participants</h2>
 <table><tr><th>Player</th><th>Side</th><th>Attendance</th></tr>
-{% for p in players %}<tr><td>{{ p.username }}{% if p.user_id == match.organizer_id %} (organizer){% endif %}</td><td>{{ p.side }}</td><td>{{ p.status }}</td></tr>
-{% else %}<tr><td colspan="3">No participants.</td></tr>{% endfor %}</table>
+{% for p in players %}<tr><td><b>{{ p.username }}</b>{% if p.user_id == match.organizer_id %} (organizer){% endif %}</td><td><span class="badge side-{{ p.side }}">{{ p.side }}</span></td><td><span class="badge s-{{ p.status }}">{{ p.status }}</span></td></tr>
+{% else %}<tr><td colspan="3" class="muted empty">No participants.</td></tr>{% endfor %}</table>
 {% endblock %}
