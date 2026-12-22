@@ -1,4 +1,4 @@
-# Developer guide – adding your pages (Milestone 3)
+# Developer guide – adding your pages
 
 This guide shows how to add your own routes without touching anyone else's files.
 
@@ -9,7 +9,7 @@ git checkout main
 git pull
 python scripts/setup_db.py      # rebuild the database with the latest sample data (needs DATABASE_URL,
                                 # APP_DATABASE_URL and SECRET_KEY in .env, see README step 3)
-git checkout -b m3/<your-name>-routes
+git checkout -b <your-name>/<topic>
 ```
 
 Demo accounts (password for all: `password123`): **admin** (administrator), **demo** (regular player).
@@ -115,7 +115,7 @@ conn.commit()
 python run.py                      # http://127.0.0.1:5000
 git add app/routes/teams.py app/templates/teams
 git commit -m "Add team list, team page and create team routes"
-git push -u origin m3/<your-name>-routes
+git push -u origin <your-name>/<topic>
 ```
 
 Open a pull request on GitHub. Commit from your own account, in several small commits with clear messages.

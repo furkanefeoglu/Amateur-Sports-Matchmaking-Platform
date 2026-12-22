@@ -1,0 +1,51 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # throwaway values for the test server of this run; the real ones are only in .env
+      DATABASE_URL: postgresql://postgres:ci-only-password@localhost:5432/sports_matchmaking
+      APP_DATABASE_URL: postgresql://sports_app:Ci-App-Password-2026@localhost:5432/sports_matchmaking
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Generate a secret key for this run
+        run: echo "SECRET_KEY=$(python -c 'import secrets; print(secrets.token_hex(32))')" >> "$GITHUB_ENV"
+      - name: Build the database from scratch
+        run: python scripts/setup_db.py
+      # every script creates its own test database, so a failure in one does not stop the others
+      - name: Run the seven test scripts
+        run: |
+          failed=0
+          for test in tests/test_*.py; do
+            echo "::group::$test"
+            python "$test" || { failed=1; echo "::error::$test failed"; }
+            echo "::endgroup::"
+          done
+          exit $failed

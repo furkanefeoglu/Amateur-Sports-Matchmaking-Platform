@@ -1,0 +1,6 @@
+# count the SQL files in GitHub's language statistics (this is a database project)
+*.sql linguist-detectable=true
+
+*.png  binary
+*.gif  binary
+*.woff2 binary
