@@ -11,7 +11,7 @@ tennis, table tennis and padel.
 
 ![Home page: the court changes between six sports](docs/images/home.gif)
 
-Term project of BBF 302E Database Systems, İstanbul Technical University, Fall 2026 (Group #2).
+Term project of BBF 302E Database Systems, İstanbul Technical University, Fall 2026 (Group #9).
 
 [Features](#features) · [Screenshots](#screenshots) · [Database](#database) · [Quick start](#quick-start) ·
 [Tests](#tests) · [Project structure](#project-structure) · [Team](#team) · [Documentation](docs/README.md)
