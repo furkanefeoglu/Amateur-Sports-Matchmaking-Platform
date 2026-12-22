@@ -11,7 +11,7 @@
   <tr>
     <td><a class="cell-main" href="{{ url_for('matches.detail', match_id=p.match_id) }}">{{ p.title }}</a></td><td>{{ p.sport }}</td><td>{{ p.end_time.strftime('%d.%m.%Y %H:%M') }}</td>
     <td><a href="{{ url_for('reviews.player_reviews', user_id=p.user_id) }}">{{ p.username }}</a></td>
-    <td><span class="badge">{{ p.side }}</span></td>
+    <td><span class="badge side-{{ p.side }}">{{ p.side }}</span></td>
     <td>
       <form class="inline compact" method="post" action="{{ url_for('reviews.create') }}">
         <input type="hidden" name="match_id" value="{{ p.match_id }}">

@@ -13,7 +13,8 @@
      No account yet? <a href="{{ url_for('users.register') }}">Register</a></p>
 </form>
 <aside class="auth-side">
-  <h2>Back on the court</h2>
+  {% include "_court.html" %}
+  <h2>Back in the game</h2>
   <p>Log in to join matches in your city, manage your teams and rate the players you met.</p>
 </aside>
 </div>

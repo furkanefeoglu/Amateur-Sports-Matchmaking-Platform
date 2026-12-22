@@ -29,7 +29,12 @@ INT_MAX = 2_147_483_647
 # a match can be reviewed when it was played (not pending / cancelled) and ended at most 7 days ago
 REVIEWABLE = """m.status NOT IN ('pending', 'cancelled')
                 AND m.end_time < NOW()
-                AND m.end_time >= NOW() - INTERVAL '7 days'"""
+                AND m.end_time >= NOW() - INTERVAL '7 days'
+                -- not when the attendance shows that the match was not played (nobody came on one side)
+                AND (EXISTS (SELECT 1 FROM match_participants a
+                             WHERE a.match_id = m.match_id AND a.status = 'joined')
+                     OR (SELECT COUNT(DISTINCT a.side) FROM match_participants a
+                         WHERE a.match_id = m.match_id AND a.status = 'attended') = 2)"""
 
 
 def form_id(name):
@@ -40,7 +45,7 @@ def form_id(name):
 def read_review_form():
     """Returns (rating, comment, error). Non-numeric or out-of-range ratings never reach the database."""
     rating = request.form.get("rating", type=int)
-    comment = request.form.get("comment", "").strip() or None
+    comment = request.form.get("comment", "").replace("\r\n", "\n").strip() or None
     if rating is None or not 1 <= rating <= 5:
         return None, None, "Choose a rating between 1 and 5."
     if comment and len(comment) > COMMENT_MAX:

@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% block title %}Team statistics{% endblock %}
+{% block title %}Team statistics (Q-03){% endblock %}
 {% block content %}
 <div class="page-head"><h1>Team statistics <span class="muted">Q-03</span></h1></div>
 <p class="muted">Matches played, wins, draws, losses, goals scored and conceded, and the average rating of
-  current members (hidden reviews excluded). SQL: <code>sql/queries/q3_team_statistics.sql</code></p>
+  current members (hidden reviews excluded). GS and GC are goals, points or sets scored and conceded, depending on the sport. SQL: <code>sql/queries/q3_team_statistics.sql</code></p>
 <form class="inline toolbar" method="get">
   <select name="sport_id">
     <option value="">All sports</option>

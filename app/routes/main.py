@@ -17,6 +17,8 @@ def index():
     # one raw SQL statement that counts the rows of all 16 tables
     counts = query(" UNION ALL ".join(
         f"SELECT '{t}' AS table_name, COUNT(*) AS row_count FROM {t}" for t in TABLES))
+    # the "players" figure is the number of players in the public list (suspended accounts are not in it)
+    players = query("SELECT COUNT(*) AS n FROM users WHERE is_active", one=True)["n"]
     upcoming = query(
         """SELECT m.match_id, m.title, m.start_time, m.capacity, m.status, v.name AS venue, v.city, s.name AS sport,
                   (SELECT COUNT(*) FROM match_participants p WHERE p.match_id = m.match_id) AS players
@@ -26,4 +28,4 @@ def index():
            WHERE m.start_time > NOW() AND m.status IN ('open', 'full')
            ORDER BY m.start_time
            LIMIT 8""")
-    return render_template("index.html", version=version, counts=counts, upcoming=upcoming)
+    return render_template("index.html", version=version, counts=counts, players=players, upcoming=upcoming)

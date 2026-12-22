@@ -12,7 +12,7 @@
       <a class="unread-thread" href="{{ url_for('messages.conversation', kind=t.kind, target=t.target, page=t.first_page) }}">
         <span>
           <small>{{ {'team': 'Team', 'match': 'Match', 'direct': 'Direct', 'archived': 'Archive'}[t.kind] }}
-            · {{ t.latest.strftime('%d %b %Y, %H:%M') }}</small>
+            · {{ t.latest.strftime('%d.%m.%Y %H:%M') }}</small>
           <strong>{{ t.title }}</strong>
         </span>
         <span class="read-count" aria-label="{{ t.unread }} unread">{{ t.unread }}</span>

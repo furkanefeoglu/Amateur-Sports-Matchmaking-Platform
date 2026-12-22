@@ -14,7 +14,7 @@
   <section>
     <h2>My match boards</h2>
     <ul class="thread-list">
-      {% for m in matches %}<li><a href="{{ url_for('messages.conversation',kind='match',target=m.match_id) }}">{{ m.title }}</a></li>
+      {% for m in matches %}<li><a href="{{ url_for('messages.conversation',kind='match',target=m.match_id) }}">{{ m.title }} <span class="muted">{{ m.start_time.strftime('%d.%m.%Y') }}</span></a></li>
       {% else %}<li class="empty">No match boards.</li>{% endfor %}
     </ul>
     {{ pager(pagers.matches_page) }}

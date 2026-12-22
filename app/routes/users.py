@@ -45,6 +45,9 @@ def list_users():
                  AND (u.username ILIKE %(q)s OR u.full_name ILIKE %(q)s)
                  AND (%(city)s = '' OR u.city = %(city)s)"""
     total = query(f"SELECT COUNT(*) AS n FROM users u {where}", params, one=True)["n"]
+    pages = max((total + PAGE_SIZE - 1) // PAGE_SIZE, 1)
+    page = min(page, pages)  # a page number after the last one shows the last page
+    params["offset"] = (page - 1) * PAGE_SIZE
     rows = query(
         f"""SELECT u.user_id, u.username, u.full_name, u.city, u.role,
                    COUNT(p.sport_id) AS sport_count
@@ -55,7 +58,6 @@ def list_users():
             ORDER BY u.username
             LIMIT %(limit)s OFFSET %(offset)s""", params)
     cities = [r["city"] for r in query("SELECT DISTINCT city FROM users ORDER BY city")]
-    pages = max((total + PAGE_SIZE - 1) // PAGE_SIZE, 1)
     return render_template("users/list.html", users=rows, total=total, page=page, pages=pages,
                            search=search, city=city, cities=cities)
 
@@ -97,7 +99,7 @@ def detail(user_id):
            FROM match_participants mp
            JOIN matches m ON m.match_id = mp.match_id
            JOIN venues v ON v.venue_id = m.venue_id
-           WHERE mp.user_id = %s AND m.status IN ('open', 'full') AND m.start_time > LOCALTIMESTAMP
+           WHERE mp.user_id = %s AND m.status IN ('open', 'full') AND m.end_time > LOCALTIMESTAMP
            ORDER BY m.start_time
            LIMIT 5""", (user_id,))
     recent = query(
@@ -112,6 +114,7 @@ def detail(user_id):
            LIMIT 5""", (user_id,))
     reviews = query(
         """SELECT pr.rating, pr.comment, pr.created_at, u.user_id AS reviewer_id, u.username AS reviewer,
+                  u.is_active AS reviewer_active,
                   m.match_id, m.title
            FROM player_reviews pr
            JOIN users u ON u.user_id = pr.reviewer_id
@@ -136,7 +139,7 @@ def _validate(form, new_user):
     """Server-side validation (NFR-02). Returns (clean values, list of errors)."""
     errors = []
     clean = {"full_name": form.get("full_name", "").strip(), "city": form.get("city", "").strip(),
-             "bio": form.get("bio", "").strip() or None}
+             "bio": form.get("bio", "").replace("\r\n", "\n").strip() or None}
     if new_user:
         clean["username"] = form.get("username", "").strip()
         clean["email"] = form.get("email", "").strip().lower()
@@ -284,7 +287,7 @@ def update_sport(sport_id):
     elif conflicts:
         m = conflicts[0]
         flash(f"You joined \"{m['title']}\" (level {m['min_skill']}–{m['max_skill']}). "
-              "Leave that match before moving your level outside its range.", "error")
+              "Leave that match (or cancel it, if you organize it) before moving your level outside its range.", "error")
     else:
         cur = execute(
             """UPDATE user_sport_profiles
@@ -301,7 +304,7 @@ def update_sport(sport_id):
 def delete_sport(sport_id):
     joined = _upcoming_matches(g.user["user_id"], sport_id)
     if joined:
-        flash(f"You have {len(joined)} upcoming match(es) in this sport. Leave them before removing the sport.",
+        flash(f"You have {len(joined)} upcoming match(es) in this sport. Leave them (or cancel the ones you organize) before removing the sport.",
               "error")
     else:
         execute("DELETE FROM user_sport_profiles WHERE user_id = %s AND sport_id = %s",
@@ -365,6 +368,9 @@ def admin_users():
     where = """WHERE (username ILIKE %(q)s OR full_name ILIKE %(q)s OR email ILIKE %(q)s)
                  AND (%(status)s = '' OR (%(status)s = 'active') = is_active)"""
     total = query(f"SELECT COUNT(*) AS n FROM users {where}", params, one=True)["n"]
+    pages = max((total + PAGE_SIZE - 1) // PAGE_SIZE, 1)
+    page = min(page, pages)  # a page number after the last one shows the last page
+    params["offset"] = (page - 1) * PAGE_SIZE
     rows = query(
         f"""SELECT user_id, username, full_name, email, city, role, is_active,
                    EXISTS (SELECT 1 FROM login_attempts a
@@ -374,7 +380,6 @@ def admin_users():
             FROM users {where}
             ORDER BY is_active, username
             LIMIT %(limit)s OFFSET %(offset)s""", params)
-    pages = max((total + PAGE_SIZE - 1) // PAGE_SIZE, 1)
     return render_template("users/admin.html", users=rows, total=total, page=page, pages=pages,
                            search=search, status=status)
 
@@ -395,4 +400,7 @@ def set_status(user_id):
         execute("UPDATE users SET is_active = %s WHERE user_id = %s", (active, user_id))
         get_db().commit()
         flash(f"{target['username']} has been {'reactivated' if active else 'suspended'}.", "success")
-    return redirect(url_for("users.admin_users"))
+    # back to the same search, filter and page
+    return redirect(url_for("users.admin_users", q=request.form.get("q") or None,
+                            status=request.form.get("status") or None,
+                            page=request.form.get("page", type=int)))

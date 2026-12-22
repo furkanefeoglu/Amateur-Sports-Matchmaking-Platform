@@ -36,7 +36,7 @@
   <div class="field"><label for="end_time">End</label>
     <input id="end_time" name="end_time" type="datetime-local" required value="{{ form.end_time }}"></div>
   <div class="field"><label for="capacity">Capacity</label>
-    <input id="capacity" name="capacity" type="number" min="2" required value="{{ form.capacity }}"></div>
+    <input id="capacity" name="capacity" type="number" min="2" max="100" required value="{{ form.capacity }}"></div>
   <div class="field"><label for="min_skill">Minimum skill (1–5)</label>
     <select id="min_skill" name="min_skill">
     {% for n in range(1, 6) %}<option value="{{ n }}" {% if form.min_skill == n|string %}selected{% endif %}>{{ n }}</option>{% endfor %}

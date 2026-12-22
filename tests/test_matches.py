@@ -473,8 +473,9 @@ class MatchesTest(unittest.TestCase):
         self.assertEqual(self.one("SELECT COUNT(*) AS n FROM match_results")["n"], 0)
 
         self.teams(mid)
-        for status in ("pending", "cancelled"):
-            self.db("UPDATE matches SET status = %s WHERE match_id = %s", (status, mid))
+        # a proposal that nobody answered before the match time ends as cancelled
+        for stored, status in (("pending", "cancelled"), ("cancelled", "cancelled")):
+            self.db("UPDATE matches SET status = %s WHERE match_id = %s", (stored, mid))
             details = host.get(detail_path).data
             self.assertIn(f"Status: <b>{status.capitalize()}</b>".encode(), details)
             self.assertEqual(self.match(mid)["status"], status)

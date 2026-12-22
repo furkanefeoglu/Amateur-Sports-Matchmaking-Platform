@@ -5,6 +5,7 @@
 - @admin_required also rejects users who are not admins (HTTP 403).
 """
 from functools import wraps
+from urllib.parse import urlsplit
 
 from flask import abort, flash, g, redirect, request, session, url_for
 
@@ -33,7 +34,9 @@ def login_required(view):
     def wrapped(*args, **kwargs):
         if g.user is None:
             flash("Please log in to continue.", "error")
-            return redirect(url_for("auth.login", next=request.full_path))
+            # after login a GET page opens again; a form (POST) cannot, so its own page opens instead
+            target = request.full_path.rstrip("?") if request.method == "GET" else urlsplit(request.referrer or "").path
+            return redirect(url_for("auth.login", next=target or None))
         return view(*args, **kwargs)
     return wrapped
 

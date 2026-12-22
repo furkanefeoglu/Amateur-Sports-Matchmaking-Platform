@@ -6,9 +6,9 @@
     <h1>{{ team.name }} <span class="muted">{{ team.sport }} · {{ team.city }}</span></h1>
     {% if not is_captain and is_member %}<span class="badge s-joined">member</span>{% endif %}
   </div>
-  {% if team.description %}<p>{{ team.description }}</p>{% endif %}
+  {% if team.description %}<p class="body">{{ team.description }}</p>{% endif %}
   <dl class="facts">
-    <div><dt>Captain</dt><dd><a href="{{ url_for('users.detail', user_id=team.captain_id) }}">{{ team.captain_username }}</a> ({{ team.captain_name }})</dd></div>
+    <div><dt>Captain</dt><dd>{% if team.captain_active %}<a href="{{ url_for('users.detail', user_id=team.captain_id) }}">{{ team.captain_username }}</a>{% else %}{{ team.captain_username }}{% endif %} ({{ team.captain_name }})</dd></div>
     <div><dt>Sport</dt><dd>{{ team.sport }}</dd></div>
     <div><dt>City</dt><dd>{{ team.city }}</dd></div>
     <div><dt>Created</dt><dd>{{ team.created_at.strftime('%d.%m.%Y') }}</dd></div>
@@ -21,14 +21,20 @@
     <a class="button danger" href="{{ url_for('teams.delete', team_id=team.team_id) }}">Delete team</a>
   {% elif is_member %}
     <form class="compact" method="post" action="{{ url_for('teams.leave', team_id=team.team_id) }}"
-          onsubmit="return confirm('Leave {{ team.name }}?');">
+          onsubmit="return confirm('Leave this team?');">
       <button class="danger">Leave team</button>
     </form>
+  {% elif request_pending %}
+    <a class="button secondary" href="{{ url_for('team_requests.inbox') }}">Request or invitation pending</a>
+  {% elif not team.captain_active %}
+    <p class="muted">This team cannot take new members now, because its captain's account is suspended.</p>
   {% elif g.user %}
     <form class="compact" method="post" action="{{ url_for('team_requests.apply') }}">
       <input type="hidden" name="team_id" value="{{ team.team_id }}">
       <button>Apply to join</button>
     </form>
+  {% else %}
+    <a class="button" href="{{ url_for('auth.login', next=request.path) }}">Log in to apply</a>
   {% endif %}
   </div>
 </div>
@@ -52,7 +58,7 @@
   <tr>
     <td>{{ m.start_time.strftime('%d.%m.%Y') }}</td>
     <td><a href="{{ url_for('matches.detail', match_id=m.match_id) }}">{{ m.home_name or "Home" }} vs {{ m.away_name or "Away" }}</a></td>
-    <td><b>{{ m.home_score }}–{{ m.away_score }}</b></td>
+    <td><b>{{ m.home_score }} : {{ m.away_score }}</b></td>
   </tr>
   {% else %}
   <tr><td colspan="3" class="muted empty">No completed team matches yet.</td></tr>
@@ -126,7 +132,8 @@
   {% for m in members %}
   <tr>
     <td>
-      <a class="cell-main" href="{{ url_for('users.detail', user_id=m.user_id) }}">{{ m.username }}</a>
+      {% if m.is_active %}<a class="cell-main" href="{{ url_for('users.detail', user_id=m.user_id) }}">{{ m.username }}</a>
+      {% else %}{{ m.username }} <span class="badge s-suspended">suspended</span>{% endif %}
       {% if m.is_captain %}<span class="badge s-captain">captain</span>{% endif %}
     </td>
     <td>{{ m.city }}</td>
@@ -145,7 +152,7 @@
     <td>
       {% if not m.is_captain %}
         <form class="compact" method="post" action="{{ url_for('teams.remove_member', team_id=team.team_id, user_id=m.user_id) }}"
-              onsubmit="return confirm('Remove {{ m.username }} from the team?');">
+              onsubmit="return confirm('Remove this player from the team?');">
           <button class="danger">Remove</button>
         </form>
       {% endif %}
@@ -157,7 +164,8 @@
 
 {% if is_captain and members|length > 1 %}
 <h2>Transfer captaincy</h2>
-<form class="inline toolbar card" method="post" action="{{ url_for('teams.transfer', team_id=team.team_id) }}">
+<form class="inline toolbar card" method="post" action="{{ url_for('teams.transfer', team_id=team.team_id) }}"
+      onsubmit="return confirm('Transfer captaincy? Only the new captain can give it back.');">
   <select name="user_id" required>
     {% for m in members if not m.is_captain %}
       <option value="{{ m.user_id }}">{{ m.username }}</option>
@@ -168,7 +176,7 @@
 <p class="muted">You stay a member after transferring. You can then leave the team.</p>
 {% elif is_captain %}
 <form class="compact" method="post" action="{{ url_for('teams.leave', team_id=team.team_id) }}"
-      onsubmit="return confirm('You are the last member. Leaving will delete {{ team.name }}. Continue?');">
+      onsubmit="return confirm('You are the last member. Leaving will delete the team. Continue?');">
   <button class="danger">Leave and delete team</button>
 </form>
 {% endif %}

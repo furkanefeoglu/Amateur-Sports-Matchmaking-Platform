@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% block title %}Active players{% endblock %}
+{% block title %}Active players (Q-01){% endblock %}
 {% block content %}
 <h1>Active players <span class="muted">Q-01</span></h1>
 <p class="muted">Players who attended at least 3 matches of the sport in the last 30 days, with their skill level and
-average rating (hidden reviews excluded). SQL: <code>sql/queries/q1_active_players.sql</code></p>
+average rating over all sports (hidden reviews excluded). SQL: <code>sql/queries/q1_active_players.sql</code></p>
 <form class="inline toolbar" method="get">
   <select name="sport_id">
     {% for s in sports %}<option value="{{ s.sport_id }}" {% if s.sport_id == sport_id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
@@ -11,7 +11,7 @@ average rating (hidden reviews excluded). SQL: <code>sql/queries/q1_active_playe
   <button>Show</button>
 </form>
 <table>
-  <tr><th>#</th><th>Username</th><th class="num">Skill level</th><th class="num">Matches (30 days)</th><th>Average rating</th></tr>
+  <tr><th>#</th><th>Username</th><th class="num">Skill level</th><th class="num">Matches (30 days)</th><th>Average rating (all sports)</th></tr>
   {% for r in rows %}
   <tr><td><span class="rank{% if loop.index <= 3 %} top{% endif %}">{{ loop.index }}</span></td><td><b>{{ r.username }}</b></td><td class="num">{{ r.skill_level }}</td><td class="num">{{ r.matches_played }}</td>
       <td>{% if r.avg_rating is not none %}<span class="stars" style="--r:{{ r.avg_rating }}" aria-hidden="true"></span> {% endif %}{{ r.avg_rating if r.avg_rating is not none else "–" }}</td></tr>

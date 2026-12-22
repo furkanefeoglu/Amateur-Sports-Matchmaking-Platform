@@ -13,7 +13,7 @@ from flask import Blueprint, abort, flash, g, redirect, render_template, request
 from ..auth import login_required
 from ..cities import CITIES
 from ..db import execute, get_db, load_query, query
-from .matches import ANSWER_HOURS_BEFORE_START, MAX_MATCH_HOURS, MatchError, available, eligible, release_expired_proposals
+from .matches import ANSWER_HOURS_BEFORE_START, MAX_CAPACITY, MAX_MATCH_HOURS, MatchError, available, eligible, release_expired_proposals
 
 bp = Blueprint("teams", __name__, url_prefix="/teams")
 NAV = [
@@ -96,7 +96,8 @@ def arg_id(name):
 
 
 def blank(name, max_len):
-    text = request.form.get(name, "").strip()
+    # browsers send a line break as two characters (CRLF); count it as one, like the form does
+    text = request.form.get(name, "").replace("\r\n", "\n").strip()
     if not text:
         return None
     return text[:max_len]
@@ -111,7 +112,7 @@ def load_team(team_id):
     team = query(
         """SELECT t.team_id, t.sport_id, t.captain_id, t.name, t.city, t.description, t.created_at,
                   s.name AS sport, s.players_per_side, s.is_team_sport,
-                  c.username AS captain_username, c.full_name AS captain_name
+                  c.username AS captain_username, c.is_active AS captain_active, c.full_name AS captain_name
            FROM teams t
            JOIN sports s ON s.sport_id = t.sport_id
            JOIN users c ON c.user_id = t.captain_id
@@ -236,7 +237,7 @@ def detail(team_id):
     team = load_team(team_id)
     stats = query(TEAM_STATS_SQL, {"team_id": team_id}, one=True)
     members = query(
-        """SELECT tm.user_id, u.username, u.full_name, u.city, tm.position, tm.joined_at,
+        """SELECT tm.user_id, u.username, u.full_name, u.city, u.is_active, tm.position, tm.joined_at,
                   (tm.user_id = %s) AS is_captain
            FROM team_members tm
            JOIN users u ON u.user_id = tm.user_id
@@ -284,8 +285,11 @@ def detail(team_id):
              AND m.start_time > LOCALTIMESTAMP
            ORDER BY m.start_time""", (team_id,))
     uid = g.user["user_id"] if g.user else None
+    request_pending = uid is not None and query(
+        "SELECT 1 FROM team_requests WHERE team_id = %s AND user_id = %s AND status = 'pending'",
+        (team_id, uid), one=True) is not None
     return render_template(
-        "teams/detail.html", team=team, stats=stats, members=members, last_five=last_five,
+        "teams/detail.html", request_pending=request_pending, team=team, stats=stats, members=members, last_five=last_five,
         upcoming=upcoming, pending_incoming=pending_incoming, pending_outgoing=pending_outgoing,
         is_captain=uid == team["captain_id"],
         is_member=uid is not None and is_member(team_id, uid))
@@ -422,7 +426,8 @@ def release_member_from_team_matches(team_id, user_id, captain_id):
             (captain_id, team_id, user_id))
     left = execute("""DELETE FROM match_participants mp USING matches m
                       WHERE mp.match_id = m.match_id AND mp.user_id = %s
-                        AND (m.home_team_id = %s OR m.away_team_id = %s)
+                        AND ((m.home_team_id = %s AND mp.side = 'home')
+                             OR (m.away_team_id = %s AND mp.side = 'away'))  -- not when playing for the other team
                         AND m.status IN ('pending', 'open', 'full') AND m.start_time > CURRENT_TIMESTAMP
                       RETURNING m.match_id""", (user_id, team_id, team_id)).fetchall()
     if left:
@@ -587,8 +592,8 @@ def propose(team_id):
                    (team_id, timedelta(hours=ANSWER_HOURS_BEFORE_START)), one=True)["n"] >= MAX_PENDING_PROPOSALS:
             flash(f"Your team already has {MAX_PENDING_PROPOSALS} unanswered proposals. "
                   "Wait for an answer or withdraw one first.", "error")
-        elif capacity is None or capacity < 2:
-            flash("Capacity must be an integer of at least 2.", "error")
+        elif capacity is None or not 2 <= capacity <= MAX_CAPACITY:
+            flash(f"Capacity must be an integer from 2 to {MAX_CAPACITY}.", "error")
         elif min_skill is None or max_skill is None or not (1 <= min_skill <= max_skill <= 5):
             flash("Skill range must be integers with 1 ≤ minimum ≤ maximum ≤ 5.", "error")
         else:
@@ -598,7 +603,7 @@ def propose(team_id):
             try:
                 with conn.transaction():
                     # the proposing captain plays too: same skill and time rules as for any match (D-7)
-                    eligible(g.user["user_id"], venue_id, min_skill, max_skill)
+                    eligible(g.user["user_id"], venue_id, min_skill, max_skill, joining=True)
                     available(g.user["user_id"], start, end)
                     release_expired_proposals(venue_id, start, end)
                     match_id = execute(
@@ -654,7 +659,8 @@ def accept_match(match_id):
         if match["away_captain"] != g.user["user_id"]:
             abort(403)
         if match["status"] != "pending":
-            flash("This proposal is no longer pending.", "error")
+            flash("This proposal is no longer pending. It was answered or withdrawn, or it has expired "
+                  f"(the last time to answer is {ANSWER_HOURS_BEFORE_START} hours before the start).", "error")
             return redirect(url_for("teams.detail", team_id=match["away_team_id"]))
         if match["start_time"] <= query("SELECT LOCALTIMESTAMP + %s AS t",
                                         (timedelta(hours=ANSWER_HOURS_BEFORE_START),), one=True)["t"]:
@@ -662,7 +668,7 @@ def accept_match(match_id):
                   "before the start.", "error")
             return redirect(url_for("teams.detail", team_id=match["away_team_id"]))
         try:  # the accepting captain plays too: same skill and time rules as for any match (D-7)
-            eligible(g.user["user_id"], match["venue_id"], match["min_skill"], match["max_skill"])
+            eligible(g.user["user_id"], match["venue_id"], match["min_skill"], match["max_skill"], joining=True)
             available(g.user["user_id"], match["start_time"], match["end_time"], match_id)
         except MatchError as error:
             flash(str(error), "error")
@@ -679,7 +685,7 @@ def accept_match(match_id):
                    WHERE m.match_id = %s AND m.away_team_id = %s AND m.status = 'pending'""",
                 (match_id, match["away_team_id"]))
     conn.commit()
-    flash(f"You accepted {match['title']}. The match is now open for members of both teams.", "success")
+    flash(f"You accepted {match['title']}. Members of both teams can join until the match is full.", "success")
     return redirect(url_for("teams.detail", team_id=match["away_team_id"]))
 
 

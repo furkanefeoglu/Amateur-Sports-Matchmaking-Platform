@@ -7,7 +7,7 @@
   <div class="form-grid">
   <div class="field"><label for="username">Username</label>
     <input id="username" name="username" value="{{ form.username }}" required minlength="3" maxlength="30" pattern="[A-Za-z0-9][A-Za-z0-9_.]{2,29}" title="3–30 characters: letters, digits, . or _"></div>
-  <div class="field"><label for="email">Email</label>
+  <div class="field"><label for="email">E-mail</label>
     <input id="email" name="email" type="email" value="{{ form.email }}" required maxlength="100"></div>
   <div class="field"><label for="password">Password (at least 8 characters)</label>
     <input id="password" name="password" type="password" required minlength="8"></div>
@@ -24,6 +24,7 @@
   <p><button>Register</button></p>
 </form>
 <aside class="auth-side">
+  {% include "_court.html" %}
   <h2>Find people to play with</h2>
   <p>Add your sports and skill levels after you register, then join open matches and teams in your city.</p>
   <p>Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>

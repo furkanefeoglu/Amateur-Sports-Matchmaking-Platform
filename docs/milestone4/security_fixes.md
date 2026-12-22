@@ -16,8 +16,8 @@ the report and expects it to fail. The other six test scripts were updated and s
 | D-1 | User names could be found from the response time and the lock message | Unknown names run a password check against a dummy hash (same time) and are locked the same way (key `name:<name>`) | `app/routes/auth.py` |
 | D-2 | No security headers, no Secure cookie flag | Content-Security-Policy, X-Frame-Options: DENY, X-Content-Type-Options: nosniff, Referrer-Policy on every response; `SESSION_COOKIE_SECURE=1` for HTTPS | `app/__init__.py` |
 | D-3 | `sport_id=99999999999` gave a 500 error | Values outside the INTEGER range are treated as "not chosen" | `app/routes/users.py` |
-| D-4 | Unanswered team proposals could hold a venue forever (39 h) | A match lasts at most 4 hours; a proposal must start at least 24 hours later and can be answered until 24 hours before the start; at most 3 open proposals per team; an expired proposal is cancelled when someone books that slot | `app/routes/teams.py`, `app/routes/matches.py` |
-| D-5 | Every request ran `UPDATE matches` and `COMMIT` | The hook first runs a cheap `SELECT EXISTS`; the UPDATE runs only when a match has really ended | `app/routes/matches.py` |
+| D-4 | Unanswered team proposals could hold a venue forever (39 h) | A match lasts at most 4 hours; a proposal must start at least 24 hours later and can be answered until 24 hours before the start; at most 3 open proposals per team; an expired proposal is cancelled automatically | `app/routes/teams.py`, `app/routes/matches.py` |
+| D-5 | Every request ran `UPDATE matches` and `COMMIT` | The hook first runs a cheap `SELECT EXISTS`; the UPDATE runs only when a match has really ended or a proposal has expired | `app/routes/matches.py` |
 | D-6 | Guests could see birth dates (KVKK) | Only the owner and admins see the birth date; others see the age | `app/routes/users.py`, `app/templates/users/detail.html` |
 | D-7 | Team proposals skipped the skill and time checks for the captains | `propose` and `accept_match` call `eligible()` and `available()` for the captain, as when joining any match | `app/routes/teams.py` |
 

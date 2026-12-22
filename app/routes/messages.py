@@ -14,7 +14,7 @@ def index():
     pages = {key: max(1, min(request.args.get(key, 1, type=int), 100000))
              for key in ('teams_page','matches_page','contacts_page','archived_page','inactive_page')}
     teams = query('SELECT t.team_id,t.name FROM teams t JOIN team_members tm USING(team_id) WHERE tm.user_id=%s ORDER BY t.name,t.team_id LIMIT 21 OFFSET %s', (uid,(pages['teams_page']-1)*20))
-    matches = query('SELECT m.match_id,m.title FROM matches m JOIN match_participants mp USING(match_id) WHERE mp.user_id=%s ORDER BY m.start_time DESC,m.match_id DESC LIMIT 21 OFFSET %s', (uid,(pages['matches_page']-1)*20))
+    matches = query('SELECT m.match_id,m.title,m.start_time FROM matches m JOIN match_participants mp USING(match_id) WHERE mp.user_id=%s ORDER BY m.start_time DESC,m.match_id DESC LIMIT 21 OFFSET %s', (uid,(pages['matches_page']-1)*20))
     contacts = query('''SELECT u.user_id,u.username FROM users u WHERE u.user_id<>%s AND u.is_active AND
         (EXISTS (SELECT 1 FROM teams t WHERE t.captain_id=u.user_id) OR
          EXISTS (SELECT 1 FROM matches m WHERE m.organizer_id=u.user_id) OR
@@ -60,7 +60,7 @@ def conversation(kind,target):
         read_sql = 'x.team_id=%s'
         read_params = (target,)
     elif kind == 'match':
-        row = query('SELECT m.title FROM matches m JOIN match_participants mp USING(match_id) WHERE m.match_id=%s AND mp.user_id=%s', (target,uid), one=True)
+        row = query('SELECT m.title,m.start_time FROM matches m JOIN match_participants mp USING(match_id) WHERE m.match_id=%s AND mp.user_id=%s', (target,uid), one=True)
         if row is None and not query('SELECT 1 FROM matches WHERE match_id=%s', (target,), one=True):
             abort(404)
         read_sql = 'x.match_id=%s'
@@ -95,7 +95,7 @@ def conversation(kind,target):
     if request.method == 'POST':
         if not can_send:
             abort(403)
-        body = request.form.get('body','').strip()
+        body = request.form.get('body','').replace('\r\n','\n').strip()  # a line break counts as 1 character
         if not 1<=len(body)<=2000:
             flash('Message must contain 1–2000 characters.', 'error')
         else:

@@ -80,13 +80,13 @@
 
 <h2>History <span class="muted">({{ total }})</span></h2>
 <table>
-  <tr><th>Team</th><th>Player</th><th>Type</th><th>Status</th><th>Sent</th><th>Answered</th></tr>
+  <tr><th>Team</th><th>Player</th><th>Type</th><th>Status</th><th>Sent</th><th>Closed</th></tr>
   {% for r in history %}
-  <tr><td><a class="cell-main" href="{{ url_for('teams.detail', team_id=r.team_id) }}">{{ r.team }}</a></td><td>{{ r.username }}</td><td>{{ r.request_type }}</td>
-      <td><span class="badge {% if r.status != 'accepted' %}warn{% else %}s-active{% endif %}">{{ r.status }}</span></td>
+  <tr><td><a class="cell-main" href="{{ url_for('teams.detail', team_id=r.team_id) }}">{{ r.team }}</a></td><td>{{ r.username }}</td><td>{{ 'invitation' if r.request_type == 'invite' else 'join request' }}</td>
+      <td><span class="badge {% if r.status != 'accepted' %}warn{% else %}s-active{% endif %}">{{ 'withdrawn' if r.status == 'cancelled' else r.status }}</span></td>
       <td>{{ r.created_at.strftime('%d.%m.%Y') }}</td><td>{{ r.responded_at.strftime('%d.%m.%Y') }}</td></tr>
   {% else %}
-  <tr><td colspan="6" class="empty">No answered requests yet.</td></tr>
+  <tr><td colspan="6" class="empty">No earlier requests.</td></tr>
   {% endfor %}
 </table>
 <div class="pager">

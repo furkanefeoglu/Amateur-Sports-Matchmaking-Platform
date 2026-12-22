@@ -5,7 +5,7 @@
    message to be a .card directly inside main, in order, and no other .card there #}
 <h1>Conversation</h1>
 <p class="back"><a href="{{ url_for('messages.index') }}">Back to messages</a></p>
-<h2 class="thread-title">{{ row.title }}</h2>
+<h2 class="thread-title">{{ row.title }}{% if row.start_time %} <span class="muted">{{ row.start_time.strftime('%d.%m.%Y %H:%M') }}</span>{% endif %}</h2>
 {% if can_send %}
 <form method="post" class="stack composer">
   <label>Message <textarea name="body" maxlength="2000" required></textarea></label>

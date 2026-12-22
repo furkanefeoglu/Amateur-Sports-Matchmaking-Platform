@@ -50,6 +50,10 @@ def edit(sport_id=None):
 def delete(sport_id):
     if not 1 <= sport_id <= 2147483647:
         abort(404)
+    # user_sport_profiles would be deleted with the sport (ON DELETE CASCADE), so check it first
+    if query('SELECT 1 FROM user_sport_profiles WHERE sport_id=%s LIMIT 1', (sport_id,), one=True):
+        flash('Cannot delete a sport that players have in their profiles.', 'error')
+        return redirect(url_for('sports.index'))
     try:
         if not execute('DELETE FROM sports WHERE sport_id=%s', (sport_id,)).rowcount:
             abort(404)

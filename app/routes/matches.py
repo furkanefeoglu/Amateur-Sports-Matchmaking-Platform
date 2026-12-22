@@ -13,6 +13,7 @@ NAV = [{"label": "Matches", "endpoint": "matches.index", "show": "all", "order":
        {"label": "My matches", "endpoint": "matches.history", "show": "user", "order": 41}]
 
 
+MAX_CAPACITY = 100             # more than any of our sports needs; stops typing mistakes such as 1000
 MAX_MATCH_HOURS = 4            # a booking longer than this would block a venue for too long (audit D-4)
 ANSWER_HOURS_BEFORE_START = 24  # team match proposals not answered by then are cancelled (audit D-4)
 
@@ -38,6 +39,9 @@ def rejected(error):
         message = "Invalid match data. Check the numbers, times and required fields."
     flash(message, "error")
     mid = (request.view_args or {}).get("match_id")
+    if request.method == "POST" and request.endpoint in ("matches.create", "matches.edit"):
+        # Show the form again with what the player typed, so one mistake does not clear every field.
+        return form_page(form=request.form, editing=mid is not None)
     return redirect(url_for("matches.detail", match_id=mid) if mid else url_for("matches.create"))
 
 
@@ -75,16 +79,23 @@ def now():
 def complete_finished_matches():
     if request.endpoint is None or request.endpoint == "static":
         return
+    answer_time = timedelta(hours=ANSWER_HOURS_BEFORE_START)
     # Audit D-5: a cheap indexed check first; the UPDATE (a write and a commit) only runs when a
     # match has really ended, not on every request.
     due = query("""SELECT EXISTS (SELECT 1 FROM matches
-                                  WHERE status IN ('open', 'full') AND end_time <= LOCALTIMESTAMP) AS due""",
-                one=True)["due"]
+                                  WHERE status IN ('open', 'full') AND end_time <= LOCALTIMESTAMP)
+                       OR EXISTS (SELECT 1 FROM matches
+                                  WHERE status = 'pending' AND start_time <= LOCALTIMESTAMP + %s) AS due""",
+                (answer_time,), one=True)["due"]
     if not due:
         get_db().commit()  # ends the read-only transaction (writes nothing) before the route starts its own
         return
     execute("""UPDATE matches SET status = 'completed'
                WHERE status IN ('open', 'full') AND end_time <= LOCALTIMESTAMP""")
+    # A team proposal nobody answered in time ends here, so it does not stay "pending" forever or
+    # block the time of the captain who sent it.
+    execute("""UPDATE matches SET status = 'cancelled'
+               WHERE status = 'pending' AND start_time <= LOCALTIMESTAMP + %s""", (answer_time,))
     # Finish this maintenance transaction before routes acquire their user and match locks.
     get_db().commit()
 
@@ -103,24 +114,31 @@ def release_expired_proposals(venue_id, start_time, end_time):
 def status_for_display(match, current):
     if match["status"] in ("open", "full") and match["end_time"] <= current:
         return "completed"
+    if match["status"] in ("open", "full") and match["start_time"] <= current:
+        return "in progress"
     return match["status"]
 
 
 def upcoming(match):
     if match["status"] not in ("open", "full") or match["start_time"] <= now():
-        raise MatchError("Only open or full matches that have not started can be changed.")
+        raise MatchError("Only open or full matches that have not started can be changed or joined.")
 
 
 def players(match_id):
-    return query("""SELECT p.*, u.username FROM match_participants p
+    return query("""SELECT p.*, u.username, u.is_active FROM match_participants p
                     JOIN users u USING (user_id) WHERE match_id = %s ORDER BY user_id""", (match_id,))
 
 
-def eligible(user_id, venue_id, minimum, maximum):
+def eligible(user_id, venue_id, minimum, maximum, joining=False):
     profile = query("""SELECT p.skill_level FROM user_sport_profiles p
                        JOIN venues v ON v.sport_id = p.sport_id
                        WHERE p.user_id = %s AND v.venue_id = %s FOR SHARE OF p, v""",
                     (user_id, venue_id), one=True)
+    if joining and profile is None:
+        raise MatchError("Add this sport to your profile first. Every player needs a profile for the sport of the match.")
+    if joining and not minimum <= profile["skill_level"] <= maximum:
+        raise MatchError(f"This match is for skill levels {minimum}–{maximum}. Your level is {profile['skill_level']}, "
+                         "outside its skill range.")
     if profile is None:
         raise MatchError("Every player, including the organizer, needs a profile for the venue's sport.")
     if not minimum <= profile["skill_level"] <= maximum:
@@ -143,7 +161,7 @@ def read_form():
         raise MatchError("Title must contain between 1 and 120 characters.")
     values = {"title": title}
     for key, label, low, high in [("venue_id", "Venue", 1, 2_147_483_647),
-                                  ("capacity", "Capacity", 2, 32767),
+                                  ("capacity", "Capacity", 2, MAX_CAPACITY),
                                   ("min_skill", "Minimum skill", 1, 5),
                                   ("max_skill", "Maximum skill", 1, 5)]:
         values[key] = number(request.form.get(key), label, low, high)
@@ -167,10 +185,11 @@ def read_form():
     return values
 
 
-def form_page(match=None):
+def form_page(match=None, form=None, editing=False):
     venues = query("""SELECT v.venue_id, v.name, v.city, s.name AS sport FROM venues v
                       JOIN sports s USING (sport_id) ORDER BY s.name, v.name""")
-    return render_template("matches/form.html", match=match, venues=venues)
+    return render_template("matches/form.html", match=match, form=form, editing=editing or match is not None,
+                           venues=venues)
 
 
 @bp.route("/new", methods=["GET", "POST"])
@@ -225,7 +244,9 @@ def edit(match_id):
                 raise MatchError("A team match cannot change sport.")
         user_ids = {p["user_id"] for p in joined}
         user_ids.add(g.user["user_id"])
-        for uid in sorted(user_ids):
+        # Skill levels only matter again when the sport or the range changes, not for a new title.
+        changed_rules = any(values[key] != match[key] for key in ("venue_id", "min_skill", "max_skill"))
+        for uid in sorted(user_ids) if changed_rules else []:
             eligible(uid, values["venue_id"], values["min_skill"], values["max_skill"])
         if changed_schedule:
             available(g.user["user_id"], values["start_time"], values["end_time"], match_id)
@@ -278,7 +299,7 @@ def join(match_id):
                                (uid, match[side + "_team_id"]), one=True)
             if membership is None:
                 raise MatchError("You must belong to the team on the selected side.")
-        eligible(uid, match["venue_id"], match["min_skill"], match["max_skill"])
+        eligible(uid, match["venue_id"], match["min_skill"], match["max_skill"], joining=True)
         available(uid, match["start_time"], match["end_time"])
         execute("INSERT INTO match_participants (match_id, user_id, side) VALUES (%s, %s, %s)", (match_id, uid, side))
         if len(joined) + 1 == match["capacity"]:
@@ -409,7 +430,7 @@ def finder():
     statement = load_query("q4_match_finder.sql").strip().rstrip(";")
     rows, page, pages = page_rows(statement, {"user_id": uid, "sport": sport})
     return render_template("matches/list.html", rows=rows, page=page, pages=pages,
-                           heading="Match Finder", search=False, finder_filter=True,
+                           heading="Match finder", q_number="Q-04", search=False, finder_filter=True,
                            sports=sports, selected_sport=sport)
 
 
@@ -470,12 +491,28 @@ def detail(match_id):
     not_played = (match["status"] == "completed" and score is None and bool(joined)
                   and all(p["status"] != "joined" for p in joined)
                   and {p["side"] for p in joined if p["status"] == "attended"} != {"home", "away"})
-    return render_template("matches/detail.html", match=match, venue=venue, players=joined, score=score,
+    is_team_match = match["home_team_id"] is not None or match["away_team_id"] is not None
+    # Only members of the two teams can join a team match, and only on the side of their own team.
+    my_sides = ["home", "away"]
+    if is_team_match:
+        my_teams = query("SELECT team_id FROM team_members WHERE user_id = %s AND team_id IN (%s, %s)",
+                         (g.user["user_id"], match["home_team_id"], match["away_team_id"])) if g.user else []
+        mine_ids = {row["team_id"] for row in my_teams}
+        my_sides = [side for side in my_sides if match[side + "_team_id"] in mine_ids]
+    if match["capacity"] == 2:
+        my_sides = [side for side in my_sides if side not in {p["side"] for p in joined}]
+    home_team = away_team = None
+    if is_team_match:
+        names = {row["team_id"]: row for row in query("SELECT team_id, name FROM teams WHERE team_id IN (%s, %s)",
+                                                      (match["home_team_id"], match["away_team_id"]))}
+        home_team, away_team = names.get(match["home_team_id"]), names.get(match["away_team_id"])
+    return render_template("matches/detail.html", match=match, home_team=home_team, away_team=away_team, venue=venue, players=joined, score=score,
+                           is_team_match=is_team_match, my_sides=my_sides,
                            not_played=not_played,
                            display_status=status_for_display(match, current),
                            mine=g.user is not None and any(p["user_id"] == g.user["user_id"] for p in joined),
                            editable=match["status"] in ("open", "full") and match["start_time"] > current,
                            can_result=match["status"] in ("open", "full", "completed") and
                            0 <= (current - match["end_time"]).total_seconds() <= 48 * 3600,
-                           can_rate=match["status"] not in ("pending", "cancelled") and  # FR-15: 7 days
+                           can_rate=not not_played and match["status"] not in ("pending", "cancelled") and  # FR-15: 7 days
                            0 < (current - match["end_time"]).total_seconds() <= 7 * 86400)

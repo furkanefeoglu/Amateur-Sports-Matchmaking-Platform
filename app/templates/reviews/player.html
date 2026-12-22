@@ -5,7 +5,7 @@
   <span class="muted">{{ user.full_name }}</span></h1>
 <div class="card">
   {% if summary.n %}
-    <p><span class="stars" style="--r:{{ summary.avg }}" aria-hidden="true"></span> <b>Average rating:</b> {{ summary.avg }} / 5 from {{ summary.n }} reviews</p>
+    <p><span class="stars" style="--r:{{ summary.avg }}" aria-hidden="true"></span> <b>Average rating:</b> {{ summary.avg }} / 5 from {{ summary.n }} review{{ "" if summary.n == 1 else "s" }}</p>
     <p>{% for s in by_sport %}<span class="badge">{{ s.sport }}: {{ s.avg }} ({{ s.n }})</span> {% endfor %}</p>
   {% else %}
     <p class="muted">No reviews yet.</p>
@@ -16,7 +16,7 @@
   {% for r in rows %}
   <tr><td>{% if r.is_active %}<a href="{{ url_for('users.detail', user_id=r.reviewer_id) }}">{{ r.username }}</a>{% else %}{{ r.username }}{% endif %}</td>
       <td><a href="{{ url_for('matches.detail', match_id=r.match_id) }}">{{ r.title }}</a></td><td>{{ r.sport }}</td><td><span class="stars" style="--r:{{ r.rating }}" aria-hidden="true"></span> {{ r.rating }} / 5</td>
-      <td>{{ r.comment or "–" }}</td><td>{{ r.created_at.strftime('%d.%m.%Y') }}</td></tr>
+      <td class="body">{{ r.comment or "–" }}</td><td>{{ r.created_at.strftime('%d.%m.%Y') }}</td></tr>
   {% else %}
   <tr><td colspan="6" class="empty">No reviews to show.</td></tr>
   {% endfor %}

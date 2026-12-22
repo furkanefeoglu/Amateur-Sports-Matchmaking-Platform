@@ -99,6 +99,7 @@ def inbox():
     open_teams = query(
         """SELECT t.team_id, t.name, t.city, s.name AS sport
            FROM teams t JOIN sports s ON s.sport_id = t.sport_id
+           JOIN users c ON c.user_id = t.captain_id AND c.is_active
            WHERE NOT EXISTS (SELECT 1 FROM team_members tm WHERE tm.team_id = t.team_id AND tm.user_id = %(uid)s)
              AND NOT EXISTS (SELECT 1 FROM team_requests tr
                              WHERE tr.team_id = t.team_id AND tr.user_id = %(uid)s AND tr.status = 'pending')
@@ -118,13 +119,17 @@ def apply():
     uid = g.user["user_id"]
     team_id = form_id("team_id")
     message, error = read_message()
-    team = query("SELECT team_id, name FROM teams WHERE team_id = %s", (team_id,), one=True) if team_id else None
+    team = query("""SELECT t.team_id, t.name, u.is_active AS captain_active
+                    FROM teams t JOIN users u ON u.user_id = t.captain_id
+                    WHERE t.team_id = %s""", (team_id,), one=True) if team_id else None
     if error:
         flash(error, "error")
     elif team is None:
         flash("Choose a team from the list.", "error")
     elif is_member(team_id, uid):  # the captain is always a member, so this also covers the captain
         flash(f"You are already a member of {team['name']}.", "error")
+    elif not team["captain_active"]:
+        flash(f"{team['name']} cannot take new members now, because its captain's account is suspended.", "error")
     else:
         try:
             execute("""INSERT INTO team_requests (team_id, user_id, request_type, message)

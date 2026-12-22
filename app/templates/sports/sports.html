@@ -6,12 +6,12 @@
   {% if g.user and g.user.role == 'admin' %}<div class="actions"><a class="button" href="{{ url_for('sports.edit') }}">Add sport</a></div>{% endif %}
 </div>
 <table>
-  <tr><th>Name</th><th class="num">Players per side</th><th>Team sport</th><th>Actions</th></tr>
+  <tr><th>Name</th><th class="num">Players per side</th><th>Team sport</th>{% if g.user and g.user.role == 'admin' %}<th>Actions</th>{% endif %}</tr>
   {% for s in sports %}
   <tr>
     <td><b>{{ s.name }}</b></td><td class="num">{{ s.players_per_side }}</td>
     <td><span class="badge{% if s.is_team_sport %} s-active{% endif %}">{{ 'Yes' if s.is_team_sport else 'No' }}</span></td>
-    <td>{% if g.user and g.user.role == 'admin' %}<div class="actions"><a class="button secondary" href="{{ url_for('sports.edit',sport_id=s.sport_id) }}">Edit</a><form method="post" action="{{ url_for('sports.delete',sport_id=s.sport_id) }}"><button class="danger">Delete</button></form></div>{% endif %}</td>
+    {% if g.user and g.user.role == 'admin' %}<td><div class="actions"><a class="button secondary" href="{{ url_for('sports.edit',sport_id=s.sport_id) }}">Edit</a><form method="post" action="{{ url_for('sports.delete',sport_id=s.sport_id) }}" onsubmit="return confirm('Delete this sport?');"><button class="danger">Delete</button></form></div></td>{% endif %}
   </tr>
   {% endfor %}
 </table>

@@ -221,6 +221,41 @@ check("requests", "a suspended user cannot be invited", one("SELECT COUNT(*) FRO
 client(tcap[1]).post("/requests/invite", data={"team_id": tcap[0], "username": tcap[1].upper()})
 check("requests", "a captain cannot invite himself (case-insensitive username)", one("SELECT COUNT(*) FROM team_requests") == before)
 
+# ---------------------------------------------------------------- regressions found by using the whole site in a browser
+admin = client("admin"); demo = client("demo")
+r = demo.post("/matches/new", data={"title": "Keep this title", "venue_id": "1", "start_time": "2030-01-01T12:00", "end_time": "2030-01-01T10:00",
+                                    "capacity": "7", "min_skill": "2", "max_skill": "4"})
+check("matches", "a rejected match form keeps the typed values", "End time" in fl(r) and b'value="Keep this title"' in r.data and b'value="2030-01-01T12:00"' in r.data)
+tid, cap = q("SELECT t.team_id, u.username FROM teams t JOIN users u ON u.user_id=t.captain_id WHERE u.is_active ORDER BY t.team_id LIMIT 1")[0]
+q("UPDATE teams SET name=%s WHERE team_id=%s", ("'+alert(1)+'", tid))
+member = one("SELECT u.username FROM team_members t JOIN users u USING (user_id) WHERE t.team_id=%s AND u.is_active AND u.username<>%s LIMIT 1", (tid, cap))
+page = client(member).get(f"/teams/{tid}").get_data(as_text=True)
+check("teams", "a team name never reaches a JavaScript attribute", not [a for a in re.findall(r'onsubmit="([^"]*)"', page) if "alert(1)" in a])
+q("UPDATE users SET is_active=FALSE WHERE username=%s", (cap,))
+outsider = one("""SELECT u.username FROM users u WHERE u.is_active AND u.role<>'admin'
+                  AND NOT EXISTS (SELECT 1 FROM team_members tm WHERE tm.user_id=u.user_id AND tm.team_id=%s)
+                  AND NOT EXISTS (SELECT 1 FROM team_requests r WHERE r.user_id=u.user_id AND r.team_id=%s) LIMIT 1""", (tid, tid))
+before = one("SELECT COUNT(*) FROM team_requests")
+r = client(outsider).post("/requests/apply", data={"team_id": tid}, follow_redirects=True)
+check("requests", "a team of a suspended captain takes no applications", one("SELECT COUNT(*) FROM team_requests") == before and "suspended" in fl(r), fl(r))
+q("UPDATE users SET is_active=TRUE WHERE username=%s", (cap,))
+sid = one("INSERT INTO sports (name, players_per_side, is_team_sport) VALUES ('Squash', 1, FALSE) RETURNING sport_id")
+demo.post("/profile/sports", data={"sport_id": sid, "skill_level": "3"})
+admin.post(f"/sports/{sid}/delete")
+check("sports", "a sport in players' profiles cannot be deleted", one("SELECT COUNT(*) FROM user_sport_profiles WHERE sport_id=%s", (sid,)) == 1)
+tm = q("""SELECT match_id FROM matches WHERE home_team_id IS NOT NULL AND away_team_id IS NOT NULL
+          AND status='completed' AND capacity > 2 LIMIT 1""")[0][0]
+q("UPDATE matches SET status='open', start_time='2031-01-01 10:00', end_time='2031-01-01 11:00' WHERE match_id=%s", (tm,))
+non_member = one("""SELECT u.username FROM users u WHERE u.is_active AND NOT EXISTS (SELECT 1 FROM team_members t JOIN matches m
+                    ON t.team_id IN (m.home_team_id, m.away_team_id) WHERE m.match_id=%s AND t.user_id=u.user_id) LIMIT 1""", (tm,))
+check("matches", "a non-member sees no join button on a team match", b"Join match" not in client(non_member).get(f"/matches/{tm}").data)
+q("UPDATE matches SET status='pending', start_time=LOCALTIMESTAMP + INTERVAL '20 hours', end_time=LOCALTIMESTAMP + INTERVAL '20 hours 5 minutes' WHERE match_id=%s", (tm,))
+client().get("/")
+check("teams", "a proposal without an answer 24 hours before its start is cancelled", one("SELECT status FROM matches WHERE match_id=%s", (tm,)) == "cancelled")
+before = one("SELECT COUNT(*) FROM messages")
+client(member).post(f"/messages/team/{tid}", data={"body": "line\r\n" * 399 + "12345"})
+check("messages", "a line break counts as one character (2000 characters are accepted)", one("SELECT COUNT(*) FROM messages") == before + 1)
+
 passed = sum(1 for r in R if r[2])
 print(f"\n{passed}/{len(R)} checks passed")
 sys.exit(0 if passed == len(R) else 1)

@@ -11,8 +11,9 @@
 <body>
 <a class="skip" href="#content">Skip to content</a>
 {# the menu is built from NAV in every route file; "(Q-01)" and "(admin)" in a label only decide the group #}
+{% set ns = namespace(main=[], reports=[], admin=[], guest=[], section=none) %}
 {% macro nav_link(item, label) %}<a href="{{ url_for(item.endpoint) }}"
-  {%- if request.endpoint == item.endpoint %} class="active" aria-current="page"{% endif %}>{{ label }}</a>{% endmacro %}
+  {%- if request.endpoint == item.endpoint %} class="active" aria-current="page"{% elif ns.section == item.endpoint %} class="active"{% endif %}>{{ label }}</a>{% endmacro %}
 {% macro nav_group(name, items) %}
 {% if items %}
 <details class="nav-group" name="nav">
@@ -23,16 +24,19 @@
 </details>
 {% endif %}
 {% endmacro %}
-{% set ns = namespace(main=[], reports=[], admin=[], guest=[]) %}
 {% for item in nav_items %}
   {% if '(Q-' in item.label %}{% set ns.reports = ns.reports + [item] %}
   {% elif item.show == 'admin' %}{% set ns.admin = ns.admin + [item] %}
   {% elif item.show == 'guest' %}{% set ns.guest = ns.guest + [item] %}
   {% else %}{% set ns.main = ns.main + [item] %}{% endif %}
 {% endfor %}
+{# a page that is not in the menu itself (one team, one match, a form) belongs to the first item of its section #}
+{% if request.endpoint not in nav_items|map(attribute='endpoint') %}
+  {% for item in ns.main if not ns.section and item.endpoint.split('.')[0] == request.blueprint %}{% set ns.section = item.endpoint %}{% endfor %}
+{% endif %}
 <header class="site"><div class="bar">
   <a class="brand" href="{{ url_for('main.index') }}" title="Amateur Sports Matchmaking">
-    <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#D9F24B"/><path d="M5 6.5c6 5 6 14 0 19M27 6.5c-6 5-6 14 0 19" fill="none" stroke="#0E2342" stroke-width="2.2"/></svg>
+    <svg viewBox="4 3 38 44" width="28" height="33" aria-hidden="true"><g transform="translate(5) skewX(-9)" fill="none" stroke-width="8"><path d="M12 5V43" stroke="#fff"/><path d="M21 9H28a9.750 9.750 0 0 1 0 19.500H21" stroke="#D9F24B"/></g></svg>
     <span>PlayMakers</span>
   </a>
   <button class="menu-button" type="button" aria-controls="menu" aria-expanded="false"
@@ -63,11 +67,21 @@
   <span>BBF 302E Database Systems · Fall 2026</span>
 </div></footer>
 <script>
+  // a second click on a submit button must not send the same form twice
+  document.addEventListener('submit', e => {
+    if (e.defaultPrevented) return;
+    if (e.target.dataset.sent) e.preventDefault();
+    else if (e.target.method === 'post') e.target.dataset.sent = '1';
+  });
+  addEventListener('pageshow', () => document.querySelectorAll('form[data-sent]').forEach(f => delete f.dataset.sent));
   // close an open menu group with a click elsewhere or with Escape
   (() => {
     const close = keep => document.querySelectorAll('.nav-group[open]').forEach(d => { if (d !== keep) d.open = false; });
     document.addEventListener('click', e => close(e.target.closest('.nav-group')));
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') close(null); });
+    document.addEventListener('keydown', e => {
+      const open = e.key === 'Escape' && document.querySelector('.nav-group[open]');
+      if (open) { close(null); open.querySelector('summary').focus(); }
+    });
   })();
 </script>
 </body>

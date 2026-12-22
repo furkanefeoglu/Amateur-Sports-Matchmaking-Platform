@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% block title %}{{ "Edit " ~ team.name if team else "Create a team" }}{% endblock %}
 {% block content %}
+{# after a rejected form the typed values come back #}
+{% set typed = request.form if request.method == 'POST' else none %}
 <h1>{{ "Edit team" if team else "Create a team" }}</h1>
 <form class="card stack" method="post">
   {% if team %}
@@ -9,22 +11,22 @@
     <div class="field"><label for="sport_id">Sport</label>
       <select id="sport_id" name="sport_id" required>
       <option value="">Choose a sport</option>
-      {% for s in sports %}<option value="{{ s.sport_id }}">{{ s.name }}</option>{% endfor %}
+      {% for s in sports %}<option value="{{ s.sport_id }}" {% if typed and typed.sport_id == s.sport_id|string %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
     </select></div>
   {% endif %}
   <div class="field"><label for="name">Team name</label>
-    <input id="name" name="name" required maxlength="80" value="{{ team.name if team else '' }}"></div>
+    <input id="name" name="name" required maxlength="80" value="{{ typed.name if typed else team.name if team else '' }}"></div>
   <div class="field"><label for="city">City</label>
     <select id="city" name="city" required>
     {% for c in cities %}
-      <option {% if team and c == team.city %}selected{% elif not team and g.user and c == g.user.city %}selected{% endif %}>{{ c }}</option>
+      <option {% if c == (typed.city if typed else team.city if team else g.user.city) %}selected{% endif %}>{{ c }}</option>
     {% endfor %}
   </select></div>
   <div class="field"><label for="description">Description (optional)</label>
-    <textarea id="description" name="description" rows="4" maxlength="2000">{{ team.description if team and team.description else '' }}</textarea></div>
+    <textarea id="description" name="description" rows="4" maxlength="2000">{{ typed.description if typed else team.description if team and team.description else '' }}</textarea></div>
   {% if not team %}
     <div class="field"><label for="position">Your position (optional)</label>
-      <input id="position" name="position" maxlength="30" placeholder="e.g. midfielder"></div>
+      <input id="position" name="position" maxlength="30" value="{{ typed.position if typed else '' }}" placeholder="e.g. midfielder"></div>
   {% endif %}
   <p>
     <button>{{ "Save" if team else "Create team" }}</button>

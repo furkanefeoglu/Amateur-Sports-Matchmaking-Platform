@@ -4,7 +4,7 @@
 --
 -- Lists players who attended at least 3 matches of a given sport in the last
 -- 30 days, with their skill level in that sport and the average rating they
--- received from other players (hidden reviews excluded).
+-- received from other players in all sports (hidden reviews excluded).
 -- Techniques: 5-table join, GROUP BY ... HAVING, correlated subquery.
 -- Parameter: %(sport_id)s (passed by the Flask app with psycopg)
 
@@ -28,4 +28,4 @@ WHERE m.start_time >= NOW() - INTERVAL '30 days'
   AND u.is_active                 -- suspended users are not listed
 GROUP BY u.user_id, u.username, p.skill_level
 HAVING COUNT(*) >= 3
-ORDER BY matches_played DESC, avg_rating DESC NULLS LAST;
+ORDER BY matches_played DESC, avg_rating DESC NULLS LAST, u.username;

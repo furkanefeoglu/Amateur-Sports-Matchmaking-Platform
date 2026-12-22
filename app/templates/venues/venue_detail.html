@@ -8,7 +8,7 @@
     {% if g.user and g.user.role=='admin' %}
     <div class="actions">
       <a class="button" href="{{ url_for('venues.edit',venue_id=row.venue_id) }}">Edit</a>
-      <form method="post" action="{{ url_for('venues.delete',venue_id=row.venue_id) }}"><button class="danger">Delete</button></form>
+      <form method="post" action="{{ url_for('venues.delete',venue_id=row.venue_id) }}" onsubmit="return confirm('Delete this venue?');"><button class="danger">Delete</button></form>
     </div>
     {% endif %}
   </div>

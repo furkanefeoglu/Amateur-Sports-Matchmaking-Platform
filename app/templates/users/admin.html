@@ -19,11 +19,15 @@
     <td>{{ u.full_name }}</td><td>{{ u.email }}</td><td>{{ u.city }}</td><td>{{ u.role }}</td>
     <td>{% if not u.is_active %}<span class="badge s-suspended">suspended</span>{% elif u.is_locked %}<span class="badge s-pending">locked for one IP address</span>{% else %}<span class="badge s-active">active</span>{% endif %}</td>
     <td>{% if u.role != 'admin' %}
-      <form method="post" action="{{ url_for('users.set_status', user_id=u.user_id) }}">
+      <form method="post" action="{{ url_for('users.set_status', user_id=u.user_id) }}"
+            onsubmit="return confirm('{{ 'Suspend' if u.is_active else 'Reactivate' }} this user?');">
+        <input type="hidden" name="q" value="{{ search }}"><input type="hidden" name="status" value="{{ status }}"><input type="hidden" name="page" value="{{ page }}">
         <input type="hidden" name="active" value="{{ '0' if u.is_active else '1' }}">
         <button class="{{ 'danger' if u.is_active else '' }}">{{ 'Suspend' if u.is_active else 'Reactivate' }}</button>
       </form>{% endif %}</td>
   </tr>
+  {% else %}
+  <tr><td colspan="7" class="muted empty">No users found.</td></tr>
   {% endfor %}
 </table>
 <div class="pager">

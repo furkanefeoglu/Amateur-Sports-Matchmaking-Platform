@@ -1,20 +1,22 @@
 {% extends "base.html" %}
-{% block title %}{{ 'Edit' if match else 'Organize' }} match{% endblock %}
+{# after a rejected form the typed values come back; otherwise the saved match or the defaults #}
+{% macro val(key, default='') %}{{ form.get(key, '') if form else (match[key].isoformat() if key in ('start_time', 'end_time') else match[key]) if match else default }}{% endmacro %}
+{% block title %}{{ 'Edit' if editing else 'Organize' }} match{% endblock %}
 {% block content %}
-<h1>{{ 'Edit' if match else 'Organize' }} match</h1>
-<p class="muted">Times use the database's local timezone. Capacity includes the organizer. Team proposals are managed by the team component.</p>
+<h1>{{ 'Edit' if editing else 'Organize' }} match</h1>
+<p class="muted">You join your own match, so you need a sport profile for the venue's sport and your skill level must be in the range. A match lasts at most 4 hours. Capacity includes you. To play against another team, propose a team match from your team's page.</p>
 <form method="post" class="stack card">
   <div class="form-grid">
-  <div class="field"><label>Title <input name="title" maxlength="120" required value="{{ match.title if match else '' }}"></label></div>
+  <div class="field"><label>Title <input name="title" maxlength="120" required value="{{ val('title') }}"></label></div>
   <div class="field"><label>Venue / sport <select name="venue_id" required>
     <option value="">Choose a venue</option>
-    {% for v in venues %}<option value="{{ v.venue_id }}" {% if match and match.venue_id == v.venue_id %}selected{% endif %}>{{ v.name }} — {{ v.sport }}, {{ v.city }}</option>{% endfor %}
+    {% for v in venues %}<option value="{{ v.venue_id }}" {% if val('venue_id')|string == v.venue_id|string %}selected{% endif %}>{{ v.name }} — {{ v.sport }}, {{ v.city }}</option>{% endfor %}
   </select></label></div>
-  <div class="field"><label>Start <input type="datetime-local" name="start_time" step="1" required value="{{ match.start_time.isoformat() if match else '' }}"></label></div>
-  <div class="field"><label>End <input type="datetime-local" name="end_time" step="1" required value="{{ match.end_time.isoformat() if match else '' }}"></label></div>
-  <div class="field"><label>Capacity <input type="number" name="capacity" min="2" max="32767" required value="{{ match.capacity if match else 10 }}"></label></div>
-  <div class="field"><label>Minimum skill <input type="number" name="min_skill" min="1" max="5" required value="{{ match.min_skill if match else 1 }}"></label></div>
-  <div class="field"><label>Maximum skill <input type="number" name="max_skill" min="1" max="5" required value="{{ match.max_skill if match else 5 }}"></label></div>
+  <div class="field"><label>Start <input type="datetime-local" name="start_time" step="1" required value="{{ val('start_time') }}"></label></div>
+  <div class="field"><label>End <input type="datetime-local" name="end_time" step="1" required value="{{ val('end_time') }}"></label></div>
+  <div class="field"><label>Capacity <input type="number" name="capacity" min="2" max="100" required value="{{ val('capacity', 10) }}"></label></div>
+  <div class="field"><label>Minimum skill <input type="number" name="min_skill" min="1" max="5" required value="{{ val('min_skill', 1) }}"></label></div>
+  <div class="field"><label>Maximum skill <input type="number" name="max_skill" min="1" max="5" required value="{{ val('max_skill', 5) }}"></label></div>
   </div>
   <button>Save match</button>
 </form>

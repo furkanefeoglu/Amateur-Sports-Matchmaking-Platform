@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Manage venue{% endblock %}
 {% block content %}
-<h1>Manage venue</h1>
+<h1>{{ 'Edit venue' if row else 'Add venue' }}</h1>
 <form method="post" class="stack card">
   <div class="form-grid">
     <label>Sport <select name="sport_id" required>{% for s in sports %}<option value="{{ s.sport_id }}" {% if request.form.get('sport_id',row.sport_id if row else 0)|int==s.sport_id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></label>
