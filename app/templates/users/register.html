@@ -27,7 +27,7 @@
   {% include "_court.html" %}
   <h2>Find people to play with</h2>
   <p>Add your sports and skill levels after you register, then join open matches and teams in your city.</p>
-  <p>Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+  <p>Already have an account? <a href="{{ url_for('auth.login', next=request.args.get('next')) }}">Log in</a></p>
 </aside>
 </div>
 {% endblock %}

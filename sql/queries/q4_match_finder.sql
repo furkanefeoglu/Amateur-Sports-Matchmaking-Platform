@@ -18,6 +18,7 @@ FROM matches m
 JOIN venues v ON v.venue_id = m.venue_id
 JOIN sports s ON s.sport_id = v.sport_id
 JOIN users u ON u.user_id = %(user_id)s
+JOIN users org ON org.user_id = m.organizer_id AND org.is_active  -- nobody can join a suspended organizer's match
 JOIN user_sport_profiles usp ON usp.user_id = u.user_id
                             AND usp.sport_id = v.sport_id
 LEFT JOIN match_participants mp ON mp.match_id = m.match_id
@@ -42,6 +43,11 @@ WHERE m.status = 'open'
           SELECT 1 FROM team_members tm
           WHERE tm.user_id = u.user_id
             AND tm.team_id IN (m.home_team_id, m.away_team_id)
+            -- the last free place is kept for the side that is still empty
+            AND ((SELECT COUNT(*) FROM match_participants p WHERE p.match_id = m.match_id) < m.capacity - 1
+                 OR EXISTS (SELECT 1 FROM match_participants p
+                            WHERE p.match_id = m.match_id
+                              AND p.side <> CASE WHEN tm.team_id = m.home_team_id THEN 'home' ELSE 'away' END))
       ))
   )
 GROUP BY m.match_id, v.venue_id, v.name, v.city, s.sport_id, s.name

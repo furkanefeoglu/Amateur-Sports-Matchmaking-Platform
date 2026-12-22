@@ -3,8 +3,8 @@
 {% block content %}
 <div class="page-head"><h1>Players <span class="muted">({{ total }})</span></h1></div>
 <form class="inline toolbar" method="get">
-  <input name="q" value="{{ search }}" placeholder="Search name or username">
-  <select name="city">
+  <input aria-label="Name or username" name="q" value="{{ search }}" placeholder="Search name or username">
+  <select aria-label="City" name="city">
     <option value="">All cities</option>
     {% for c in cities %}<option {% if c == city %}selected{% endif %}>{{ c }}</option>{% endfor %}
   </select>

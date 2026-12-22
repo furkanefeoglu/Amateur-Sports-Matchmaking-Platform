@@ -35,7 +35,7 @@ def _hash_token(token):
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-def _safe_next(target):
+def safe_next(target):
     """Only allow redirects to a path on this site (blocks //evil.com, /\\evil.com, http://...)."""
     if not target or not target.startswith("/") or "\\" in target:
         return None
@@ -50,7 +50,7 @@ def _client_ip():
 @bp.route("/login", methods=["GET", "POST"])
 def login():
     if g.user:
-        return redirect(url_for("users.my_profile"))
+        return redirect(safe_next(request.args.get("next")) or url_for("users.my_profile"))
     if request.method == "POST":
         login_name = request.form.get("username", "").strip()[:100]
         password = request.form.get("password", "")
@@ -78,7 +78,7 @@ def login():
             session["user_id"] = user["user_id"]
             session["sv"] = user["session_version"]
             flash("Welcome back!", "success")
-            return redirect(_safe_next(request.args.get("next")) or url_for("users.my_profile"))
+            return redirect(safe_next(request.args.get("next")) or url_for("users.my_profile"))
         else:
             # count the failure for this account and IP address; the 5th one locks them for 15 minutes.
             # A failure more than 15 minutes after the previous one starts counting again.
@@ -142,7 +142,7 @@ def forgot_password():
                 current_app.logger.info("Password reset link created for user %s", user["user_id"])
         # same answer whether or not the e-mail exists, so accounts cannot be discovered
         flash("If this e-mail is registered, a reset link valid for 30 minutes has been sent.", "success")
-        return redirect(url_for("auth.login"))
+        return redirect(url_for("auth.login", next=request.args.get("next")))
     return render_template("auth/forgot_password.html")
 
 

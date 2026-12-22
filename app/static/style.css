@@ -58,6 +58,7 @@ header.site .nav-panel a.active { background: var(--tint); color: var(--court); 
 .account form { margin: 0; }
 .account > a { padding: 0; }
 .account > a.me { gap: 9px; color: #fff; }
+.account .name { max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
 .account > a[href$="/register"] { background: var(--ball); color: var(--ink); padding: 7px 15px; border: 0; border-radius: 7px; font-weight: 600; }
 button.link { white-space: nowrap; background: none; border: 0; padding: 6px 0; min-height: 0; color: #D5DEEC; font-weight: 500; text-decoration: underline; }
 button.link:hover { background: none; color: #fff; }
@@ -158,6 +159,7 @@ ul.my-teams { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 26px; m
 table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 th, td { padding: 11px 14px; text-align: left; font-size: 15px; border-bottom: 1px solid var(--line); vertical-align: middle; }
 th { color: var(--muted); font-size: 14px; font-weight: 600; background: #F8FAFC; white-space: nowrap; }
+td:not(:has(form)) { max-width: clamp(260px, 31vw, 420px); overflow-wrap: break-word; }  /* a long word breaks instead of widening the page */
 tr:last-child > td { border-bottom: 0; }
 tr:hover > td:not([colspan]) { background: #F6F9FD; }
 td { font-variant-numeric: tabular-nums; }
@@ -286,6 +288,11 @@ form.compact { margin: 0; } form.compact input { width: 150px; }
 @media (max-width: 460px) {
   .account > a.me { font-size: 0; gap: 0; } .brand { font-size: 20px; gap: 7px; } .brand svg { width: 22px; }
   header.site .bar { gap: 0 10px; } .account { gap: 10px; } .account > a[href$="/register"] { padding: 6px 11px; } .menu-button { padding: 5px 10px; }
+}
+@media (max-width: 380px) {
+  .bar { padding-left: 10px; padding-right: 10px; } header.site .bar { gap: 0 8px; } .account { gap: 8px; }
+  .brand { font-size: 17px; gap: 5px; } .brand svg { width: 18px; }
+  .account > a, button.link { font-size: 14px; } .account > a[href*="/register"] { padding: 5px 8px; } .menu-button { font-size: 14px; padding: 4px 8px; }
 }
 
 /* text typed by users: keep line breaks, and break a long link instead of widening the page */

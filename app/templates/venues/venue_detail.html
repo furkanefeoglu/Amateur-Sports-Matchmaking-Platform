@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Venue details{% endblock %}
+{% block title %}{{ row.name }}{% endblock %}
 {% block content %}
 <h1>Venue details</h1>
 <div class="card venue-card">
@@ -15,7 +15,7 @@
   <dl class="facts">
     <div><dt>Sport</dt><dd>{{ row.sport }}</dd></div>
     <div><dt>Location</dt><dd>{{ row.city }}, {{ row.district }}</dd></div>
-    <div><dt>Hourly price</dt><dd>₺{{ row.hourly_price }}</dd></div>
+    <div><dt>Hourly price</dt><dd>{{ row.hourly_price|money }}</dd></div>
     <div><dt>Setting</dt><dd>{{ 'Indoor' if row.is_indoor else 'Outdoor' }}</dd></div>
     <div><dt>Address</dt><dd>{{ row.address }}</dd></div>
   </dl>
@@ -25,14 +25,14 @@
   <tr><th>Match</th><th>Start</th><th>Status</th></tr>
   {% for m in matches %}
   <tr><td><a class="cell-main" href="{{ url_for('matches.detail',match_id=m.match_id) }}">{{ m.title }}</a></td>
-      <td>{{ m.start_time.strftime('%d.%m.%Y %H:%M') }}</td><td><span class="badge s-{{ m.status }}">{{ m.status }}</span></td></tr>
+      <td>{{ m.start_time.strftime('%d.%m.%Y %H:%M') }}</td><td><span class="badge s-{{ m.display_status|replace(' ', '_') }}">{{ m.display_status }}</span></td></tr>
   {% else %}
   <tr><td colspan="3" class="empty">No upcoming matches.</td></tr>
   {% endfor %}
 </table>
 <div class="pager">
   {% if page>1 %}<a href="{{ url_for('venues.detail', page=page-1, venue_id=row.venue_id) }}">Previous</a>{% endif %}
-  <span>Page {{ page }}</span>
-  {% if more and page<100000 %}<a href="{{ url_for('venues.detail', page=page+1, venue_id=row.venue_id) }}">Next</a>{% endif %}
+  <span>Page {{ page }} of {{ pages }}</span>
+  {% if page<pages %}<a href="{{ url_for('venues.detail', page=page+1, venue_id=row.venue_id) }}">Next</a>{% endif %}
 </div>
 {% endblock %}

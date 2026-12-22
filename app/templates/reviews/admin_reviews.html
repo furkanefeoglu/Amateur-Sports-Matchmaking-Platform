@@ -4,8 +4,8 @@
 <h1>Reviews <span class="muted">({{ total }})</span></h1>
 <p class="muted">Hidden reviews are not shown on player pages and are not counted in any average. Hiding can be undone.</p>
 <form class="inline toolbar" method="get">
-  <input name="q" value="{{ search }}" placeholder="Username or comment" maxlength="100">
-  <select name="state">
+  <input aria-label="Username or comment" name="q" value="{{ search }}" placeholder="Username or comment" maxlength="100">
+  <select aria-label="Status" name="state">
     <option value="">All</option>
     <option value="visible" {% if state == 'visible' %}selected{% endif %}>Visible</option>
     <option value="hidden" {% if state == 'hidden' %}selected{% endif %}>Hidden</option>

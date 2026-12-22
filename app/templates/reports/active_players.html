@@ -5,7 +5,7 @@
 <p class="muted">Players who attended at least 3 matches of the sport in the last 30 days, with their skill level and
 average rating over all sports (hidden reviews excluded). SQL: <code>sql/queries/q1_active_players.sql</code></p>
 <form class="inline toolbar" method="get">
-  <select name="sport_id">
+  <select aria-label="Sport" name="sport_id">
     {% for s in sports %}<option value="{{ s.sport_id }}" {% if s.sport_id == sport_id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
   </select>
   <button>Show</button>
@@ -13,10 +13,15 @@ average rating over all sports (hidden reviews excluded). SQL: <code>sql/queries
 <table>
   <tr><th>#</th><th>Username</th><th class="num">Skill level</th><th class="num">Matches (30 days)</th><th>Average rating (all sports)</th></tr>
   {% for r in rows %}
-  <tr><td><span class="rank{% if loop.index <= 3 %} top{% endif %}">{{ loop.index }}</span></td><td><b>{{ r.username }}</b></td><td class="num">{{ r.skill_level }}</td><td class="num">{{ r.matches_played }}</td>
+  <tr><td><span class="rank{% if offset + loop.index <= 3 %} top{% endif %}">{{ offset + loop.index }}</span></td><td><a class="cell-main" href="{{ url_for('users.detail', user_id=ids[r.username]) }}">{{ r.username }}</a></td><td class="num">{{ r.skill_level }}</td><td class="num">{{ r.matches_played }}</td>
       <td>{% if r.avg_rating is not none %}<span class="stars" style="--r:{{ r.avg_rating }}" aria-hidden="true"></span> {% endif %}{{ r.avg_rating if r.avg_rating is not none else "–" }}</td></tr>
   {% else %}
   <tr><td colspan="5" class="empty">No player attended 3 or more matches of this sport in the last 30 days.</td></tr>
   {% endfor %}
 </table>
+<div class="pager">
+  {% if page > 1 %}<a href="{{ url_for('reports.active_players', sport_id=sport_id, page=page-1) }}">← Previous</a>{% endif %}
+  <span class="muted">Page {{ page }} of {{ pages }} · {{ total }} players</span>
+  {% if page < pages %}<a href="{{ url_for('reports.active_players', sport_id=sport_id, page=page+1) }}">Next →</a>{% endif %}
+</div>
 {% endblock %}

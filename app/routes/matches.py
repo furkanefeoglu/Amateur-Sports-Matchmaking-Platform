@@ -6,6 +6,7 @@ from flask import Blueprint, abort, flash, g, redirect, render_template, request
 
 from ..auth import login_required
 from ..db import execute, get_db, load_query, query
+from ..helpers import is_blank, paging
 
 bp = Blueprint("matches", __name__, url_prefix="/matches")
 NAV = [{"label": "Matches", "endpoint": "matches.index", "show": "all", "order": 40},
@@ -15,11 +16,16 @@ NAV = [{"label": "Matches", "endpoint": "matches.index", "show": "all", "order":
 
 MAX_CAPACITY = 100             # more than any of our sports needs; stops typing mistakes such as 1000
 MAX_MATCH_HOURS = 4            # a booking longer than this would block a venue for too long (audit D-4)
+MAX_YEARS_AHEAD = 5            # stops typing mistakes such as the year 9999, which also overflow date arithmetic
 ANSWER_HOURS_BEFORE_START = 24  # team match proposals not answered by then are cancelled (audit D-4)
 
 
 class MatchError(Exception):
     """A rejected operation that can be explained to the player."""
+
+
+class MatchClosed(MatchError):
+    """The match can no longer be changed at all, so its form is not shown again."""
 
 
 @bp.errorhandler(MatchError)
@@ -39,7 +45,8 @@ def rejected(error):
         message = "Invalid match data. Check the numbers, times and required fields."
     flash(message, "error")
     mid = (request.view_args or {}).get("match_id")
-    if request.method == "POST" and request.endpoint in ("matches.create", "matches.edit"):
+    if (request.method == "POST" and request.endpoint in ("matches.create", "matches.edit")
+            and not isinstance(error, MatchClosed)):
         # Show the form again with what the player typed, so one mistake does not clear every field.
         return form_page(form=request.form, editing=mid is not None)
     return redirect(url_for("matches.detail", match_id=mid) if mid else url_for("matches.create"))
@@ -55,13 +62,20 @@ def number(value, label, low=1, high=2_147_483_647):
     return result
 
 
-def match_row(match_id, lock=False, owner=False):
+def organizer_missing(match):
+    """The organizer's account is suspended or deleted, so nobody but an admin can manage the match."""
+    return query("SELECT 1 FROM users WHERE user_id = %s AND is_active", (match["organizer_id"],), one=True) is None
+
+
+def match_row(match_id, lock=False, owner=False, admin_may=False):
+    """owner: only the organizer; with admin_may also an admin while the organizer cannot log in."""
     row = query("SELECT * FROM matches WHERE match_id = %s" + (" FOR UPDATE" if lock else ""),
                 (match_id,), one=True)
     if row is None:
         abort(404)
     if owner and row["organizer_id"] != g.user["user_id"]:
-        abort(403)
+        if not (admin_may and g.user["role"] == "admin" and organizer_missing(row)):
+            abort(403)
     return row
 
 
@@ -119,9 +133,28 @@ def status_for_display(match, current):
     return match["status"]
 
 
+def add_display_status(rows):
+    """Gives every row its display_status; a row needs status, start_time and end_time."""
+    current = now()
+    for row in rows:
+        row["display_status"] = status_for_display(row, current)
+    return rows
+
+
 def upcoming(match):
     if match["status"] not in ("open", "full") or match["start_time"] <= now():
-        raise MatchError("Only open or full matches that have not started can be changed or joined.")
+        raise MatchClosed("Only open or full matches that have not started can be changed or joined.")
+
+
+def too_far_ahead(start):
+    return start > now() + timedelta(days=365 * MAX_YEARS_AHEAD)
+
+
+def full_side(sides, capacity):
+    """The side that cannot take another player: a match needs both sides, so the last free place is
+    kept for the side that is still empty (audit: a one-sided full match can never get a score)."""
+    present = set(sides)
+    return present.pop() if len(present) == 1 and len(sides) >= capacity - 1 else None
 
 
 def players(match_id):
@@ -157,7 +190,7 @@ def available(user_id, start, end, match_id=None):
 
 def read_form():
     title = request.form.get("title", "").strip()
-    if not title or len(title) > 120:
+    if is_blank(title) or len(title) > 120:
         raise MatchError("Title must contain between 1 and 120 characters.")
     values = {"title": title}
     for key, label, low, high in [("venue_id", "Venue", 1, 2_147_483_647),
@@ -178,6 +211,8 @@ def read_form():
         raise MatchError(f"A match can last at most {MAX_MATCH_HOURS} hours.")
     if values["start_time"] <= now():
         raise MatchError("The match must start in the future.")
+    if too_far_ahead(values["start_time"]):
+        raise MatchError(f"A match can be planned at most {MAX_YEARS_AHEAD} years ahead.")
     if values["min_skill"] > values["max_skill"]:
         raise MatchError("Minimum skill cannot exceed maximum skill.")
     if not query("SELECT 1 FROM venues WHERE venue_id = %s FOR SHARE", (values["venue_id"],), one=True):
@@ -235,8 +270,8 @@ def edit(match_id):
             raise MatchError("Venue and times cannot change after another player has joined.")
         if values["capacity"] < len(joined):
             raise MatchError("Capacity cannot be less than the current participant count.")
-        if values["capacity"] == 2 and len(joined) == 2 and joined[0]["side"] == joined[1]["side"]:
-            raise MatchError("A two-player match requires one player on each side.")
+        if len(joined) == values["capacity"] and len({p["side"] for p in joined}) == 1:
+            raise MatchError("A match requires at least one player on each side, so keep a place free for the other side.")
         if (match["home_team_id"] is not None or match["away_team_id"] is not None) and values["venue_id"] != match["venue_id"]:
             old_sport = query("SELECT sport_id FROM venues WHERE venue_id = %s", (match["venue_id"],), one=True)
             new_sport = query("SELECT sport_id FROM venues WHERE venue_id = %s", (values["venue_id"],), one=True)
@@ -265,7 +300,7 @@ def edit(match_id):
 def cancel(match_id):
     conn = get_db()
     with conn.transaction():
-        match = match_row(match_id, lock=True, owner=True)
+        match = match_row(match_id, lock=True, owner=True, admin_may=True)
         upcoming(match)
         execute("UPDATE matches SET status = 'cancelled' WHERE match_id = %s", (match_id,))
     conn.commit()
@@ -281,6 +316,8 @@ def join(match_id):
         lock_player()
         match = match_row(match_id, lock=True)
         upcoming(match)
+        if organizer_missing(match):
+            raise MatchError("Nobody can join this match now, because its organizer's account is suspended.")
         uid = g.user["user_id"]
         joined = players(match_id)
         if any(p["user_id"] == uid for p in joined):
@@ -290,8 +327,8 @@ def join(match_id):
         side = request.form.get("side", "")
         if side not in ("home", "away"):
             raise MatchError("Choose the home or away side.")
-        if match["capacity"] == 2 and any(p["side"] == side for p in joined):
-            raise MatchError("A two-player match requires one player on each side.")
+        if side == full_side([p["side"] for p in joined], match["capacity"]):
+            raise MatchError("The last place is for the other side: a match requires at least one player on each side.")
         if match["home_team_id"] is not None or match["away_team_id"] is not None:
             if match["home_team_id"] is None or match["away_team_id"] is None:
                 raise MatchError("This team match has a missing team and must be cancelled.")
@@ -316,14 +353,15 @@ def leave(match_id):
     with conn.transaction():
         lock_player()
         match = match_row(match_id, lock=True)
-        upcoming(match)
+        if match["status"] != "pending":  # a former captain may also leave a proposal that is not answered yet
+            upcoming(match)
         if match["organizer_id"] == g.user["user_id"]:
             raise MatchError("The organizer cannot leave; cancel the match instead.")
         removed = execute("DELETE FROM match_participants WHERE match_id = %s AND user_id = %s",
                           (match_id, g.user["user_id"])).rowcount
         if not removed:
             raise MatchError("You have not joined this match.")
-        execute("UPDATE matches SET status = 'open' WHERE match_id = %s", (match_id,))
+        execute("UPDATE matches SET status = 'open' WHERE match_id = %s AND status = 'full'", (match_id,))
     conn.commit()
     flash("You left the match.", "success")
     return redirect(url_for("matches.detail", match_id=match_id))
@@ -342,7 +380,7 @@ def result(match_id):
     with conn.transaction():
         if request.method == "POST":
             lock_player()  # Same user -> match order as account deletion and booking.
-        match = match_row(match_id, lock=request.method == "POST", owner=True)
+        match = match_row(match_id, lock=request.method == "POST", owner=True, admin_may=True)
         result_window(match)
         joined = players(match_id)
         score = query("SELECT * FROM match_results WHERE match_id = %s", (match_id,), one=True)
@@ -383,9 +421,8 @@ def result(match_id):
 
 def page_rows(statement, params):
     total = query("SELECT COUNT(*) AS n FROM (" + statement + ") listed", params, one=True)["n"]
-    pages = max(1, (total + 19) // 20)
-    page = min(max(request.args.get("page", 1, type=int), 1), pages)
-    rows = query(statement + " LIMIT %(limit)s OFFSET %(offset)s", {**params, "limit": 20, "offset": (page - 1) * 20})
+    page, pages, offset = paging(total)
+    rows = query(statement + " LIMIT %(limit)s OFFSET %(offset)s", {**params, "limit": 20, "offset": offset})
     return rows, page, pages
 
 
@@ -473,9 +510,7 @@ def history():
                    ORDER BY needs_report DESC, CASE WHEN needs_report THEN report_due_at END,
                             start_time DESC, match_id DESC"""
     rows, page, pages = page_rows(statement, {"uid": g.user["user_id"], "view": view})
-    current = now()
-    for match in rows:
-        match["display_status"] = status_for_display(match, current)
+    add_display_status(rows)
     return render_template("matches/list.html", rows=rows, page=page, pages=pages,
                            heading="My matches and history", search=False, history_view=view)
 
@@ -499,20 +534,38 @@ def detail(match_id):
                          (g.user["user_id"], match["home_team_id"], match["away_team_id"])) if g.user else []
         mine_ids = {row["team_id"] for row in my_teams}
         my_sides = [side for side in my_sides if match[side + "_team_id"] in mine_ids]
-    if match["capacity"] == 2:
-        my_sides = [side for side in my_sides if side not in {p["side"] for p in joined}]
+    taken = full_side([p["side"] for p in joined], match["capacity"])
+    my_sides = [side for side in my_sides if side != taken]
+    no_organizer = organizer_missing(match)
+    is_organizer = g.user is not None and g.user["user_id"] == match["organizer_id"]
+    editable = match["status"] in ("open", "full") and match["start_time"] > current
     home_team = away_team = None
     if is_team_match:
-        names = {row["team_id"]: row for row in query("SELECT team_id, name FROM teams WHERE team_id IN (%s, %s)",
+        names = {row["team_id"]: row for row in query("SELECT team_id, name, captain_id FROM teams WHERE team_id IN (%s, %s)",
                                                       (match["home_team_id"], match["away_team_id"]))}
         home_team, away_team = names.get(match["home_team_id"]), names.get(match["away_team_id"])
+    uid = g.user["user_id"] if g.user else None
+    mine = any(p["user_id"] == uid for p in joined)
+    # FR-15: 7 days after the end, and only while there is somebody left to rate
+    can_rate = (mine and not not_played and match["status"] not in ("pending", "cancelled")
+                and 0 < (current - match["end_time"]).total_seconds() <= 7 * 86400
+                and query("""SELECT 1 FROM match_participants p JOIN users u USING (user_id)
+                             WHERE p.match_id = %(mid)s AND u.is_active AND p.user_id <> %(uid)s
+                               AND NOT EXISTS (SELECT 1 FROM player_reviews r WHERE r.match_id = p.match_id
+                                               AND r.reviewer_id = %(uid)s AND r.reviewed_id = p.user_id)
+                             LIMIT 1""", {"mid": match_id, "uid": uid}, one=True) is not None)
+    # a team proposal is answered by the captain of the away team and withdrawn by the captain of the home team
+    proposal = match["status"] == "pending" and home_team is not None and away_team is not None
     return render_template("matches/detail.html", match=match, home_team=home_team, away_team=away_team, venue=venue, players=joined, score=score,
                            is_team_match=is_team_match, my_sides=my_sides,
                            not_played=not_played,
                            display_status=status_for_display(match, current),
-                           mine=g.user is not None and any(p["user_id"] == g.user["user_id"] for p in joined),
-                           editable=match["status"] in ("open", "full") and match["start_time"] > current,
+                           no_organizer=no_organizer, is_organizer=is_organizer,
+                           # an admin manages the match while its organizer cannot
+                           can_manage=is_organizer or (no_organizer and g.user is not None and g.user["role"] == "admin"),
+                           mine=mine, can_rate=can_rate, proposal=proposal,
+                           can_answer=proposal and uid is not None and uid == away_team["captain_id"],
+                           can_withdraw=proposal and uid is not None and uid == home_team["captain_id"],
+                           editable=editable, leavable=editable or match["status"] == "pending",
                            can_result=match["status"] in ("open", "full", "completed") and
-                           0 <= (current - match["end_time"]).total_seconds() <= 48 * 3600,
-                           can_rate=not not_played and match["status"] not in ("pending", "cancelled") and  # FR-15: 7 days
-                           0 < (current - match["end_time"]).total_seconds() <= 7 * 86400)
+                           0 <= (current - match["end_time"]).total_seconds() <= 48 * 3600)

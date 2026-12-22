@@ -5,6 +5,8 @@ from flask import Blueprint, abort, flash, redirect, render_template, request, u
 from ..auth import admin_required
 from ..cities import CITIES
 from ..db import execute, get_db, load_query, query
+from ..helpers import PAGE_SIZE, is_blank, paging
+from .matches import add_display_status
 
 bp = Blueprint('venues', __name__, url_prefix='/venues')
 NAV = [{'label': 'Venues', 'endpoint': 'venues.index', 'show': 'all', 'order': 20},
@@ -16,11 +18,12 @@ def index():
     sport = request.args.get('sport_id', type=int) or 0
     if not 0 <= sport <= 2147483647:
         abort(400)
-    page = max(1, min(request.args.get('page', 1, type=int), 100000))
-    rows = query('''SELECT v.*, s.name AS sport FROM venues v JOIN sports s USING (sport_id)
-        WHERE (%s = '' OR v.city = %s) AND (%s = 0 OR v.sport_id = %s)
-        ORDER BY v.name, v.venue_id LIMIT 21 OFFSET %s''', (city, city, sport, sport, (page-1)*20))
-    return render_template('venues/venues.html', rows=rows[:20], more=len(rows)>20, page=page,
+    where = "WHERE (%s = '' OR v.city = %s) AND (%s = 0 OR v.sport_id = %s)"
+    params = (city, city, sport, sport)
+    page, pages, offset = paging(query('SELECT COUNT(*) AS n FROM venues v ' + where, params, one=True)['n'])
+    rows = query('SELECT v.*, s.name AS sport FROM venues v JOIN sports s USING (sport_id) ' + where +
+                 ' ORDER BY v.name, v.venue_id LIMIT 20 OFFSET %s', (*params, offset))
+    return render_template('venues/venues.html', rows=rows, page=page, pages=pages,
         city=city, sport=sport, sports=query('SELECT * FROM sports ORDER BY name'),
         cities=query('SELECT DISTINCT city FROM venues ORDER BY city'))
 
@@ -31,9 +34,11 @@ def detail(venue_id):
     row = query('SELECT v.*, s.name AS sport FROM venues v JOIN sports s USING (sport_id) WHERE venue_id=%s', (venue_id,), one=True)
     if row is None:
         abort(404)
-    page = max(1, min(request.args.get('page', 1, type=int), 100000))
-    matches = query('SELECT match_id,title,start_time,status FROM matches WHERE venue_id=%s AND end_time > CURRENT_TIMESTAMP AND status IN (\'open\',\'full\') ORDER BY start_time, match_id LIMIT 21 OFFSET %s', (venue_id,(page-1)*20))
-    return render_template('venues/venue_detail.html', row=row, matches=matches[:20], page=page, more=len(matches)>20)
+    listed = "FROM matches WHERE venue_id=%s AND end_time > CURRENT_TIMESTAMP AND status IN ('open','full')"
+    page, pages, offset = paging(query('SELECT COUNT(*) AS n ' + listed, (venue_id,), one=True)['n'])
+    matches = query('SELECT match_id,title,start_time,end_time,status ' + listed +
+                    ' ORDER BY start_time, match_id LIMIT 20 OFFSET %s', (venue_id, offset))
+    return render_template('venues/venue_detail.html', row=row, matches=add_display_status(matches), page=page, pages=pages)
 
 @bp.route('/new', methods=['GET','POST'])
 @bp.route('/<int:venue_id>/edit', methods=['GET','POST'])
@@ -49,7 +54,9 @@ def edit(venue_id=None):
             name, address, city, district = [request.form.get(k,'').strip() for k in ('name','address','city','district')]
             sport = int(request.form.get('sport_id',''))
             price = Decimal(request.form.get('hourly_price',''))
-            if not (1<=len(name)<=150 and address and city in CITIES and 1<=len(district)<=50 and 1<=sport<=2147483647 and price.is_finite() and 0<=price<=Decimal('99999999.99') and price.as_tuple().exponent>=-2):
+            if is_blank(name) or is_blank(address) or is_blank(district):
+                raise ValueError
+            if not (len(name)<=150 and city in CITIES and len(district)<=50 and 1<=sport<=2147483647 and price.is_finite() and 0<=price<=Decimal('99999999.99') and price.as_tuple().exponent>=-2):
                 raise ValueError
             values = (sport,name,address,city,district,price,request.form.get('is_indoor')=='on')
             if row is None:
@@ -92,10 +99,9 @@ def delete(venue_id):
 def popularity():
     rows = query(load_query('q2_venue_popularity.sql'))
     annual = query(load_query('q2_venue_revenue_by_year.sql'))
-    page = max(1, min(request.args.get('page', 1, type=int), 100000))
-    annual_page = max(1, min(request.args.get('annual_page', 1, type=int), 100000))
     # Paginate after the full SQL calculations so ranks and yearly comparisons stay correct.
-    start, annual_start = (page-1)*20, (annual_page-1)*20
-    return render_template('venues/popularity.html', rows=rows[start:start+20],
-        annual=annual[annual_start:annual_start+20], page=page, annual_page=annual_page,
-        more=len(rows)>start+20, annual_more=len(annual)>annual_start+20)
+    page, pages, start = paging(len(rows))
+    annual_page, annual_pages, annual_start = paging(len(annual), 'annual_page')
+    return render_template('venues/popularity.html', rows=rows[start:start+PAGE_SIZE],
+        annual=annual[annual_start:annual_start+PAGE_SIZE], page=page, pages=pages,
+        annual_page=annual_page, annual_pages=annual_pages)

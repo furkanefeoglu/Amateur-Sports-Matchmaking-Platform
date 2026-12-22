@@ -15,8 +15,9 @@ CREATE TABLE teams (
 );
 
 -- A team's name must be unique within the same sport (case-insensitive / trimmed).
+-- TRANSLATE makes I, ı, İ and i equal, so Turkish capital letters are compared correctly in every database locale.
 CREATE UNIQUE INDEX uq_teams_sport_name
-    ON teams (sport_id, LOWER(TRIM(name)));
+    ON teams (sport_id, LOWER(TRANSLATE(TRIM(name), 'Iıİ', 'iii')));
 
 CREATE INDEX idx_teams_sport_city ON teams (sport_id, city);
 CREATE INDEX idx_teams_captain ON teams (captain_id);

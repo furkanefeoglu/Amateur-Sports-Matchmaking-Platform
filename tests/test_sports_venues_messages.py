@@ -235,7 +235,8 @@ def run_checks(app):
     for body in ('','   ','x'*2001):
         def rejected(b=body):
             count=one('SELECT COUNT(*) FROM messages')
-            return user.post(team_path,data={'body':b}).status_code == 302 and one('SELECT COUNT(*) FROM messages') == count
+            # a too long text is shown again in the form instead of a redirect, so it is not lost
+            return user.post(team_path,data={'body':b}).status_code == (200 if len(b) > 2000 else 302) and one('SELECT COUNT(*) FROM messages') == count
         check(f'form refuses invalid body of length {len(body)}',rejected)
     check('exactly 2000 characters accepted',lambda: send(user,team_path,'x'*2000))
     check('ordinary player cannot initiate DM with unrelated player',lambda: user.post(f'/messages/direct/{outsider}',data={'body':'No direct'}).status_code == 403)

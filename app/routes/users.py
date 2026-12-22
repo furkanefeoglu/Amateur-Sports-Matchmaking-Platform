@@ -13,7 +13,10 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from ..auth import admin_required, login_required
 from ..cities import CITIES
-from ..db import execute, get_db, query
+from ..db import execute, fold, get_db, query
+from ..helpers import is_blank
+from .auth import safe_next
+from .matches import add_display_status
 
 bp = Blueprint("users", __name__)
 NAV = [
@@ -21,7 +24,8 @@ NAV = [
     {"label": "Users (admin)", "endpoint": "users.admin_users", "show": "admin", "order": 80},
 ]
 PAGE_SIZE = 20
-EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+# name@site.tld: no spaces, and a dot only between two other characters
+EMAIL_RE = re.compile(r"[^@\s.]+(\.[^@\s.]+)*@[^@\s.]+(\.[^@\s.]+)+")
 USERNAME_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.]{2,29}")  # same rule as the CHECK in 01_users.sql
 POSITION_MAX = 30
 BIO_MAX = 500
@@ -29,7 +33,7 @@ MIN_AGE, MAX_AGE = 13, 100
 
 
 def _like(text):
-    """Escape % and _ so that a search term is matched as plain text by ILIKE."""
+    """Escape % and _ so that a search term is matched as plain text by LIKE."""
     return "%" + text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
 
 
@@ -41,8 +45,8 @@ def list_users():
     city = request.args.get("city", "")
     page = min(max(request.args.get("page", 1, type=int), 1), 100000)  # a huge page number cannot overflow OFFSET
     params = {"q": _like(search), "city": city, "limit": PAGE_SIZE, "offset": (page - 1) * PAGE_SIZE}
-    where = """WHERE u.is_active
-                 AND (u.username ILIKE %(q)s OR u.full_name ILIKE %(q)s)
+    where = f"""WHERE u.is_active
+                 AND ({fold("u.username")} LIKE {fold("%(q)s")} OR {fold("u.full_name")} LIKE {fold("%(q)s")})
                  AND (%(city)s = '' OR u.city = %(city)s)"""
     total = query(f"SELECT COUNT(*) AS n FROM users u {where}", params, one=True)["n"]
     pages = max((total + PAGE_SIZE - 1) // PAGE_SIZE, 1)
@@ -93,9 +97,10 @@ def detail(user_id):
            JOIN sports s ON s.sport_id = t.sport_id
            WHERE tm.user_id = %s
            ORDER BY t.name""", (user_id,))
-    # upcoming matches the player joined, then the latest played ones (completed, 5 each)
+    # upcoming matches the player joined, then the latest played ones (completed, 5 each; total: all of them)
     upcoming = query(
-        """SELECT m.match_id, m.title, m.start_time, m.status, v.name AS venue, mp.side
+        """SELECT m.match_id, m.title, m.start_time, m.end_time, m.status, v.name AS venue, mp.side,
+                  COUNT(*) OVER () AS total
            FROM match_participants mp
            JOIN matches m ON m.match_id = mp.match_id
            JOIN venues v ON v.venue_id = m.venue_id
@@ -104,7 +109,7 @@ def detail(user_id):
            LIMIT 5""", (user_id,))
     recent = query(
         """SELECT m.match_id, m.title, m.start_time, v.name AS venue, mp.side, mp.status AS attendance,
-                  r.home_score, r.away_score
+                  r.home_score, r.away_score, COUNT(*) OVER () AS total
            FROM match_participants mp
            JOIN matches m ON m.match_id = mp.match_id
            JOIN venues v ON v.venue_id = m.venue_id
@@ -124,7 +129,7 @@ def detail(user_id):
            LIMIT 3""", (user_id,))
     return render_template("users/detail.html", user=user, profiles=profiles, rating=rating,
                            is_me=is_me, other_sports=other_sports, teams=teams,
-                           upcoming=upcoming, recent=recent, reviews=reviews)
+                           upcoming=add_display_status(upcoming), recent=recent, reviews=reviews)
 
 
 @bp.route("/profile")
@@ -146,7 +151,7 @@ def _validate(form, new_user):
         if not USERNAME_RE.fullmatch(clean["username"]):
             errors.append("Username must be 3–30 characters (letters, digits, '.' or '_') "
                           "and start with a letter or digit.")
-        if not EMAIL_RE.match(clean["email"]) or len(clean["email"]) > 100:
+        if not EMAIL_RE.fullmatch(clean["email"]) or len(clean["email"]) > 100:
             errors.append("Enter a valid e-mail address.")
         if len(form.get("password", "")) < 8:
             errors.append("Password must be at least 8 characters.")
@@ -162,7 +167,7 @@ def _validate(form, new_user):
                 clean["birth_date"] = born
             except ValueError:
                 errors.append(f"Birth date must be a real date; you must be {MIN_AGE}–{MAX_AGE} years old.")
-    if not clean["full_name"] or len(clean["full_name"]) > 100:
+    if is_blank(clean["full_name"]) or len(clean["full_name"]) > 100:
         errors.append("Full name is required (at most 100 characters).")
     if clean["city"] not in CITIES:
         errors.append("Choose your city from the list.")
@@ -173,8 +178,9 @@ def _validate(form, new_user):
 
 @bp.route("/register", methods=["GET", "POST"])
 def register():
+    wanted = safe_next(request.args.get("next"))  # the page that sent the visitor to the login page
     if g.user:
-        return redirect(url_for("users.my_profile"))
+        return redirect(wanted or url_for("users.my_profile"))
     if request.method == "POST":
         f, errors = _validate(request.form, new_user=True)
         if not errors:
@@ -188,8 +194,9 @@ def register():
                 get_db().commit()
                 session.clear()
                 session["user_id"] = new_id
-                flash("Account created. Add the sports you play below.", "success")
-                return redirect(url_for("users.detail", user_id=new_id))
+                flash("Account created. Add the sports you play " +
+                      ("to your profile before you join a match." if wanted else "below."), "success")
+                return redirect(wanted or url_for("users.detail", user_id=new_id))
             except psycopg.errors.UniqueViolation:  # UNIQUE email or LOWER(username) index
                 get_db().rollback()
                 errors.append("This username or e-mail is already registered.")
@@ -265,15 +272,15 @@ def add_sport():
 
 
 def _upcoming_matches(user_id, sport_id):
-    """Upcoming individual matches of this sport that the user has joined (team matches do not use skill)."""
+    """Upcoming matches and proposals of this sport that the user has joined. Team matches count too:
+    joining them needs the same sport profile and skill level."""
     return query(
         """SELECT m.match_id, m.title, m.min_skill, m.max_skill
            FROM match_participants mp
            JOIN matches m ON m.match_id = mp.match_id
            JOIN venues v  ON v.venue_id = m.venue_id
            WHERE mp.user_id = %s AND v.sport_id = %s
-             AND m.home_team_id IS NULL
-             AND m.start_time > NOW() AND m.status IN ('open', 'full')""", (user_id, sport_id))
+             AND m.start_time > NOW() AND m.status IN ('pending', 'open', 'full')""", (user_id, sport_id))
 
 
 @bp.route("/profile/sports/<int:sport_id>", methods=["POST"])
@@ -363,9 +370,11 @@ def delete_account():
 def admin_users():
     search = request.args.get("q", "").strip()
     status = request.args.get("status", "")
+    status = status if status in ("active", "suspended") else ""
     page = min(max(request.args.get("page", 1, type=int), 1), 100000)  # a huge page number cannot overflow OFFSET
     params = {"q": _like(search), "status": status, "limit": PAGE_SIZE, "offset": (page - 1) * PAGE_SIZE}
-    where = """WHERE (username ILIKE %(q)s OR full_name ILIKE %(q)s OR email ILIKE %(q)s)
+    where = f"""WHERE ({fold("username")} LIKE {fold("%(q)s")} OR {fold("full_name")} LIKE {fold("%(q)s")}
+                        OR {fold("email")} LIKE {fold("%(q)s")})
                  AND (%(status)s = '' OR (%(status)s = 'active') = is_active)"""
     total = query(f"SELECT COUNT(*) AS n FROM users {where}", params, one=True)["n"]
     pages = max((total + PAGE_SIZE - 1) // PAGE_SIZE, 1)

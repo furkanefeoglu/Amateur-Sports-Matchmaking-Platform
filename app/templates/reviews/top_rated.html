@@ -5,7 +5,7 @@
 <p class="muted">Players with at least 3 visible reviews in a sport whose average rating is above that sport's average.
   Reviews hidden by an administrator are not counted.</p>
 <form class="inline toolbar" method="get">
-  <select name="sport">
+  <select aria-label="Sport" name="sport">
     <option value="">All sports</option>
     {% for s in sports %}<option {% if s == sport %}selected{% endif %}>{{ s }}</option>{% endfor %}
   </select>
@@ -18,11 +18,15 @@
     <td>{{ r.sport }}</td>
     <td><a class="cell-main" href="{{ url_for('reviews.player_reviews', user_id=r.user_id) }}">{{ r.username }}</a></td>
     <td>{{ r.city }}</td><td class="num">{{ r.review_count }}</td><td><span class="stars" style="--r:{{ r.avg_rating }}" aria-hidden="true"></span> <b>{{ r.avg_rating }}</b></td><td class="num">{{ r.sport_avg }}</td>
-    {% if captain %}<td>{% if g.user.user_id != r.user_id %}<a href="{{ url_for('team_requests.inbox', invite=r.username) }}#invite">Invite</a>{% endif %}</td>{% endif %}
+    {% if captain %}<td>{% if r.invite_team %}<a href="{{ url_for('team_requests.inbox', team_id=r.invite_team, invite=r.username) }}#invite">Invite</a>{% endif %}</td>{% endif %}
   </tr>
   {% else %}
   <tr><td colspan="7" class="empty">No player qualifies yet.</td></tr>
   {% endfor %}
 </table>
-<p class="muted">{{ rows|length }} players.</p>
+<div class="pager">
+  {% if page > 1 %}<a href="{{ url_for('reviews.top_rated', sport=sport, page=page-1) }}">← Previous</a>{% endif %}
+  <span class="muted">Page {{ page }} of {{ pages }} · {{ total }} players</span>
+  {% if page < pages %}<a href="{{ url_for('reviews.top_rated', sport=sport, page=page+1) }}">Next →</a>{% endif %}
+</div>
 {% endblock %}

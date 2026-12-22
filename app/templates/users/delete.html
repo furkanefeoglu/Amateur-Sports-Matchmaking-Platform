@@ -4,7 +4,7 @@
 <h1>Delete your account</h1>
 <div class="card">
   {% if last_admin %}
-    <p class="flash error">You are the only active administrator. Make another user an admin first.</p>
+    <p class="flash error">You are the only active administrator. The site always needs one, so this account cannot be deleted.</p>
   {% elif captain_of %}
     <p class="flash error">You are the captain of {{ captain_of|map(attribute='name')|join(', ') }}.
       Transfer the captaincy or delete the team first.</p>

@@ -61,7 +61,8 @@
     {% elif finder_filter %}Only matches in {{ g.user.city }} at your skill level are listed here. You can also <a href="{{ url_for('matches.index') }}">see all upcoming matches</a>.{% endif %}</td></tr>{% endfor %}
 </table>
 <div class="pager">
-  {% set args = request.args.to_dict() %}{% set _ = args.pop('page', none) %}
+  {# only the filters of these lists; other words in the address would become arguments of url_for #}
+  {% set args = {} %}{% for key in ('sport', 'city', 'date', 'skill', 'view') if request.args.get(key) %}{% set _ = args.update({key: request.args[key]}) %}{% endfor %}
   {% if page > 1 %}<a href="{{ url_for(request.endpoint, page=page-1, **args) }}">Previous</a>{% endif %}
   <span>Page {{ page }} of {{ pages }}</span>
   {% if page < pages %}<a href="{{ url_for(request.endpoint, page=page+1, **args) }}">Next</a>{% endif %}

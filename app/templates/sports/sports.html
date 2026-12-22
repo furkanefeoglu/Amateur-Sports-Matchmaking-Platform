@@ -17,7 +17,7 @@
 </table>
 <div class="pager">
   {% if page>1 %}<a href="{{ url_for('sports.index', page=page-1) }}">Previous</a>{% endif %}
-  <span>Page {{ page }}</span>
-  {% if more and page<100000 %}<a href="{{ url_for('sports.index', page=page+1) }}">Next</a>{% endif %}
+  <span>Page {{ page }} of {{ pages }}</span>
+  {% if page<pages %}<a href="{{ url_for('sports.index', page=page+1) }}">Next</a>{% endif %}
 </div>
 {% endblock %}

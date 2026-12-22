@@ -9,8 +9,8 @@
   <div class="field"><label for="password">Password</label>
     <input id="password" name="password" type="password" required></div>
   <p><button>Log in</button></p>
-  <p class="muted"><a href="{{ url_for('auth.forgot_password') }}">Forgot your password?</a> ·
-     No account yet? <a href="{{ url_for('users.register') }}">Register</a></p>
+  <p class="muted"><a href="{{ url_for('auth.forgot_password', next=request.args.get('next')) }}">Forgot your password?</a> ·
+     No account yet? <a href="{{ url_for('users.register', next=request.args.get('next')) }}">Register</a></p>
 </form>
 <aside class="auth-side">
   {% include "_court.html" %}

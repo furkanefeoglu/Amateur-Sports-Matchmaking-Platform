@@ -13,6 +13,7 @@ from flask import Blueprint, abort, flash, g, redirect, render_template, request
 
 from ..auth import login_required
 from ..db import execute, get_db, query
+from ..helpers import is_blank
 
 bp = Blueprint("team_requests", __name__, url_prefix="/requests")
 NAV = [{"label": "Requests", "endpoint": "team_requests.inbox", "show": "user", "order": 45}]
@@ -32,7 +33,7 @@ def read_message():
     text = request.form.get("message", "").strip()
     if len(text) > MESSAGE_MAX:
         return None, f"The message can be at most {MESSAGE_MAX} characters."
-    return text or None, None
+    return None if is_blank(text) else text, None
 
 
 def is_member(team_id, user_id):
@@ -55,11 +56,17 @@ def back():
 @bp.route("/")
 @login_required
 def inbox():
+    return inbox_page(team_id=request.args.get("team_id", type=int), username=request.args.get("invite", ""))
+
+
+def inbox_page(team_id=None, username="", invite_message="", apply_message=""):
+    """The arguments fill in the two forms: from a link, or what the user typed when a form was refused."""
     uid = g.user["user_id"]
     # invitations I received and join requests I sent (idx_team_requests_user_pending)
     mine = query(
         """SELECT tr.request_id, tr.request_type, tr.message, tr.created_at,
-                  t.team_id, t.name AS team, t.city, s.name AS sport, c.username AS captain
+                  t.team_id, t.name AS team, t.city, s.name AS sport, c.username AS captain,
+                  c.is_active AS captain_active
            FROM team_requests tr
            JOIN teams t  ON t.team_id = tr.team_id
            JOIN sports s ON s.sport_id = t.sport_id
@@ -69,11 +76,12 @@ def inbox():
     # join requests to my teams and invitations my teams sent (uq_team_requests_one_pending)
     captain = query(
         """SELECT tr.request_id, tr.request_type, tr.message, tr.created_at,
-                  t.team_id, t.name AS team, u.user_id, u.username, u.full_name, u.city, u.is_active,
+                  t.team_id, t.name AS team, s.name AS sport, u.user_id, u.username, u.full_name, u.city, u.is_active,
                   (SELECT p.skill_level FROM user_sport_profiles p
                    WHERE p.user_id = u.user_id AND p.sport_id = t.sport_id) AS skill_level
            FROM team_requests tr
            JOIN teams t ON t.team_id = tr.team_id
+           JOIN sports s ON s.sport_id = t.sport_id
            JOIN users u ON u.user_id = tr.user_id
            WHERE t.captain_id = %s AND tr.status = 'pending'
            ORDER BY t.name, tr.created_at""", (uid,))
@@ -82,6 +90,7 @@ def inbox():
     params = {"uid": uid}
     where = """FROM team_requests tr
                JOIN teams t ON t.team_id = tr.team_id
+               JOIN sports s ON s.sport_id = t.sport_id
                JOIN users u ON u.user_id = tr.user_id
                WHERE tr.status <> 'pending' AND (tr.user_id = %(uid)s OR t.captain_id = %(uid)s)"""
     total = query(f"SELECT COUNT(*) AS n {where}", params, one=True)["n"]
@@ -89,7 +98,7 @@ def inbox():
     page = min(max(request.args.get("page", 1, type=int), 1), pages)
     history = query(
         f"""SELECT tr.request_id, tr.request_type, tr.status, tr.created_at, tr.responded_at,
-                   t.team_id, t.name AS team, u.username
+                   t.team_id, t.name AS team, s.name AS sport, u.username
             {where}
             ORDER BY tr.responded_at DESC, tr.request_id DESC
             LIMIT %(limit)s OFFSET %(offset)s""",
@@ -104,11 +113,12 @@ def inbox():
              AND NOT EXISTS (SELECT 1 FROM team_requests tr
                              WHERE tr.team_id = t.team_id AND tr.user_id = %(uid)s AND tr.status = 'pending')
            ORDER BY s.name, t.name""", {"uid": uid})
-    my_teams = query("SELECT team_id, name FROM teams WHERE captain_id = %s ORDER BY name", (uid,))
+    my_teams = query("""SELECT t.team_id, t.name, s.name AS sport FROM teams t JOIN sports s USING (sport_id)
+                        WHERE t.captain_id = %s ORDER BY t.name""", (uid,))
     return render_template("team_requests/inbox.html", mine=mine, captain=captain, history=history,
                            page=page, pages=pages, total=total, open_teams=open_teams, my_teams=my_teams,
-                           selected_team=request.args.get("team_id", type=int),
-                           invite_username=request.args.get("invite", ""))
+                           selected_team=team_id, invite_username=username,
+                           invite_message=invite_message, apply_message=apply_message)
 
 
 # ---------- Create: apply (player) and invite (captain) ----------
@@ -136,13 +146,14 @@ def apply():
                        VALUES (%s, %s, 'join', %s)""", (team_id, uid, message))
             get_db().commit()
             flash(f"Your request to join {team['name']} has been sent to the captain.", "success")
+            return back()
         except psycopg.errors.UniqueViolation:  # uq_team_requests_one_pending
             get_db().rollback()
             flash(_pending_text(team_id, uid, team["name"]), "error")
         except psycopg.errors.ForeignKeyViolation:  # the team was deleted a moment ago
             get_db().rollback()
             flash("This team no longer exists.", "error")
-    return back()
+    return inbox_page(team_id=team_id, apply_message=request.form.get("message", ""))
 
 
 @bp.route("/invite", methods=["POST"])
@@ -174,13 +185,14 @@ def invite():
                        VALUES (%s, %s, 'invite', %s)""", (team_id, player["user_id"], message))
             get_db().commit()
             flash(f"{player['username']} has been invited to {team['name']}.", "success")
+            return back()
         except psycopg.errors.UniqueViolation:  # uq_team_requests_one_pending
             get_db().rollback()
             flash(_pending_text(team_id, player["user_id"], team["name"], player["username"]), "error")
         except psycopg.errors.ForeignKeyViolation:  # the team or the player's account was deleted a moment ago
             get_db().rollback()
             flash("This team or player no longer exists.", "error")
-    return back()
+    return inbox_page(team_id=team_id, username=username, invite_message=request.form.get("message", ""))
 
 
 def _pending_text(team_id, user_id, team_name, username=None):
@@ -198,7 +210,8 @@ def _load_for_update(request_id):
     """Lock the request row so two clicks (or the captain and the player) cannot answer it at the same time."""
     row = execute(
         """SELECT tr.request_id, tr.team_id, tr.user_id, tr.request_type, tr.status,
-                  t.name AS team, t.captain_id, u.username, u.is_active
+                  t.name AS team, t.captain_id, u.username, u.is_active,
+                  (SELECT is_active FROM users WHERE user_id = t.captain_id) AS captain_active
            FROM team_requests tr
            JOIN teams t ON t.team_id = tr.team_id
            JOIN users u ON u.user_id = tr.user_id
@@ -233,6 +246,9 @@ def accept(request_id):
             return back()
         if not req["is_active"]:
             flash(f"{req['username']}'s account is suspended, so the request cannot be accepted.", "error")
+            return back()
+        if not req["captain_active"]:  # same rule as for applications
+            flash(f"{req['team']} cannot take new members now, because its captain's account is suspended.", "error")
             return back()
         if is_member(req["team_id"], req["user_id"]):
             flash(f"{req['username']} is already a member of {req['team']}. You can reject this request.", "error")

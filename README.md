@@ -90,7 +90,8 @@ password `password123`.
 
 > [!NOTE]
 > `setup_db.py` rebuilds the database from scratch each time. To keep a database from before the security fixes, run
-> `python scripts/apply_security.py` instead.
+> `python scripts/apply_security.py` instead. `python scripts/apply_name_rules.py` updates the
+> rule for team and sport names (Turkish capital letters) of an existing database without changing its data.
 
 <details>
 <summary>Optional settings</summary>

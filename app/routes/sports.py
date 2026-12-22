@@ -3,15 +3,16 @@ import psycopg
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from ..auth import admin_required
 from ..db import execute, get_db, query
+from ..helpers import is_blank, paging
 
 bp = Blueprint('sports', __name__, url_prefix='/sports')
 NAV = [{'label': 'Sports (admin)', 'endpoint': 'sports.index', 'show': 'admin', 'order': 81}]
 
 @bp.route('/')
 def index():
-    page = max(1, min(request.args.get('page', 1, type=int), 100000))
-    rows = query('SELECT * FROM sports ORDER BY name, sport_id LIMIT 21 OFFSET %s', ((page-1)*20,))
-    return render_template('sports/sports.html', sports=rows[:20], page=page, more=len(rows)>20)
+    page, pages, offset = paging(query('SELECT COUNT(*) AS n FROM sports', one=True)['n'])
+    rows = query('SELECT * FROM sports ORDER BY name, sport_id LIMIT 20 OFFSET %s', (offset,))
+    return render_template('sports/sports.html', sports=rows, page=page, pages=pages)
 
 @bp.route('/new', methods=['GET', 'POST'])
 @bp.route('/<int:sport_id>/edit', methods=['GET', 'POST'])
@@ -26,7 +27,7 @@ def edit(sport_id=None):
         try:
             name = request.form.get('name', '').strip()
             players = int(request.form.get('players_per_side', ''))
-            if not 1 <= len(name) <= 50 or not 1 <= players <= 32767:
+            if is_blank(name) or len(name) > 50 or not 1 <= players <= 32767:
                 raise ValueError
             values = (name, players, request.form.get('is_team_sport') == 'on')
             if row is not None and not values[2] and query('SELECT 1 FROM teams WHERE sport_id=%s LIMIT 1', (sport_id,), one=True):

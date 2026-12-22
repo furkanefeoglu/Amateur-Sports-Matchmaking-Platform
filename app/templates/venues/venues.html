@@ -16,12 +16,12 @@
   <tr>
     <td><a class="cell-main" href="{{ url_for('venues.detail',venue_id=v.venue_id) }}">{{ v.name }}</a></td>
     <td>{{ v.sport }}</td><td>{{ v.city }}, {{ v.district }}</td>
-    <td class="num">₺{{ v.hourly_price }}</td>
+    <td class="num">{{ v.hourly_price|money }}</td>
     <td><span class="badge{% if v.is_indoor %} s-active{% endif %}">{{ 'Yes' if v.is_indoor else 'No' }}</span></td>
   </tr>
   {% else %}
   <tr><td colspan="5" class="empty">No venues found.</td></tr>
   {% endfor %}
 </table>
-<div class="pager">{% if page>1 %}<a href="{{ url_for('venues.index',page=page-1,city=city,sport_id=sport) }}">Previous</a>{% endif %} <span>Page {{ page }}</span> {% if more %}<a href="{{ url_for('venues.index',page=page+1,city=city,sport_id=sport) }}">Next</a>{% endif %}</div>
+<div class="pager">{% if page>1 %}<a href="{{ url_for('venues.index',page=page-1,city=city,sport_id=sport) }}">Previous</a>{% endif %} <span>Page {{ page }} of {{ pages }}</span> {% if page<pages %}<a href="{{ url_for('venues.index',page=page+1,city=city,sport_id=sport) }}">Next</a>{% endif %}</div>
 {% endblock %}

@@ -110,7 +110,8 @@ def seed(conn):
         city = pick_weighted(city_names, city_weights)
         if i in (0, 10):
             city = "İstanbul"
-        created = NOW - timedelta(days=RNG.randint(90, 420), minutes=RNG.randint(0, 1440))
+        # older than every match (at most 180 days ago), so nobody plays or writes before having an account
+        created = NOW - timedelta(days=RNG.randint(200, 420), minutes=RNG.randint(0, 1440))
         role = "admin" if i < 2 else "user"
         is_active = not (5 <= i < 9)  # 4 suspended users
         birth = fake.date_of_birth(minimum_age=18, maximum_age=45) if RNG.random() < 0.8 else None
@@ -216,17 +217,20 @@ def seed(conn):
                 (sport_ids[sport], captain, tname, city,
                  fake.sentence(nb_words=8) if RNG.random() < 0.7 else None, created))
             tid = cur.fetchone()[0]
+            joined_at = {}
             for j, m in enumerate(members):
-                joined = created if j == 0 else created + timedelta(days=RNG.randint(0, 30))
+                joined = created if j == 0 else created + timedelta(days=RNG.randint(1, 30))
+                joined_at[m] = min(joined, NOW)
                 cur.execute(
                     "INSERT INTO team_members (team_id, user_id, position, joined_at) VALUES (%s, %s, %s, %s)",
-                    (tid, m, RNG.choice(sport_info[sport][3]), min(joined, NOW)))
+                    (tid, m, RNG.choice(sport_info[sport][3]), joined_at[m]))
                 member_of.setdefault(m, set()).add(tid)
             teams.append({"id": tid, "sport": sport, "city": city, "captain": captain,
-                          "members": members, "created": created})
+                          "members": members, "joined_at": joined_at, "created": created})
 
     # ---------- matches, match_participants, match_results ----------
     busy = set()  # (venue_id, date, block) -> 2-hour blocks already booked by a match that is not cancelled
+    busy_players = {}  # (date, block) -> players of the matches in that block (a match never leaves its block)
     matches = []
 
     def free_slot(venue, day_offset):
@@ -243,15 +247,18 @@ def seed(conn):
         per_side, is_team, _, _ = sport_info[sport]
         capacity = 2 * per_side + (RNG.choice([0, 2]) if per_side >= 5 else 0)
         duration = timedelta(minutes=RNG.choice([60, 90, 120]) if per_side >= 5 else RNG.choice([60, 90]))
+        playing = busy_players.setdefault(key[1:], set())  # they cannot play in another match at the same time
         if team_pair:
             home, away = team_pair
+            if home["captain"] in playing or (status != "pending" and away["captain"] in playing):
+                return None
             lo, hi = 1, 5
             organizer = home["captain"]
             title = f"{home['name_db']} vs {away['name_db']}"
         else:
             lo = RNG.randint(1, 3)
             hi = RNG.randint(lo + 1, 5)
-            pool = players(venue["city"], sport, lo, hi)
+            pool = [p for p in players(venue["city"], sport, lo, hi) if p not in playing]
             if len(pool) < 2:
                 return None
             organizer = RNG.choice(pool)
@@ -272,11 +279,12 @@ def seed(conn):
             if status == "pending":
                 roster = [(organizer, "home")]
             else:
-                roster = [(m, "home") for m in home["members"][:per_side + 1]]
-                roster += [(m, "away") for m in away["members"][:per_side + 1] if m not in home["members"]]
+                roster = [(m, "home") for m in home["members"][:per_side + 1] if m not in playing]
+                roster += [(m, "away") for m in away["members"][:per_side + 1]
+                           if m not in home["members"] and m not in playing]
                 roster = roster[:capacity]
         else:
-            pool = [p for p in players(venue["city"], sport, lo, hi) if p != organizer]
+            pool = [p for p in pool if p != organizer]
             if status in ("full", "completed"):
                 n = capacity if status == "full" else RNG.randint(max(2, int(capacity * 0.6)), capacity)
             else:
@@ -288,20 +296,24 @@ def seed(conn):
             status = "open"
         if status == "open" and len(roster) >= capacity:
             status = "full"
-        joined_base = start - timedelta(days=RNG.randint(2, 10))
-        for p, side in roster:
+        if status != "cancelled":
+            playing.update(p for p, _ in roster)
+        # everybody joined some days ago, also for a match that is still weeks away; the organizer was the first
+        joined_base = min(start, NOW) - timedelta(days=RNG.randint(2, 10))
+        joined_at = {}
+        for k, (p, side) in enumerate(roster):
             if status == "completed":
                 st = "attended" if RNG.random() < 0.9 else "no_show"
             else:
                 st = "joined"
-            joined = joined_base + timedelta(hours=RNG.randint(0, 40))
+            joined_at[p] = joined_base + timedelta(hours=RNG.randint(1, 40) if k else 0)
             cur.execute(
                 """INSERT INTO match_participants (match_id, user_id, side, status, joined_at)
                    VALUES (%s, %s, %s, %s, %s)""",
-                (mid, p, side, st, min(joined, NOW)))
+                (mid, p, side, st, joined_at[p]))
         cur.execute("UPDATE matches SET status = %s WHERE match_id = %s", (status, mid))
         m = {"id": mid, "sport": sport, "status": status, "start": start, "end": start + duration,
-             "organizer": organizer, "roster": [p for p, _ in roster], "venue": venue}
+             "organizer": organizer, "roster": [p for p, _ in roster], "joined_at": joined_at, "venue": venue}
         if status == "completed" and RNG.random() < 0.9:
             # A score means the match was played: at least one player attended on each side
             # (the same rule the result form uses).
@@ -387,7 +399,7 @@ def seed(conn):
             uid = RNG.choice(candidates)
             cur.execute("SELECT joined_at FROM team_members WHERE team_id = %s AND user_id = %s", (t["id"], uid))
             responded = cur.fetchone()[0]
-            created = responded - timedelta(days=RNG.randint(0, 5), hours=RNG.randint(1, 20))
+            created = max(responded - timedelta(days=RNG.randint(0, 5), hours=RNG.randint(1, 20)), t["created"])
         else:
             pool = [p for p in players(t["city"], t["sport"]) if p not in t["members"]]
             if not pool:
@@ -402,8 +414,11 @@ def seed(conn):
             else:
                 created = NOW - timedelta(days=RNG.randint(11, 60))
                 responded = created + timedelta(days=RNG.randint(0, 5), hours=RNG.randint(1, 20))
-        msg = RNG.choice([None, "Takıma katılmak isterim.", "Hafta içi akşamları müsaitim.",
-                          "Bizimle oynamak ister misin?", "Kaleci arıyoruz, ilgilenir misin?"])
+        if rtype == "join":  # written by the player
+            msg = RNG.choice([None, "Takıma katılmak isterim.", "Hafta içi akşamları müsaitim."])
+        else:  # written by the captain
+            msg = RNG.choice([None, "Bizimle oynamak ister misin?"] +
+                             (["Kaleci arıyoruz, ilgilenir misin?"] if t["sport"] == "Football" else []))
         cur.execute(
             """INSERT INTO team_requests (team_id, user_id, request_type, status, message, created_at, responded_at)
                VALUES (%s, %s, %s, %s, %s, %s, %s)""",
@@ -455,11 +470,13 @@ def seed(conn):
                 when = m["end"] + timedelta(minutes=RNG.randint(5, 600)) if RNG.random() < 0.3 else when
             if when > NOW:
                 when = NOW - timedelta(minutes=RNG.randint(1, 600))
-            row = (RNG.choice(m["roster"]), m["id"], None, None, RNG.choice(board_lines), when)
+            sender = RNG.choice(m["roster"])
+            row = (sender, m["id"], None, None, RNG.choice(board_lines), max(when, m["joined_at"][sender]))
         elif kind == "team":
             t = RNG.choice(teams)
             when = NOW - timedelta(days=RNG.randint(0, 40), minutes=RNG.randint(0, 1440))
-            row = (RNG.choice(t["members"]), None, t["id"], None, RNG.choice(board_lines), max(when, t["created"]))
+            sender = RNG.choice(t["members"])
+            row = (sender, None, t["id"], None, RNG.choice(board_lines), max(when, t["joined_at"][sender]))
         else:
             target = RNG.choice(matches)["organizer"] if RNG.random() < 0.6 else RNG.choice(teams)["captain"]
             sender = RNG.choice(users)["id"]

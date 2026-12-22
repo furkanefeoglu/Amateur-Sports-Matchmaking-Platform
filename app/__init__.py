@@ -66,9 +66,17 @@ def create_app(database_url=None):
             response.headers.setdefault(name, value)
         return response
 
-    from . import auth, db
+    from . import auth, db, helpers
     db.init_app(app)
     auth.init_app(app)
+    app.add_template_filter(helpers.money)
+
+    @app.before_request
+    def no_zero_bytes():
+        """PostgreSQL text cannot contain a zero byte, and no browser form sends one."""
+        values = [v for data in (request.args, request.form) for _, v in data.items(multi=True)]
+        if any("\0" in value for value in values):
+            abort(400)
 
     from . import routes
     nav = []

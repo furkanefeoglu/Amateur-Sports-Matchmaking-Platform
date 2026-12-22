@@ -57,7 +57,7 @@
   {% for m in last_five %}
   <tr>
     <td>{{ m.start_time.strftime('%d.%m.%Y') }}</td>
-    <td><a href="{{ url_for('matches.detail', match_id=m.match_id) }}">{{ m.home_name or "Home" }} vs {{ m.away_name or "Away" }}</a></td>
+    <td><a href="{{ url_for('matches.detail', match_id=m.match_id) }}">{{ m.home_name or "deleted team" }} vs {{ m.away_name or "deleted team" }}</a></td>
     <td><b>{{ m.home_score }} : {{ m.away_score }}</b></td>
   </tr>
   {% else %}
@@ -117,7 +117,7 @@
     <td><a class="cell-main" href="{{ url_for('matches.detail', match_id=m.match_id) }}">{{ m.title }}</a></td>
     <td>{{ m.start_time.strftime('%d.%m.%Y %H:%M') }} – {{ m.end_time.strftime('%H:%M') }}</td>
     <td>{{ m.venue }}, {{ m.venue_city }}</td>
-    <td><span class="badge s-{{ m.status }}">{{ m.status }}</span></td>
+    <td><span class="badge s-{{ m.display_status|replace(' ', '_') }}">{{ m.display_status }}</span></td>
   </tr>
   {% endfor %}
 </table>
@@ -140,7 +140,7 @@
     <td>
       {% if is_captain %}
         <form class="inline compact" method="post" action="{{ url_for('teams.update_position', team_id=team.team_id, user_id=m.user_id) }}">
-          <input name="position" value="{{ m.position or '' }}" maxlength="30" placeholder="Position">
+          <input name="position" value="{{ m.position or '' }}" maxlength="30" placeholder="Position" aria-label="Position of {{ m.username }}">
           <button>Save</button>
         </form>
       {% else %}
@@ -162,18 +162,21 @@
   {% endfor %}
 </table>
 
-{% if is_captain and members|length > 1 %}
+{% set candidates = members|rejectattr("is_captain")|selectattr("is_active")|list %}
+{% if is_captain and candidates %}
 <h2>Transfer captaincy</h2>
 <form class="inline toolbar card" method="post" action="{{ url_for('teams.transfer', team_id=team.team_id) }}"
       onsubmit="return confirm('Transfer captaincy? Only the new captain can give it back.');">
-  <select name="user_id" required>
-    {% for m in members if not m.is_captain %}
+  <select name="user_id" aria-label="New captain" required>
+    {% for m in candidates %}
       <option value="{{ m.user_id }}">{{ m.username }}</option>
     {% endfor %}
   </select>
   <button>Transfer</button>
 </form>
 <p class="muted">You stay a member after transferring. You can then leave the team.</p>
+{% elif is_captain and members|length > 1 %}
+<p class="muted">You cannot transfer captaincy now: the accounts of all other members are suspended.</p>
 {% elif is_captain %}
 <form class="compact" method="post" action="{{ url_for('teams.leave', team_id=team.team_id) }}"
       onsubmit="return confirm('You are the last member. Leaving will delete the team. Continue?');">

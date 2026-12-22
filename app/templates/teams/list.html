@@ -20,12 +20,12 @@
 {% endif %}
 
 <form class="inline toolbar" method="get">
-  <input name="q" value="{{ q }}" maxlength="80" placeholder="Team name">
-  <select name="sport_id">
+  <input aria-label="Team name" name="q" value="{{ q }}" maxlength="80" placeholder="Team name">
+  <select aria-label="Sport" name="sport_id">
     <option value="">All sports</option>
     {% for s in sports %}<option value="{{ s.sport_id }}" {% if s.sport_id == sport_id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
   </select>
-  <select name="city">
+  <select aria-label="City" name="city">
     <option value="">All cities</option>
     {% for c in cities %}<option {% if c == city %}selected{% endif %}>{{ c }}</option>{% endfor %}
   </select>

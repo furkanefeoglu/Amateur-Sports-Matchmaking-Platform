@@ -20,6 +20,8 @@ def http_error(error):
     if error.code is None or error.code < 400:  # redirects raised by the router
         return error
     title, text = TEXT.get(error.code, (error.name, error.description))
+    if error.description != type(error).description:  # the route gave its own reason: abort(403, description=...)
+        text = error.description
     return render_template("error.html", code=error.code, title=title, text=text), error.code
 
 

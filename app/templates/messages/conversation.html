@@ -1,19 +1,23 @@
 {% extends "base.html" %}
-{% block title %}Conversation{% endblock %}
+{% block title %}{{ row.title }} – Messages{% endblock %}
 {% block content %}
 {# message_reads.py inserts the read receipt right after the h1; messages.js needs every
    message to be a .card directly inside main, in order, and no other .card there #}
 <h1>Conversation</h1>
 <p class="back"><a href="{{ url_for('messages.index') }}">Back to messages</a></p>
 <h2 class="thread-title">{{ row.title }}{% if row.start_time %} <span class="muted">{{ row.start_time.strftime('%d.%m.%Y %H:%M') }}</span>{% endif %}</h2>
+{% if row.status == 'cancelled' %}<p><span class="badge s-cancelled">cancelled</span> This match was cancelled. Its message board stays open.</p>{% endif %}
 {% if can_send %}
 <form method="post" class="stack composer">
-  <label>Message <textarea name="body" maxlength="2000" required></textarea></label>
+  <label>Message <textarea name="body" data-limit="2000" required>
+{{ draft }}</textarea></label>
+  <p class="muted" id="body-count" role="status" hidden></p>
   <button>Send</button>
 </form>
+<script src="{{ url_for('static', filename='composer.js') }}" defer></script>
 {% else %}<p class="muted">This conversation is read-only.</p>{% endif %}
 {% for m in rows %}
 <div class="card{% if m.sender_id == g.user.user_id %} own{% endif %}"><b>{{ m.username }}</b> <span class="muted">{{ m.sent_at.strftime('%d.%m.%Y %H:%M') }}</span><p class="body">{{ m.body }}</p></div>
 {% else %}<p class="muted">No visible messages.</p>{% endfor %}
-<div class="pager">{% if page>1 %}<a href="{{ url_for('messages.conversation',kind=kind,target=target,page=page-1) }}">Newer</a>{% endif %} <span>Page {{ page }}</span> {% if more %}<a href="{{ url_for('messages.conversation',kind=kind,target=target,page=page+1) }}">Older</a>{% endif %}</div>
+<div class="pager">{% if page>1 %}<a href="{{ url_for('messages.conversation',kind=kind,target=target,page=page-1) }}">Newer</a>{% endif %} <span>Page {{ page }} of {{ pages }}</span> {% if page < pages %}<a href="{{ url_for('messages.conversation',kind=kind,target=target,page=page+1) }}">Older</a>{% endif %}</div>
 {% endblock %}

@@ -4,8 +4,8 @@
 <h1>Messages <span class="muted">({{ total }})</span></h1>
 <p class="muted">Hidden messages are not shown on match and team boards or in direct messages. Hiding can be undone.</p>
 <form class="inline toolbar" method="get">
-  <input name="q" value="{{ search }}" placeholder="Sender or text" maxlength="100">
-  <select name="state">
+  <input aria-label="Sender or text" name="q" value="{{ search }}" placeholder="Sender or text" maxlength="100">
+  <select aria-label="Status" name="state">
     <option value="">All</option>
     <option value="visible" {% if state == 'visible' %}selected{% endif %}>Visible</option>
     <option value="hidden" {% if state == 'hidden' %}selected{% endif %}>Hidden</option>

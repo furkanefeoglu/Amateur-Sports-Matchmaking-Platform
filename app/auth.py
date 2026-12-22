@@ -24,7 +24,9 @@ def load_logged_in_user():
             (user_id,), one=True)
         # deleted or suspended since logging in, or the password changed after this session started
         if user is None or not user["is_active"] or session.get("sv", 0) != user["session_version"]:
-            session.clear()
+            # messages waiting to be shown (such as "Your password has been changed") are kept
+            session.pop("user_id", None)
+            session.pop("sv", None)
         else:
             g.user = user
 

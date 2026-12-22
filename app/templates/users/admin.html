@@ -3,8 +3,8 @@
 {% block content %}
 <div class="page-head"><h1>Users <span class="muted">({{ total }})</span></h1></div>
 <form class="inline toolbar" method="get">
-  <input name="q" value="{{ search }}" placeholder="Name, username or e-mail">
-  <select name="status">
+  <input aria-label="Name, username or e-mail" name="q" value="{{ search }}" placeholder="Name, username or e-mail">
+  <select aria-label="Status" name="status">
     <option value="">All</option>
     <option value="active" {% if status == 'active' %}selected{% endif %}>Active</option>
     <option value="suspended" {% if status == 'suspended' %}selected{% endif %}>Suspended</option>

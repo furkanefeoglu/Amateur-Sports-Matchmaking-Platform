@@ -12,8 +12,10 @@ from flask import Blueprint, abort, flash, g, redirect, render_template, request
 
 from ..auth import login_required
 from ..cities import CITIES
-from ..db import execute, get_db, load_query, query
-from .matches import ANSWER_HOURS_BEFORE_START, MAX_CAPACITY, MAX_MATCH_HOURS, MatchError, available, eligible, release_expired_proposals
+from ..db import execute, fold, get_db, load_query, query
+from ..helpers import is_blank
+from .matches import (ANSWER_HOURS_BEFORE_START, MAX_CAPACITY, MAX_MATCH_HOURS, MAX_YEARS_AHEAD, MatchError,
+                      add_display_status, available, eligible, release_expired_proposals, too_far_ahead)
 
 bp = Blueprint("teams", __name__, url_prefix="/teams")
 NAV = [
@@ -98,7 +100,7 @@ def arg_id(name):
 def blank(name, max_len):
     # browsers send a line break as two characters (CRLF); count it as one, like the form does
     text = request.form.get(name, "").replace("\r\n", "\n").strip()
-    if not text:
+    if is_blank(text):
         return None
     return text[:max_len]
 
@@ -137,7 +139,7 @@ def member_count(team_id):
 
 
 def like_pattern(text):
-    """ILIKE pattern that matches the text anywhere; % and _ typed by the user are literal."""
+    """LIKE pattern that matches the text anywhere; % and _ typed by the user are literal."""
     return "%" + text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
 
 
@@ -145,14 +147,24 @@ def like_pattern(text):
 MAX_PENDING_PROPOSALS = 3     # pending proposals per home team at the same time
 
 
+def default_title(home, away):
+    """"Home vs Away"; two very long names are shortened so that the title fits its column."""
+    title = f"{home} vs {away}"
+    if len(title) <= TITLE_MAX:
+        return title
+    half = (TITLE_MAX - len(" vs ")) // 2
+    return " vs ".join(n if len(n) <= half else n[:half - 1].rstrip() + "…" for n in (home, away))
+
+
 def parse_dt(name):
     raw = request.form.get(name, "").strip()
     if not raw:
         return None
     try:
-        return datetime.fromisoformat(raw)
+        value = datetime.fromisoformat(raw)
     except ValueError:
         return None
+    return value if value.tzinfo is None else None  # the site works with local times only
 
 
 def q3_body():
@@ -175,9 +187,9 @@ def list_teams():
         "limit": PAGE_SIZE,
         "offset": (page - 1) * PAGE_SIZE,
     }
-    where = """WHERE (%(sport_id)s::integer IS NULL OR t.sport_id = %(sport_id)s)
+    where = f"""WHERE (%(sport_id)s::integer IS NULL OR t.sport_id = %(sport_id)s)
                  AND (%(city)s = '' OR t.city = %(city)s)
-                 AND (%(q)s = '' OR t.name ILIKE %(pattern)s)"""
+                 AND (%(q)s = '' OR {fold("t.name")} LIKE {fold("%(pattern)s")})"""
     total = query(f"SELECT COUNT(*) AS n FROM teams t {where}", params, one=True)["n"]
     pages = max((total + PAGE_SIZE - 1) // PAGE_SIZE, 1)
     page = min(page, pages)
@@ -290,7 +302,7 @@ def detail(team_id):
         (team_id, uid), one=True) is not None
     return render_template(
         "teams/detail.html", request_pending=request_pending, team=team, stats=stats, members=members, last_five=last_five,
-        upcoming=upcoming, pending_incoming=pending_incoming, pending_outgoing=pending_outgoing,
+        upcoming=add_display_status(upcoming), pending_incoming=pending_incoming, pending_outgoing=pending_outgoing,
         is_captain=uid == team["captain_id"],
         is_member=uid is not None and is_member(team_id, uid))
 
@@ -393,12 +405,15 @@ def transfer(team_id):
     if new_id == team["captain_id"]:
         flash("You are already the captain.", "error")
         return redirect(url_for("teams.detail", team_id=team_id))
-    member = query("""SELECT u.user_id, u.username FROM team_members tm
+    member = query("""SELECT u.user_id, u.username, u.is_active FROM team_members tm
                       JOIN users u ON u.user_id = tm.user_id
                       WHERE tm.team_id = %s AND tm.user_id = %s""",
                    (team_id, new_id), one=True) if new_id else None
     if member is None:
         flash("Captaincy can only be transferred to a current member of the team.", "error")
+        return redirect(url_for("teams.detail", team_id=team_id))
+    if not member["is_active"]:  # nobody could manage the team or give the captaincy back
+        flash(f"{member['username']}'s account is suspended, so they cannot become the captain.", "error")
         return redirect(url_for("teams.detail", team_id=team_id))
     conn = get_db()
     with conn.transaction():
@@ -436,12 +451,13 @@ def release_member_from_team_matches(team_id, user_id, captain_id):
 
 
 def cancel_upcoming_team_matches(team_id):
+    """A match that is being played goes on: its result can still be recorded by the organizer."""
     execute(
         """UPDATE matches
            SET status = 'cancelled'
            WHERE (home_team_id = %s OR away_team_id = %s)
              AND status IN ('pending', 'open', 'full')
-             AND end_time > CURRENT_TIMESTAMP""",
+             AND (status = 'pending' OR start_time > CURRENT_TIMESTAMP)""",
         (team_id, team_id))
 
 
@@ -535,7 +551,7 @@ def propose(team_id):
     opponents = query(
         """SELECT t.team_id, t.name, t.city, u.username AS captain
            FROM teams t JOIN users u ON u.user_id = t.captain_id
-           WHERE t.sport_id = %s AND t.team_id <> %s
+           WHERE t.sport_id = %s AND t.team_id <> %s AND u.is_active
            ORDER BY t.name""", (team["sport_id"], team_id))
     venues = query(
         """SELECT venue_id, name, city, district FROM venues
@@ -561,7 +577,8 @@ def propose(team_id):
             max_skill = int(request.form.get("max_skill", ""))
         except ValueError:
             capacity = min_skill = max_skill = None
-        away = query("SELECT team_id, name, sport_id, captain_id FROM teams WHERE team_id = %s",
+        away = query("""SELECT t.team_id, t.name, t.sport_id, t.captain_id, u.is_active AS captain_active
+                        FROM teams t JOIN users u ON u.user_id = t.captain_id WHERE t.team_id = %s""",
                      (away_id,), one=True) if away_id else None
         venue = query("SELECT venue_id, sport_id, name FROM venues WHERE venue_id = %s",
                       (venue_id,), one=True) if venue_id else None
@@ -572,6 +589,8 @@ def propose(team_id):
             flash("You cannot propose a match against your own team.", "error")
         elif away["sport_id"] != team["sport_id"]:
             flash("The opponent must play the same sport.", "error")
+        elif not away["captain_active"]:
+            flash(f"{away['name']} cannot answer proposals now, because its captain's account is suspended.", "error")
         elif venue is None:
             flash("Choose a venue for this sport.", "error")
         elif venue["sport_id"] != team["sport_id"]:
@@ -585,6 +604,8 @@ def propose(team_id):
         elif start <= query("SELECT LOCALTIMESTAMP + %s AS t", (timedelta(hours=ANSWER_HOURS_BEFORE_START),), one=True)["t"]:
             flash(f"A team match must start at least {ANSWER_HOURS_BEFORE_START} hours later, "
                   "so the other captain has time to answer.", "error")
+        elif too_far_ahead(start):
+            flash(f"A match can be planned at most {MAX_YEARS_AHEAD} years ahead.", "error")
         elif end - start > timedelta(hours=MAX_MATCH_HOURS):
             flash(f"A match can last at most {MAX_MATCH_HOURS} hours.", "error")
         elif query("""SELECT COUNT(*) AS n FROM matches
@@ -598,7 +619,7 @@ def propose(team_id):
             flash("Skill range must be integers with 1 ≤ minimum ≤ maximum ≤ 5.", "error")
         else:
             if not title:
-                title = f"{team['name']} vs {away['name']}"
+                title = default_title(team["name"], away["name"])
             conn = get_db()
             try:
                 with conn.transaction():
@@ -639,7 +660,8 @@ def _pending_match(match_id):
         """SELECT m.match_id, m.status, m.start_time, m.end_time, m.venue_id, m.min_skill, m.max_skill,
                   m.home_team_id, m.away_team_id, m.title, m.organizer_id,
                   ht.name AS home_name, at.name AS away_name,
-                  ht.captain_id AS home_captain, at.captain_id AS away_captain
+                  ht.captain_id AS home_captain, at.captain_id AS away_captain,
+                  (SELECT is_active FROM users WHERE user_id = ht.captain_id) AS home_captain_active
            FROM matches m
            JOIN teams ht ON ht.team_id = m.home_team_id
            JOIN teams at ON at.team_id = m.away_team_id
@@ -666,6 +688,10 @@ def accept_match(match_id):
                                         (timedelta(hours=ANSWER_HOURS_BEFORE_START),), one=True)["t"]:
             flash(f"This proposal has expired: it had to be answered {ANSWER_HOURS_BEFORE_START} hours "
                   "before the start.", "error")
+            return redirect(url_for("teams.detail", team_id=match["away_team_id"]))
+        if not match["home_captain_active"]:
+            flash(f"This proposal cannot be accepted now, because the account of {match['home_name']}'s captain "
+                  "is suspended.", "error")
             return redirect(url_for("teams.detail", team_id=match["away_team_id"]))
         try:  # the accepting captain plays too: same skill and time rules as for any match (D-7)
             eligible(g.user["user_id"], match["venue_id"], match["min_skill"], match["max_skill"], joining=True)

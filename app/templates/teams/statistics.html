@@ -5,11 +5,11 @@
 <p class="muted">Matches played, wins, draws, losses, goals scored and conceded, and the average rating of
   current members (hidden reviews excluded). GS and GC are goals, points or sets scored and conceded, depending on the sport. SQL: <code>sql/queries/q3_team_statistics.sql</code></p>
 <form class="inline toolbar" method="get">
-  <select name="sport_id">
+  <select aria-label="Sport" name="sport_id">
     <option value="">All sports</option>
     {% for s in sports %}<option value="{{ s.sport_id }}" {% if s.sport_id == sport_id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
   </select>
-  <select name="city">
+  <select aria-label="City" name="city">
     <option value="">All cities</option>
     {% for c in cities %}<option {% if c == city %}selected{% endif %}>{{ c }}</option>{% endfor %}
   </select>

@@ -39,6 +39,14 @@ def execute(sql, params=None):
     return get_db().execute(sql, params)
 
 
+def fold(expression):
+    """SQL that makes letter case irrelevant in a search, also for Turkish: I, ı, İ and i become the same
+    letter. LOWER and ILIKE alone miss these unless the database has a Turkish locale.
+    expression: a column or placeholder written in our own code, never user input.
+    The indexes uq_teams_sport_name (05_teams.sql) and unique_sport_names (02_sports.sql) use the same expression."""
+    return f"LOWER(TRANSLATE({expression}, 'Iıİ', 'iii'))"
+
+
 def load_query(filename):
     """Read one of the complex queries from sql/queries, so the SQL lives in one place."""
     return (QUERY_DIR / filename).read_text(encoding="utf-8")

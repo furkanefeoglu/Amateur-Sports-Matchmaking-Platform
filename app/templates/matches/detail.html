@@ -24,26 +24,34 @@
   {% if is_team_match %}<p>Home: {% if home_team %}<a href="{{ url_for('teams.detail', team_id=home_team.team_id) }}">{{ home_team.name }}</a>{% else %}deleted team{% endif %}
     · Away: {% if away_team %}<a href="{{ url_for('teams.detail', team_id=away_team.team_id) }}">{{ away_team.name }}</a>{% else %}deleted team{% endif %}</p>
   {% if editable %}<p class="muted">Team match: only members of the two teams can join.</p>{% endif %}{% endif %}
+  {% if proposal %}<p class="muted">Team match proposal. Waiting for the answer of {{ away_team.name }}'s captain.</p>{% endif %}
+  {% if editable and no_organizer %}<p class="muted">Nobody can join this match now, because its organizer's account is suspended.</p>{% endif %}
 </div>
 <div class="match-actions">
 {% if g.user %}
-  {% if editable and g.user.user_id == match.organizer_id %}
-    <p><a class="button" href="{{ url_for('matches.edit', match_id=match.match_id) }}">Edit match</a></p>
+  {% if can_answer %}
+    <form method="post" action="{{ url_for('teams.accept_match', match_id=match.match_id) }}"><button>Accept proposal</button></form>
+    <form method="post" action="{{ url_for('teams.reject_match', match_id=match.match_id) }}" onsubmit="return confirm('Reject this proposal?');"><button class="danger">Reject proposal</button></form>
+  {% elif can_withdraw %}
+    <form method="post" action="{{ url_for('teams.withdraw_match', match_id=match.match_id) }}" onsubmit="return confirm('Withdraw this proposal?');"><button class="danger">Withdraw proposal</button></form>
+  {% endif %}
+  {% if editable and can_manage %}
+    {% if is_organizer %}<p><a class="button" href="{{ url_for('matches.edit', match_id=match.match_id) }}">Edit match</a></p>{% endif %}
     <form method="post" action="{{ url_for('matches.cancel', match_id=match.match_id) }}" onsubmit="return confirm('Cancel this match? This cannot be undone.');"><button class="danger">Cancel match</button></form>
   {% endif %}
-  {% if editable and mine and g.user.user_id != match.organizer_id %}
+  {% if leavable and mine and not is_organizer %}
     <form method="post" action="{{ url_for('matches.leave', match_id=match.match_id) }}" onsubmit="return confirm('Leave this match?');"><button class="danger">Leave match</button></form>
-  {% elif editable and not mine and match.status == 'open' and my_sides %}
+  {% elif editable and not mine and not no_organizer and match.status == 'open' and my_sides %}
     <form method="post" class="inline toolbar" action="{{ url_for('matches.join', match_id=match.match_id) }}">
       <label>{{ "Your team" if is_team_match else "Side" }} <select name="side">
         {% for side in my_sides %}<option value="{{ side }}">{{ side|capitalize }}{% if is_team_match %} – {{ (home_team if side == "home" else away_team).name }}{% endif %}</option>{% endfor %}
       </select></label><button>Join match</button>
     </form>
   {% endif %}
-  {% if can_result and g.user.user_id == match.organizer_id %}<p><a class="button" href="{{ url_for('matches.result', match_id=match.match_id) }}">Record / correct result and attendance</a></p>{% endif %}
-  {% if can_rate and mine %}<p><a class="button" href="{{ url_for('reviews.index') }}">Rate the players of this match</a></p>{% endif %}
-{% elif editable and match.status == 'open' %}
-  <p><a class="button" href="{{ url_for('auth.login', next=request.path) }}">Log in to join</a></p>
+  {% if can_result and can_manage %}<p><a class="button" href="{{ url_for('matches.result', match_id=match.match_id) }}">Record / correct result and attendance</a></p>{% endif %}
+  {% if can_rate %}<p><a class="button" href="{{ url_for('reviews.index') }}">Rate the players of this match</a></p>{% endif %}
+{% elif editable and match.status == 'open' and not no_organizer %}
+  <p><a class="button" href="{{ url_for('auth.login', next=request.path) }}">{{ "Team members can log in to join" if is_team_match else "Log in to join" }}</a></p>
 {% endif %}
 </div>
 <h2>Participants</h2>

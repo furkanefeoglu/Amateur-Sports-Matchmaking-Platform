@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {# after a rejected form the typed values come back; otherwise the saved match or the defaults #}
-{% macro val(key, default='') %}{{ form.get(key, '') if form else (match[key].isoformat() if key in ('start_time', 'end_time') else match[key]) if match else default }}{% endmacro %}
+{# the fields ask for seconds only when the saved match has them #}
+{% set seconds = match and (match.start_time.second or match.end_time.second) %}
+{% macro val(key, default='') %}{{ form.get(key, '') if form else (match[key].strftime('%Y-%m-%dT%H:%M:%S' if seconds else '%Y-%m-%dT%H:%M') if key in ('start_time', 'end_time') else match[key]) if match else default }}{% endmacro %}
 {% block title %}{{ 'Edit' if editing else 'Organize' }} match{% endblock %}
 {% block content %}
 <h1>{{ 'Edit' if editing else 'Organize' }} match</h1>
@@ -12,12 +14,13 @@
     <option value="">Choose a venue</option>
     {% for v in venues %}<option value="{{ v.venue_id }}" {% if val('venue_id')|string == v.venue_id|string %}selected{% endif %}>{{ v.name }} — {{ v.sport }}, {{ v.city }}</option>{% endfor %}
   </select></label></div>
-  <div class="field"><label>Start <input type="datetime-local" name="start_time" step="1" required value="{{ val('start_time') }}"></label></div>
-  <div class="field"><label>End <input type="datetime-local" name="end_time" step="1" required value="{{ val('end_time') }}"></label></div>
+  <div class="field"><label>Start <input type="datetime-local" name="start_time"{% if seconds %} step="1"{% endif %} required value="{{ val('start_time') }}"></label></div>
+  <div class="field"><label>End <input type="datetime-local" name="end_time"{% if seconds %} step="1"{% endif %} required value="{{ val('end_time') }}"></label></div>
   <div class="field"><label>Capacity <input type="number" name="capacity" min="2" max="100" required value="{{ val('capacity', 10) }}"></label></div>
   <div class="field"><label>Minimum skill <input type="number" name="min_skill" min="1" max="5" required value="{{ val('min_skill', 1) }}"></label></div>
   <div class="field"><label>Maximum skill <input type="number" name="max_skill" min="1" max="5" required value="{{ val('max_skill', 5) }}"></label></div>
   </div>
-  <button>Save match</button>
+  <p><button>Save match</button>
+     <a href="{{ url_for('matches.detail', match_id=request.view_args.match_id) if editing else url_for('matches.index') }}">Cancel</a></p>
 </form>
 {% endblock %}

@@ -7,6 +7,8 @@
   <title>{% block title %}Amateur Sports Matchmaking{% endblock %}</title>
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {# without JavaScript the menu button cannot work, so the menu is always open #}
+  <noscript><style>nav#menu { display: flex !important; } .menu-button { display: none !important; }</style></noscript>
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
@@ -17,7 +19,7 @@
 {% macro nav_group(name, items) %}
 {% if items %}
 <details class="nav-group" name="nav">
-  <summary{% if request.endpoint in items|map(attribute='endpoint') %} class="active"{% endif %}>{{ name }}</summary>
+  <summary{% if request.endpoint in items|map(attribute='endpoint') or ns.section in items|map(attribute='endpoint') %} class="active"{% endif %}>{{ name }}</summary>
   <div class="nav-panel">
     {% for item in items %}{{ nav_link(item, item.label.replace(' (admin)', '')) }}{% endfor %}
   </div>
@@ -31,8 +33,9 @@
   {% else %}{% set ns.main = ns.main + [item] %}{% endif %}
 {% endfor %}
 {# a page that is not in the menu itself (one team, one match, a form) belongs to the first item of its section #}
-{% if request.endpoint not in nav_items|map(attribute='endpoint') %}
-  {% for item in ns.main if not ns.section and item.endpoint.split('.')[0] == request.blueprint %}{% set ns.section = item.endpoint %}{% endfor %}
+{% if request.endpoint == 'reviews.player_reviews' %}{% set ns.section = 'users.list_users' %}
+{% elif request.endpoint not in nav_items|map(attribute='endpoint') %}
+  {% for item in ns.main + ns.admin if not ns.section and item.endpoint.split('.')[0] == request.blueprint %}{% set ns.section = item.endpoint %}{% endfor %}
 {% endif %}
 <header class="site"><div class="bar">
   <a class="brand" href="{{ url_for('main.index') }}" title="Amateur Sports Matchmaking">
@@ -40,7 +43,7 @@
     <span>PlayMakers</span>
   </a>
   <button class="menu-button" type="button" aria-controls="menu" aria-expanded="false"
-          onclick="this.setAttribute('aria-expanded', document.body.classList.toggle('menu-open'))">Menu</button>
+>Menu</button>
   <nav id="menu" aria-label="Main menu">
     {% for item in ns.main %}{{ nav_link(item, item.label) }}{% endfor %}
     {{ nav_group('Reports', ns.reports) }}
@@ -48,7 +51,7 @@
   </nav>
   <div class="account">
   {% if g.user %}
-    <a class="me" href="{{ url_for('users.my_profile') }}"><span class="avatar" aria-hidden="true">{{ g.user.username[:2]|upper }}</span>{{ g.user.username }}</a>
+    <a class="me" href="{{ url_for('users.my_profile') }}"><span class="avatar" aria-hidden="true">{{ g.user.username[:2]|upper }}</span><span class="name" title="{{ g.user.username }}">{{ g.user.username }}</span></a>
     <form method="post" action="{{ url_for('auth.logout') }}"><button class="link">Log out</button></form>
   {% else %}
     {% for item in ns.guest %}{{ nav_link(item, item.label) }}{% endfor %}
@@ -74,14 +77,24 @@
     else if (e.target.method === 'post') e.target.dataset.sent = '1';
   });
   addEventListener('pageshow', () => document.querySelectorAll('form[data-sent]').forEach(f => delete f.dataset.sent));
-  // close an open menu group with a click elsewhere or with Escape
+  // the menu of narrow windows; a click elsewhere or Escape closes it, and an open menu group too
   (() => {
     const close = keep => document.querySelectorAll('.nav-group[open]').forEach(d => { if (d !== keep) d.open = false; });
-    document.addEventListener('click', e => close(e.target.closest('.nav-group')));
-    document.addEventListener('keydown', e => {
-      const open = e.key === 'Escape' && document.querySelector('.nav-group[open]');
-      if (open) { close(null); open.querySelector('summary').focus(); }
+    const button = document.querySelector('.menu-button');
+    const menu = open => button.setAttribute('aria-expanded', document.body.classList.toggle('menu-open', open));
+    button.addEventListener('click', () => menu());
+    document.addEventListener('click', e => {
+      close(e.target.closest('.nav-group'));
+      if (!e.target.closest('header.site')) menu(false);
     });
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      const open = document.querySelector('.nav-group[open]');
+      if (open) { close(null); open.querySelector('summary').focus(); }
+      else if (document.body.classList.contains('menu-open')) { menu(false); button.focus(); }
+    });
+    // leaving a group with the Tab key closes it
+    document.addEventListener('keyup', e => { if (e.key === 'Tab') close(document.activeElement.closest('.nav-group')); });
   })();
 </script>
 </body>

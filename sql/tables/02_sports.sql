@@ -16,5 +16,6 @@ Create Table Sports(
     CHECK (TRIM(name) <> '')
 );
 
+-- letter case does not matter, also not for the Turkish letters I, ı, İ and i
 CREATE UNIQUE INDEX unique_sport_names
-    ON Sports (LOWER(TRIM(name)));
+    ON Sports (LOWER(TRANSLATE(TRIM(name), 'Iıİ', 'iii')));

@@ -451,7 +451,9 @@ r = guest.get("/reports/top-rated")
 check("the Q-05 page loads for guests", r.status_code == 200 and "Sport average" in r.get_data(as_text=True))
 check("the sport filter works", guest.get("/reports/top-rated", query_string={"sport": sample[0]}).status_code == 200)
 check("an unknown sport shows all sports", guest.get("/reports/top-rated?sport=Curling").status_code == 200)
-check("captains see an Invite link", "Invite</a>" in cc.get("/reports/top-rated").get_data(as_text=True))
+# players are offered only to a team of the sport they are rated in
+team_sport = one("SELECT s.name FROM teams t JOIN sports s USING (sport_id) WHERE t.team_id = %s", (TEAM,))
+check("captains see an Invite link", "Invite</a>" in cc.get("/reports/top-rated", query_string={"sport": team_sport}).get_data(as_text=True))
 
 # ---------------------------------------------------------------- deleted and suspended accounts
 print("\n== Deleted and suspended accounts")

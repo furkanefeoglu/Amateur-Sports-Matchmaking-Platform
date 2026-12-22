@@ -14,7 +14,8 @@ import psycopg
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
 from ..auth import admin_required, login_required
-from ..db import execute, get_db, load_query, query
+from ..db import execute, fold, get_db, load_query, query
+from ..helpers import PAGE_SIZE, is_blank, paging
 
 bp = Blueprint("reviews", __name__)
 NAV = [
@@ -23,7 +24,6 @@ NAV = [
     {"label": "Reviews (admin)", "endpoint": "reviews.admin_reviews", "show": "admin", "order": 85},
     {"label": "Messages (admin)", "endpoint": "reviews.admin_messages", "show": "admin", "order": 86},
 ]
-PAGE_SIZE = 20
 COMMENT_MAX = 500   # VARCHAR(500) in 11_player_reviews.sql
 INT_MAX = 2_147_483_647
 # a match can be reviewed when it was played (not pending / cancelled) and ended at most 7 days ago
@@ -45,7 +45,9 @@ def form_id(name):
 def read_review_form():
     """Returns (rating, comment, error). Non-numeric or out-of-range ratings never reach the database."""
     rating = request.form.get("rating", type=int)
-    comment = request.form.get("comment", "").replace("\r\n", "\n").strip() or None
+    comment = request.form.get("comment", "").replace("\r\n", "\n").strip()
+    if is_blank(comment):
+        comment = None
     if rating is None or not 1 <= rating <= 5:
         return None, None, "Choose a rating between 1 and 5."
     if comment and len(comment) > COMMENT_MAX:
@@ -53,14 +55,8 @@ def read_review_form():
     return rating, comment, None
 
 
-def paging(total, arg="page"):
-    pages = max((total + PAGE_SIZE - 1) // PAGE_SIZE, 1)
-    page = min(max(request.args.get(arg, 1, type=int), 1), pages)  # clamped: a huge page number cannot overflow
-    return page, pages, (page - 1) * PAGE_SIZE
-
-
 def like(text):
-    """Escape % and _ so that a search term is matched as plain text by ILIKE."""
+    """Escape % and _ so that a search term is matched as plain text by LIKE."""
     return "%" + text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
 
 
@@ -116,6 +112,8 @@ def _why_not_reviewable(match_id):
         return "This match was not played, so its players cannot be rated."
     if not m["ended"]:
         return "You can rate players after the match has ended."
+    if m["recent"]:  # ended in the last 7 days, so the attendance is the reason
+        return "This match was not played, so its players cannot be rated."
     return "The 7-day review period for this match has ended."
 
 
@@ -131,6 +129,8 @@ def create():
         flash(error, "error")
     elif reviewed_id == uid:
         flash("You cannot rate yourself.", "error")
+    elif query("SELECT 1 FROM users WHERE user_id = %s AND NOT is_active", (reviewed_id,), one=True):
+        flash("This player's account is suspended, so they cannot be rated.", "error")
     else:
         try:
             # the row is inserted only if the match is reviewable (7-day window); the foreign keys
@@ -165,7 +165,7 @@ def create():
 
 def _own_review(review_id):
     r = query(
-        f"""SELECT r.review_id, r.reviewer_id, r.rating, r.comment, r.is_hidden, u.username, m.title,
+        f"""SELECT r.review_id, r.match_id, r.reviewer_id, r.rating, r.comment, r.is_hidden, u.username, m.title,
                    ({REVIEWABLE}) AS editable
             FROM player_reviews r
             JOIN users u   ON u.user_id = r.reviewed_id
@@ -186,7 +186,7 @@ def edit(review_id):
         flash("This review was hidden by an administrator and cannot be changed.", "error")
         return redirect(url_for("reviews.index"))
     if not review["editable"]:
-        flash("Reviews can only be changed during the 7-day review period.", "error")
+        flash("This review cannot be changed. " + _why_not_reviewable(review["match_id"]), "error")
         return redirect(url_for("reviews.index"))
     if request.method == "POST":
         rating, comment, error = read_review_form()
@@ -265,9 +265,21 @@ def top_rated():
         rows = [r for r in rows if r["sport"] == sport]
     else:
         sport = ""
-    captain = g.user is not None and query("SELECT 1 FROM teams WHERE captain_id = %s LIMIT 1",
-                                           (g.user["user_id"],), one=True) is not None
-    return render_template("reviews/top_rated.html", rows=rows, sports=sports, sport=sport, captain=captain)
+    total = len(rows)
+    page, pages, offset = paging(total)  # after the full SQL calculation, so the averages stay correct
+    rows = rows[offset:offset + PAGE_SIZE]
+    # a captain can invite a player to a team of that sport which they are not in and have no open request with
+    my_teams = query("""SELECT t.team_id, s.name AS sport,
+                               ARRAY(SELECT user_id FROM team_members m WHERE m.team_id = t.team_id UNION
+                                     SELECT user_id FROM team_requests r
+                                     WHERE r.team_id = t.team_id AND r.status = 'pending') AS taken
+                        FROM teams t JOIN sports s USING (sport_id)
+                        WHERE t.captain_id = %s ORDER BY t.name""", (g.user["user_id"],)) if g.user else []
+    for r in rows:
+        r["invite_team"] = next((t["team_id"] for t in my_teams
+                                 if t["sport"] == r["sport"] and r["user_id"] not in t["taken"]), None)
+    return render_template("reviews/top_rated.html", rows=rows, sports=sports, sport=sport, captain=bool(my_teams),
+                           total=total, page=page, pages=pages)
 
 
 # ---------- Admin: hide / unhide reviews and messages (FR-21) ----------
@@ -283,10 +295,11 @@ def _filters():
 def admin_reviews():
     search, state = _filters()
     params = {"q": like(search), "state": state}
-    where = """FROM player_reviews r
+    where = f"""FROM player_reviews r
                JOIN users w ON w.user_id = r.reviewer_id
                JOIN users d ON d.user_id = r.reviewed_id
-               WHERE (w.username ILIKE %(q)s OR d.username ILIKE %(q)s OR COALESCE(r.comment, '') ILIKE %(q)s)
+               WHERE ({fold("w.username")} LIKE {fold("%(q)s")} OR {fold("d.username")} LIKE {fold("%(q)s")}
+                      OR {fold("COALESCE(r.comment, '')")} LIKE {fold("%(q)s")})
                  AND (%(state)s = '' OR (%(state)s = 'hidden') = r.is_hidden)"""
     total = query(f"SELECT COUNT(*) AS n {where}", params, one=True)["n"]
     page, pages, offset = paging(total)
@@ -329,12 +342,13 @@ def admin_messages():
     params = {"q": like(search), "state": state}
     # messages outlive their sender and recipient (sender_id / recipient_id become NULL, the original_* numbers
     # stay), so both users are LEFT JOINed: a deleted account's message must still be moderated
-    where = """FROM messages msg
+    where = f"""FROM messages msg
                LEFT JOIN users snd  ON snd.user_id = msg.sender_id
                LEFT JOIN matches m  ON m.match_id = msg.match_id
                LEFT JOIN teams t    ON t.team_id = msg.team_id
                LEFT JOIN users rcp  ON rcp.user_id = msg.recipient_id
-               WHERE (COALESCE(snd.username, 'Deleted user') ILIKE %(q)s OR msg.body ILIKE %(q)s)
+               WHERE ({fold("COALESCE(snd.username, 'Deleted user #' || msg.original_sender_id)")} LIKE {fold("%(q)s")}
+                      OR {fold("msg.body")} LIKE {fold("%(q)s")})
                  AND (%(state)s = '' OR (%(state)s = 'hidden') = msg.is_hidden)"""
     total = query(f"SELECT COUNT(*) AS n {where}", params, one=True)["n"]
     page, pages, offset = paging(total)

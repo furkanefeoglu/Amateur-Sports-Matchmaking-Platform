@@ -16,11 +16,11 @@
       <form class="inline compact" method="post" action="{{ url_for('reviews.create') }}">
         <input type="hidden" name="match_id" value="{{ p.match_id }}">
         <input type="hidden" name="reviewed_id" value="{{ p.user_id }}">
-        <select name="rating" required>
+        <select aria-label="Rating for {{ p.username }}" name="rating" required>
           <option value="">Rating</option>
           {% for n in range(5, 0, -1) %}<option value="{{ n }}">{{ n }}</option>{% endfor %}
         </select>
-        <input name="comment" maxlength="500" placeholder="Comment (optional)">
+        <input aria-label="Comment about {{ p.username }}" name="comment" maxlength="500" placeholder="Comment (optional)">
         <button>Rate</button>
       </form>
     </td>
