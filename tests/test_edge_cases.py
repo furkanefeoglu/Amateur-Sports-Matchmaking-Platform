@@ -211,7 +211,7 @@ member = uname(one("SELECT user_id FROM team_members WHERE team_id=%s LIMIT 1", 
 check("messages", "hidden messages are not shown on boards", b"HIDDEN-TEXT-123" not in client(member).get(f"/messages/team/{htm}").data)
 
 # ---------------------------------------------------------------- matches
-m = q("""SELECT m.match_id, m.organizer_id FROM matches m WHERE m.status='full' AND m.start_time>NOW() AND m.home_team_id IS NULL LIMIT 1""")[0]
+m = q("""SELECT m.match_id, m.organizer_id FROM matches m WHERE m.status='full' AND m.capacity>2 AND m.start_time>NOW() AND m.home_team_id IS NULL ORDER BY m.match_id LIMIT 1""")[0]
 oc = client(uname(m[1]))
 row = q("SELECT venue_id,title,start_time,end_time,capacity,min_skill,max_skill FROM matches WHERE match_id=%s", (m[0],))[0]
 oc.post(f"/matches/{m[0]}/edit", data={"venue_id": row[0], "title": row[1], "start_time": row[2].isoformat(timespec="minutes"),
